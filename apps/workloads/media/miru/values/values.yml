@@ -57,3 +57,6 @@ resources:
 extraEnv:
   - name: TZ
     value: Europe/Chisinau
+
+tautulliCompat:
+  enabled: true
