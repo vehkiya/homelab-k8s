@@ -37,6 +37,9 @@ spec:
             serviceName: tautulli-ui
             namespace: media
         - k8sService:
+            serviceName: miru
+            namespace: media
+        - k8sService:
             serviceName: longhorn-backend
             namespace: longhorn-system
         - k8sService:

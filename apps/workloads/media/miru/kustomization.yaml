@@ -21,10 +21,6 @@ labels:
   - pairs:
       app.kubernetes.io/part-of: media-services
 
-images:
-  - name: ghcr.io/hononeko/miru
-    newTag: 1.4.0@sha256:12e4abd873f533273d1ae9e047c896ae2c1bdd79d52866733aaa966082af39cc
-
 patches:
   - target:
       kind: Deployment
