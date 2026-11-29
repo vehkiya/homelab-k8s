@@ -51,7 +51,7 @@ images:
   - name: ghcr.io/teifun2/cs-unifi-bouncer
     newTag: v1.5.0@sha256:543f732286daf2262f2adea7f7bf3aada57e7ec75f8b1c2baf00e96e0a9649c5
   - name: alpine/k8s
-    newTag: 1.37.2@sha256:7a82aeefea3d554a43a8676b137f2b88bae6c1fe11c13862b191b3a086cc28c0
+    newTag: 1.37.3@sha256:13dc944ef9f90986517337e9145e0f25457a825ff2b5c285e06252542326e5aa
   - name: ghcr.io/hononeko/cs-edl-bouncer
     newTag: 0.6.1@sha256:f8dfaf9d1e6a45adb7aa07d79283383b455ec0d53b0cec276573a9ebb9633ea8
   - name: ghcr.io/kdwils/envoy-proxy-bouncer
