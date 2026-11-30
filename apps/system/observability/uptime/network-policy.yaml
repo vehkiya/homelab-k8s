@@ -26,7 +26,6 @@ spec:
             - port: "443"
               protocol: UDP
     - toCIDR:
-        - 10.10.1.16/32
         - 10.10.1.17/32
       toPorts:
         - ports:

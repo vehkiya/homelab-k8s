@@ -6,11 +6,11 @@ metadata:
     app: launchpad
 data:
   PORT: "3000"
-  # Authelia forward-auth (authelia-forward-auth middleware)
+  # Authelia forward-auth (authelia-forward-auth SecurityPolicy)
   AUTH_MODE: "forward-auth"
   AUTH_ADMIN_GROUPS: "administrators"
   # Identity headers are trusted from any peer only because the Cilium policies
-  # admit nothing but Traefik to this pod (and kubelet probes from the host)
+  # admit nothing but Envoy Gateway to this pod (and kubelet probes from the host)
   AUTH_TRUSTED_PROXIES: "*"
   # Per-user preferences and launch counters
   VALKEY_URL: "redis://launchpad-valkey:6379"

@@ -10,7 +10,6 @@ labels:
 resources:
   - deployment.yaml
   - service.yaml
-  - http-route.yaml
   - http-route-eg.yaml
   - nad.yaml
   - network-policy.yaml

@@ -15,7 +15,6 @@ flows/cilium-network-policies.md.
 | envoy-gateway | `apps/system/networking/envoy-gateway` | envoy-gateway-system | - | Helm, CNP, SvcMon, PodMon | Controller + Envoy CRDs (`SecurityPolicy`, `BackendTrafficPolicy`, `ClientTrafficPolicy`, `EnvoyProxy`). `proxy-network-policy.yaml` is the proxy fleets' own allow-list: backends not covered by the global `web-ui`/`http-api` policies must be added there |
 | edge | `apps/system/networking/edge` | edge | - | HTTPRoute, Gateway, SecPol, BTP | `GatewayClass` `envoy`, Gateways `internal-gateway` and `external-gateway` (`gateways.yaml`), wildcard + apex certs (`certificates.yaml`), CrowdSec on the DMZ gateway, gateway defaults, admission policy. Needs cert-manager, envoy-gateway, crowdsec |
 | policies | `apps/system/networking/policies` | per overlay | - | SecPol | Per-namespace `authelia-forward-auth` `SecurityPolicy` overlays + `ReferenceGrant` into `security`. See flows/ingress-and-auth.md |
-| traefik | `apps/system/networking/traefik` | traefik | 1 | Helm, HTTPRoute, Gateway, CNP, ExtSecret, SvcMon | Legacy edge: GatewayClass `traefik`, its own `internal-gateway`/`external-gateway`/`plex-gateway`, Traefik CRDs (`Middleware`). Routes named `*-eg` have replaced it; do not add new Traefik routes |
 | cert-manager | `apps/system/networking/cert-manager` | cert-manager | - | Helm, CNP, ExtSecret | `ClusterIssuer`s with Cloudflare DNS-01 (`zerossl-issuer-cf-solver.yaml`, `acme-issuer-cf-solver.yaml`). Secrets from OpenBao `platform/cloudflare`, `platform/zerossl` |
 | keda | `apps/system/networking/keda` | networking | - | Helm, CNP | KEDA + HTTP add-on. Scale-to-zero apps route to Service `keda-add-ons-http-interceptor-proxy` in `networking`; `reference-grant.yaml` permits it |
 | multus | `apps/system/networking/multus` | kube-system | - | - | Secondary pod networks (remote manifest + patches); the only `NetworkAttachmentDefinition` is `apps/workloads/iot/home-assistant/nad.yaml`, attached by home-assistant, go2rtc, matter-server, otbr |
@@ -26,7 +25,7 @@ Public traffic arrives through the DMZ gateway.
 
 | Concern | File | Contract |
 |---|---|---|
-| LoadBalancer IPAM pools | `apps/bootstrap/cilium/ip-pools.yaml` | A Service picks a pool with the label `pool: <name>`; unlabeled Services fall into `internal-lb-pool`. Dedicated single-IP pools exist for each proxy fleet (`edge-internal-pool`, `edge-dmz-pool`, and the Traefik pair); `dmz-lb-pool` serves other DMZ Services |
+| LoadBalancer IPAM pools | `apps/bootstrap/cilium/ip-pools.yaml` | A Service picks a pool with the label `pool: <name>`; unlabeled Services fall into `internal-lb-pool`. Dedicated single-IP pools exist for each Envoy proxy fleet (`edge-internal-pool`, `edge-dmz-pool`); `dmz-lb-pool` serves other DMZ Services |
 | BGP | `apps/bootstrap/cilium/bgp.yaml` | Peers with the UniFi gateway over IPv4 and IPv6 and advertises LoadBalancer IPs |
 | L2 announcements | `apps/bootstrap/cilium/l2-announcements.yaml` | ARP for LoadBalancer IPs on the node bond interface, so same-subnet hosts reach them |
 | Network policy baseline | `apps/bootstrap/cilium/global-network-policies.yaml` | Default-deny plus label-driven allows; see security.md |
@@ -41,7 +40,6 @@ Public traffic arrives through the DMZ gateway.
 | cert-manager | `Certificate`, `ClusterIssuer` |
 | keda | `HTTPScaledObject` (HTTP add-on), `ScaledObject` |
 | multus | `NetworkAttachmentDefinition` |
-| traefik (legacy) | `Middleware` |
 
 ## Gateway listeners exposed
 
@@ -54,9 +52,6 @@ Envoy gateways live in namespace `edge` (`apps/system/networking/edge/gateways.y
 | `internal-gateway` | `plex` | plex host on its own port | `media` |
 | `external-gateway` | `dmz` | wildcard hosts, public | any namespace |
 | `external-gateway` | `plex` | plex host on its own port | `media` |
-
-The legacy Traefik gateways (`internal-gateway`, `external-gateway`, `plex-gateway` in
-namespace `traefik`) are defined in `apps/system/networking/traefik/gateways.yaml`.
 
 ## Dependency order
 
@@ -78,6 +73,5 @@ namespace `traefik`) are defined in `apps/system/networking/traefik/gateways.yam
 | Forward-auth for a namespace | `apps/system/networking/policies/forward-auth` |
 | Scale-to-zero interceptor | `apps/system/networking/keda/kustomization.yaml`, `apps/system/networking/keda/reference-grant.yaml` |
 | CoreDNS zones and forwarders | `apps/bootstrap/coredns/values` |
-| Legacy Traefik values and gateways | `apps/system/networking/traefik/values`, `apps/system/networking/traefik/gateways.yaml` |
 
 Step-by-step blueprints: flows/ingress-and-auth.md and flows/cilium-network-policies.md.

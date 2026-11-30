@@ -8,7 +8,7 @@ data:
   # Set the external URL where the application will be accessed
   APP_URL: "https://bar.kerrlab.app"
   # Set the external URL for Meilisearch (used by Salt Rim frontend)
-  # Ensure Meilisearch is also exposed via Traefik at this address
+  # Ensure Meilisearch is also exposed via Envoy Gateway at this address
   MEILISEARCH_URL: "https://meilisearch.kerrlab.app"
 
   # --- Bar Assistant Server ---

@@ -15,7 +15,6 @@ resources:
   - frontend-mcp-config.yaml
   - external-secrets.yaml
   - valkey.yaml
-  - http-route.yaml
   - http-route-eg.yaml
   - network-policy.yaml
 

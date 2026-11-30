@@ -62,22 +62,6 @@ metadata:
     advertise: "bgp"
 spec:
   advertisements:
-    # === Rule for internal-traefik-lb-pool ===
-    - advertisementType: "Service"
-      service:
-        addresses:
-          - LoadBalancerIP
-      selector:
-        matchLabels:
-          pool: internal-traefik-lb-pool
-    # === Rule for traefik-dmz-pool ===
-    - advertisementType: "Service"
-      service:
-        addresses:
-          - LoadBalancerIP
-      selector:
-        matchLabels:
-          pool: traefik-dmz-pool
     # === Rule for dmz-lb-pool ===
     - advertisementType: "Service"
       service:
@@ -107,4 +91,4 @@ spec:
           - LoadBalancerIP
       selector:
         matchExpressions:
-          - { key: pool, operator: NotIn, values: ["internal-traefik-lb-pool", "traefik-dmz-pool", "dmz-lb-pool", "edge-internal-pool", "edge-dmz-pool"] }
+          - { key: pool, operator: NotIn, values: ["dmz-lb-pool", "edge-internal-pool", "edge-dmz-pool"] }

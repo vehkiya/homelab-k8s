@@ -45,17 +45,6 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-z\\-.]+?) depName=(?<depName>[^\\s]+?)(?: (?:lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?\\s+[\\w-]+:\\s*[\"']?(?:[^\\s\"':]+:)?(?<currentValue>[^\\s\"'@]+)"
       ]
-    },
-    {
-      "customType": "regex",
-      "description": "Traefik experimental plugins",
-      "managerFilePatterns": [
-        "/(^|/)apps/system/networking/traefik/.*\\.ya?ml$/"
-      ],
-      "matchStrings": [
-        "moduleName:\\s*\"github\\.com/(?<depName>[^/]+/[^\"]+)\"\\s+version:\\s*\"(?<currentValue>[^\"]+)\""
-      ],
-      "datasourceTemplate": "github-tags"
     }
   ],
   "packageRules": [
@@ -130,12 +119,6 @@
       "groupName": "bar-assistant",
       "matchFileNames": [
         "apps/workloads/home/bar-assistant/**"
-      ]
-    },
-    {
-      "groupName": "traefik-group",
-      "matchPackageNames": [
-        "/traefik/"
       ]
     },
     {

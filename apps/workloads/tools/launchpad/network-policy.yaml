@@ -1,4 +1,4 @@
-# Ingress from Traefik to the `web-ui` port is allowed by the global policy
+# Ingress from Envoy Gateway to the `web-ui` port is allowed by the global policy
 # (networking/expose-web-ui). The launchpad trusts Authelia's Remote-* headers
 # from any peer (AUTH_TRUSTED_PROXIES="*") because nothing else can reach it.
 apiVersion: cilium.io/v2
@@ -26,7 +26,7 @@ spec:
             - port: "6379"
               protocol: TCP
     # 3. Service health probes of *.kerrlab.app, which resolve to the proxy
-    #    VIP (the load balancer IP, and the Traefik or Envoy pods behind it)
+    #    VIP (the load balancer IP, and the Envoy pods behind it)
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: envoy-gateway-system
@@ -36,18 +36,7 @@ spec:
         - ports:
             - port: "10443"
               protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: traefik
-            k8s:io.kubernetes.pod.namespace: traefik
-      toPorts:
-        - ports:
-            - port: "8443"
-              protocol: TCP
-            - port: "9443"
-              protocol: TCP
     - toCIDR:
-        - 10.10.1.16/32
         - 10.10.1.17/32
       toPorts:
         - ports:

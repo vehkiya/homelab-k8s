@@ -1,9 +1,6 @@
 # Flow: Ingress, TLS & Auth
 
-Two edge stacks exist side by side. **Envoy Gateway is the target**; Traefik is the legacy
-stack kept until its routes are removed. Every routed app currently carries both a Traefik
-route (`http-route.yaml`, `external-http-route.yaml`) and an Envoy copy (`*-eg.yaml`).
-New work goes on the Envoy side only.
+**Envoy Gateway** is the cluster's sole edge proxy stack (Gateway API). Existing route files still carry `-eg` suffixes from the Traefik migration until a follow-up rename.
 
 ## Traffic path (Envoy Gateway)
 
@@ -31,7 +28,6 @@ route labeled forward-auth --> SecurityPolicy ext-auth --> Authelia --> allow / 
 | Guard: route-level policies must merge, not replace | `apps/system/networking/edge/admission-policy.yaml` |
 | Forward-auth `SecurityPolicy` (base + per-namespace overlays) | `apps/system/networking/policies/forward-auth` |
 | Authelia rules and OIDC clients | `apps/system/security/authelia/templates/configuration.yaml` |
-| Legacy Traefik gateways / Middleware | `apps/system/networking/traefik/gateways.yaml`, `apps/common/forward-auth` |
 
 ## Listeners (`parentRefs` targets, namespace `edge`)
 

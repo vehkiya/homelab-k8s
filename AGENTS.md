@@ -21,7 +21,7 @@ It never stores versions, tags, replicas or limits; read those from the YAML it 
 |---|---|
 | `.context/domains/gitops-and-lifecycle.md` | ArgoCD/ApplicationSets, App-of-Apps hierarchy, bootstrap order, namespaces, Renovate, CI |
 | `.context/domains/nodes-and-hardware.md` | Talos nodes, labels, schematic extensions, kernel modules, GPU claims (DRA), NFD, runtime classes |
-| `.context/domains/networking.md` | Cilium (BGP, LB pools), CoreDNS, Envoy Gateway, gateway listeners, cert-manager, KEDA, Multus, legacy Traefik |
+| `.context/domains/networking.md` | Cilium (BGP, LB pools), CoreDNS, Envoy Gateway, gateway listeners, cert-manager, KEDA, Multus |
 | `.context/domains/security.md` | Authelia, LLDAP, CrowdSec, External Secrets, zero-trust baselines, who consumes which auth or secret path |
 | `.context/domains/storage-and-databases.md` | Longhorn, Synology CSI, StorageClasses, shared volumes, NAS databases and their consumers |
 | `.context/domains/monitoring.md` | Prometheus, Grafana dashboards, alert rules, scrape targets |
@@ -136,7 +136,7 @@ The cluster operates on a **default-deny network policy** baseline. To allow wor
 1. **DNS Resolution:** Egress to CoreDNS (port `53` UDP/TCP in `kube-system`) for all endpoints.
 2. **Health Probes:** Ingress from the `host` and `health` entities for kubelet liveness/readiness probes.
 3. **Proxy Ingress (label + named port on the pod):**
-   * `networking/expose-web-ui: "true"` with a container port named `"web-ui"`, or `networking/expose-http-api: "true"` with a port named `"http-api"`: ingress from the internal Envoy Gateway fleet and from Traefik.
+   * `networking/expose-web-ui: "true"` with a container port named `"web-ui"`, or `networking/expose-http-api: "true"` with a port named `"http-api"`: ingress from the internal Envoy Gateway fleet.
    * Adding `networking/expose-dmz: "true"` to either of the above: also ingress from the DMZ Envoy Gateway fleet. Without it a public route is blocked.
 4. **OIDC Client Hairpin Egress:** `networking/oidc-client: "true"`: egress to the internal proxies for `https://auth.kerrlab.app` OIDC discovery and token exchange.
 
@@ -250,7 +250,7 @@ Before committing any changes under `infra/`:
 
 ## 9. Identity & Access Management (LLDAP & Authelia OIDC / Forward-Auth)
 
-Authentication and authorization across the cluster are centrally backed by **LLDAP** (Lightweight LDAP) and brokered via **Authelia** (OIDC Identity Provider and Traefik Forward-Auth).
+Authentication and authorization across the cluster are centrally backed by **LLDAP** (Lightweight LDAP) and brokered via **Authelia** (OIDC Identity Provider and Envoy Gateway Forward-Auth).
 
 ### Group Taxonomy & Lifecycle Tiers
 
@@ -292,7 +292,6 @@ When integrating a workload via native OIDC in `apps/system/security/authelia/te
 ### Forward-Auth Configuration Standards
 
 * Enable forward-auth by labeling the `HTTPRoute` with `edge.kerrlab.app/forward-auth: authelia`. The namespace must have the `authelia-forward-auth` `SecurityPolicy` overlay in `apps/system/networking/policies/forward-auth`. Route and overlay blueprints: `.context/flows/ingress-and-auth.md`.
-* The Traefik middleware `authelia-forward-auth` is legacy; do not add it to new routes.
 * In Authelia's `access_control.rules`:
   * Specific domain rules **MUST** be placed before the catch-all `*.kerrlab.app`.
   * Administrative, torrent, and media management tools (`prowlarr`, `qbittorrent`, `sonarr`, `radarr`, `bazarr`, `posterizarr`) **MUST** be restricted to `administrators` and `privileged-users`.

@@ -13,7 +13,6 @@ helmCharts:
 resources:
   - oidc-secrets.yaml
   - rbac.yaml
-  - http-route.yaml
   - http-route-eg.yaml
   - network-policy.yaml
 

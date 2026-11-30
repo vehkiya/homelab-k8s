@@ -43,7 +43,6 @@ into its `kustomization.yaml`; app-specific rules stay in the app's directory.
 |---|---|---|
 | Envoy Gateway controller | ServiceMonitor | `apps/system/networking/envoy-gateway/servicemonitor.yaml` |
 | Envoy proxy fleets | PodMonitor | `apps/system/networking/envoy-gateway/podmonitor.yaml` |
-| Traefik | ServiceMonitor | `apps/system/networking/traefik/servicemonitor.yaml` |
 | Authelia | ServiceMonitor | `apps/system/security/authelia/servicemonitor.yaml` |
 | CrowdSec blocklist mirror | ServiceMonitor | `apps/system/security/crowdsec/blocklist-mirror-servicemonitor.yaml` |
 | CrowdSec Envoy bouncer | ServiceMonitor | `apps/system/security/crowdsec/envoy-bouncer-servicemonitor.yaml` |
@@ -75,7 +74,6 @@ Dashboards are ConfigMaps labeled `grafana_dashboard: "1"`, generated with
 | External Secrets | `apps/bootstrap/external-secrets/dashboards` |
 | Envoy Gateway | `apps/system/networking/envoy-gateway/dashboards` |
 | cert-manager | `apps/system/networking/cert-manager/dashboards` |
-| Traefik | `apps/system/networking/traefik/dashboards` |
 | CrowdSec | `apps/system/security/crowdsec/dashboards` |
 | Cross-app (IoT communication) | `apps/system/observability/prometheus/dashboards` |
 

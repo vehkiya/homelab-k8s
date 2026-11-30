@@ -17,9 +17,8 @@ its own claim from `intel-gpu-claim-template`.
 
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
-| common | `apps/workloads/media/common` | media | - | Middleware | Only instantiates the legacy Traefik forward-auth Component for the namespace |
-| plex | `apps/workloads/media/plex` | media | - | HTTPRoute, Middleware, BTP, CNP, ExtSecret, PVC, PV, CronJob | `media-pvc`, GPU claim, NFS backup volume. Own `plex` listener on both gateways (DMZ). API consumers: tautulli, kometa, imagemaid, posterizarr, bazarr, seerr, sonarr, radarr, home-assistant, miru |
-| jellyfin | `apps/workloads/media/jellyfin` | media | - | HTTPRoute, Middleware, SecPol, BTP, CNP, ExtSecret, PVC | `media-pvc`, GPU claim, LDAP against lldap, DMZ. Consumers: bazarr, seerr, home-assistant |
+| plex | `apps/workloads/media/plex` | media | - | HTTPRoute, BTP, CNP, ExtSecret, PVC, PV, CronJob | `media-pvc`, GPU claim, NFS backup volume. Own `plex` listener on both gateways (DMZ). API consumers: tautulli, kometa, imagemaid, posterizarr, bazarr, seerr, sonarr, radarr, home-assistant, miru |
+| jellyfin | `apps/workloads/media/jellyfin` | media | - | HTTPRoute, SecPol, BTP, CNP, ExtSecret, PVC | `media-pvc`, GPU claim, LDAP against lldap, DMZ. Consumers: bazarr, seerr, home-assistant |
 | sonarr | `apps/workloads/media/sonarr` | media | - | HTTPRoute, CNP, ExtSecret, PVC | Two instances (tv, anime) + portal under one host. PG, FA, `media-pvc`. Callers: prowlarr, bazarr, autobrr, kometa, recyclarr, seerr, unpackerr, posterizarr. Download client: qbittorrent |
 | radarr | `apps/workloads/media/radarr` | media | - | HTTPRoute, CNP, ExtSecret, PVC | PG, FA, `media-pvc`. Same callers and download client as sonarr |
 | prowlarr | `apps/workloads/media/prowlarr` | media | - | HTTPRoute, CNP, ExtSecret, PVC | PG, FA. Indexer manager for sonarr/radarr; uses flaresolverr; world egress |
@@ -37,19 +36,19 @@ its own claim from `intel-gpu-claim-template`.
 | unpackerr | `apps/workloads/media/unpackerr` | media | - | HTTPRoute, CNP, ExtSecret | FA. `media-pvc`; calls sonarr, radarr |
 | nodecast-tv | `apps/workloads/media/nodecast-tv` | media | - | HTTPRoute, KEDA-HTTP, CNP, ExtSecret, PVC | OIDC, scale-to-zero, GPU claim |
 | miru | `apps/workloads/media/miru` | media | - | Helm, HTTPRoute, CNP, ExtSecret | `miru.kerrlab.app`. OIDC, PostgreSQL on the NAS. Calls plex |
-| media-webhook-notifier | `apps/workloads/automation/media-webhook-notifier` | automation | - | HTTPRoute, Middleware, BTP, CNP, ExtSecret | Receives webhooks from sonarr, radarr, seerr, plex, jellyfin, qbittorrent, cross-seed. Own Dragonfly. DMZ |
+| media-webhook-notifier | `apps/workloads/automation/media-webhook-notifier` | automation | - | HTTPRoute, BTP, CNP, ExtSecret | Receives webhooks from sonarr, radarr, seerr, plex, jellyfin, qbittorrent, cross-seed. Own Dragonfly. DMZ |
 
 ## Home & IoT (namespaces `home`, `iot`)
 
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
-| mealie | `apps/workloads/home/mealie` | home | - | HTTPRoute, Middleware, SecPol, BTP, CNP, ExtSecret, PVC, PV | `recipes.kerrlab.app`. OIDC, PG, NFS volume, DMZ with upload exceptions |
-| bar-assistant | `apps/workloads/home/bar-assistant` | home | - | HTTPRoute, Middleware, SecPol, BTP, CNP, ExtSecret, PVC | API + salt-rim UI. OIDC, PG, own Redis, shared meilisearch, DMZ |
+| mealie | `apps/workloads/home/mealie` | home | - | HTTPRoute, SecPol, BTP, CNP, ExtSecret, PVC, PV | `recipes.kerrlab.app`. OIDC, PG, NFS volume, DMZ with upload exceptions |
+| bar-assistant | `apps/workloads/home/bar-assistant` | home | - | HTTPRoute, SecPol, BTP, CNP, ExtSecret, PVC | API + salt-rim UI. OIDC, PG, own Redis, shared meilisearch, DMZ |
 | miniflux | `apps/workloads/home/miniflux` | home | - | HTTPRoute, CNP, ExtSecret | PG, world egress. No volume |
 | wedding-share | `apps/workloads/home/wedding-share` | home | - | HTTPRoute, KEDA-HTTP, CNP, ExtSecret, PVC, PV | `event.kerrlab.app`. NFS volume, scale-to-zero |
 | home-assistant | `apps/workloads/iot/home-assistant` | iot | - | HTTPRoute, CNP, ExtSecret, PVC, PV | `hass.kerrlab.app`. NFS config, PG recorder, Multus attachment (`nad.yaml`). Calls mqtt, matter-server, go2rtc, plex, jellyfin, qbittorrent, seerr, minecraft; called by n8n |
 | mqtt | `apps/workloads/iot/mqtt` | iot | - | CNP, ExtSecret, PVC, PodMon | Mosquitto + exporter. Clients: home-assistant, z2mqtt |
-| z2mqtt | `apps/workloads/iot/z2mqtt` | iot | - | HTTPRoute, Middleware, CNP, PVC, PV | Zigbee2MQTT. FA, NFS volume. Publishes to mqtt; LAN coordinator by IP |
+| z2mqtt | `apps/workloads/iot/z2mqtt` | iot | - | HTTPRoute, CNP, PVC, PV | Zigbee2MQTT. FA, NFS volume. Publishes to mqtt; LAN coordinator by IP |
 | matter-server | `apps/workloads/iot/matter-server` | iot | - | HTTPRoute, CNP, PVC, PV | FA, NFS volume, Multus. Client: home-assistant. Reaches Thread devices via otbr routes |
 | otbr | `apps/workloads/iot/otbr` | iot | - | CNP, ExtSecret, PVC, PodMon | Thread border router, Multus. Dataset from OpenBao `iot/otbr` (never in git) |
 | go2rtc | `apps/workloads/iot/go2rtc` | iot | - | HTTPRoute, CNP, ExtSecret | FA. Camera streams for home-assistant; mounts home-assistant's PVC |
@@ -58,7 +57,7 @@ its own claim from `intel-gpu-claim-template`.
 
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
-| romm | `apps/workloads/games/romm` | games | - | HTTPRoute, Middleware, SecPol, BTP, KEDA-HTTP, CNP, ExtSecret, PVC, PV | OIDC, MariaDB on the NAS, NFS library, scale-to-zero |
+| romm | `apps/workloads/games/romm` | games | - | HTTPRoute, SecPol, BTP, KEDA-HTTP, CNP, ExtSecret, PVC, PV | OIDC, MariaDB on the NAS, NFS library, scale-to-zero |
 | mc-router | `apps/workloads/games/mc-router` | games | - | CNP | TCP router in front of all minecraft servers (LoadBalancer, no HTTP route) |
 | minecraft base | `apps/workloads/games/minecraft/base` | games | - | CNP, PVC, PV, CronJob | Shared base, no Application. Data on `longhorn-retain` (S3 backup labels), backups on NFS |
 | minecraft-vanilla | `apps/workloads/games/minecraft/overlays/vanilla` | games | - | CNP, ExtSecret, PVC, PV, CronJob | Overlay of base. Manual sync |
@@ -73,21 +72,21 @@ New minecraft overlay or game server = new element in `apps/gitops/app-of-apps/w
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
 | agentic-ticket-proxy | `apps/workloads/ai/agentic-ticket-proxy` | ai | - | CNP, ExtSecret, PVC | Outbound ticket/PR orchestrator. PG, OpenBao `automation/agentic-ticket-proxy`, calls kaneo + GitHub + Telegram |
-| launchpad | `apps/workloads/tools/launchpad` | tools | - | HTTPRoute, Middleware, BTP, CNP, PVC | Dashboard on the apex domain (own gateway listener). FA, own Valkey, reads the kube-apiserver |
-| whoami | `apps/workloads/tools/whoami` | tools | - | HTTPRoute, Middleware, BTP, KEDA-HTTP, CNP | Edge test target (FA, DMZ, rate limit). Also instantiates the Traefik forward-auth Component for `tools` |
+| launchpad | `apps/workloads/tools/launchpad` | tools | - | HTTPRoute, BTP, CNP, PVC | Dashboard on the apex domain (own gateway listener). FA, own Valkey, reads the kube-apiserver |
+| whoami | `apps/workloads/tools/whoami` | tools | - | HTTPRoute, BTP, KEDA-HTTP, CNP | Edge test target (FA, DMZ, rate limit) |
 | it-tools | `apps/workloads/tools/it-tools` | tools | - | HTTPRoute, KEDA-HTTP, CNP | Stateless, scale-to-zero. Golden stateless template |
 | excalidraw | `apps/workloads/tools/excalidraw` | tools | - | HTTPRoute, KEDA-HTTP, CNP | Stateless, scale-to-zero |
 | iconify | `apps/workloads/tools/iconify` | tools | - | HTTPRoute, KEDA-HTTP, CNP | Stateless, scale-to-zero, world egress |
-| mermaid | `apps/workloads/tools/mermaid` | tools | - | HTTPRoute, Middleware, BTP, KEDA-HTTP, CNP | Stateless, scale-to-zero, DMZ |
-| bentopdf | `apps/workloads/tools/bentopdf` | tools | - | HTTPRoute, Middleware, BTP, KEDA-HTTP, CNP | `pdf.kerrlab.app`. Stateless, scale-to-zero, DMZ |
-| speedtest | `apps/workloads/tools/speedtest` | tools | - | HTTPRoute, Middleware, KEDA-HTTP, CNP | `speed.kerrlab.app`. Stateless, scale-to-zero |
+| mermaid | `apps/workloads/tools/mermaid` | tools | - | HTTPRoute, BTP, KEDA-HTTP, CNP | Stateless, scale-to-zero, DMZ |
+| bentopdf | `apps/workloads/tools/bentopdf` | tools | - | HTTPRoute, BTP, KEDA-HTTP, CNP | `pdf.kerrlab.app`. Stateless, scale-to-zero, DMZ |
+| speedtest | `apps/workloads/tools/speedtest` | tools | - | HTTPRoute, KEDA-HTTP, CNP | `speed.kerrlab.app`. Stateless, scale-to-zero |
 | irc | `apps/workloads/tools/irc` | tools | - | HTTPRoute, KEDA-HTTP, CNP, PVC | The Lounge. `longhorn-retain`, scale-to-zero |
-| kaneo | `apps/workloads/tools/kaneo` | tools | - | HTTPRoute, Middleware, BTP, CNP, ExtSecret | Project tracker. OIDC, PG, S3, own Valkey, DMZ |
-| keeper | `apps/workloads/tools/keeper` | tools | - | HTTPRoute, Middleware, BTP, CNP, ExtSecret | Calendar sync. PG, own Valkey, DMZ |
+| kaneo | `apps/workloads/tools/kaneo` | tools | - | HTTPRoute, BTP, CNP, ExtSecret | Project tracker. OIDC, PG, S3, own Valkey, DMZ |
+| keeper | `apps/workloads/tools/keeper` | tools | - | HTTPRoute, BTP, CNP, ExtSecret | Calendar sync. PG, own Valkey, DMZ |
 | penpot | `apps/workloads/tools/penpot` | tools | - | Helm, HTTPRoute, CNP, ExtSecret | OIDC, PG, S3, own Valkey |
-| n8n | `apps/workloads/automation/n8n` | automation | - | Helm, HTTPRoute, Middleware, BTP, CNP, ExtSecret | PG, own Redis, DMZ webhooks. Calls home-assistant, sonarr, radarr, qbittorrent, ntfy |
-| ntfy | `apps/workloads/automation/ntfy` | automation | - | HTTPRoute, Middleware, SecPol, BTP, CNP, ExtSecret, PVC | Push notifications, DMZ. Publishers must be listed in its `network-policy.yaml` (media apps, home-assistant, n8n) |
-| renovate | `apps/workloads/automation/renovate` | automation | - | HTTPRoute, Middleware, BTP, CNP, ExtSecret | Renovate server + Redis; GitHub webhooks on DMZ. Rules in `renovate.json` |
+| n8n | `apps/workloads/automation/n8n` | automation | - | Helm, HTTPRoute, BTP, CNP, ExtSecret | PG, own Redis, DMZ webhooks. Calls home-assistant, sonarr, radarr, qbittorrent, ntfy |
+| ntfy | `apps/workloads/automation/ntfy` | automation | - | HTTPRoute, SecPol, BTP, CNP, ExtSecret, PVC | Push notifications, DMZ. Publishers must be listed in its `network-policy.yaml` (media apps, home-assistant, n8n) |
+| renovate | `apps/workloads/automation/renovate` | automation | - | HTTPRoute, BTP, CNP, ExtSecret | Renovate server + Redis; GitHub webhooks on DMZ. Rules in `renovate.json` |
 | koshin | `apps/workloads/automation/koshin` | automation | - | Helm, HTTPRoute, BTP, CNP, ExtSecret | Shares host and OpenBao path with renovate. Chart-managed Valkey + NATS |
 | kestra | `apps/workloads/automation/kestra` | automation | - | HTTPRoute, CNP, ExtSecret | Excluded from the ApplicationSet: not deployed |
-| fluxer | `apps/workloads/comms/fluxer` | comms | 1,2 | HTTPRoute, Middleware, SecPol, BTP, CNP, ExtSecret | Chat platform, many components ordered by sync-wave. OIDC, PG, S3, shared meilisearch, LiveKit media ports, DMZ |
+| fluxer | `apps/workloads/comms/fluxer` | comms | 1,2 | HTTPRoute, SecPol, BTP, CNP, ExtSecret | Chat platform, many components ordered by sync-wave. OIDC, PG, S3, shared meilisearch, LiveKit media ports, DMZ |

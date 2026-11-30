@@ -29,10 +29,8 @@ spec:
         - ports:
             - port: "7700"
               protocol: TCP
-    # === Allow access from Traefik and the internal Envoy fleet ===
+    # === Allow access from the internal Envoy fleet ===
     - fromEndpoints:
-        - matchLabels:
-            "k8s:io.kubernetes.pod.namespace": traefik
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: envoy-gateway-system
             gateway.envoyproxy.io/owning-gateway-namespace: edge

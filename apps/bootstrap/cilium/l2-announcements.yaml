@@ -9,7 +9,6 @@ spec:
       - key: pool
         operator: NotIn
         values:
-          - traefik-dmz-pool
           - dmz-lb-pool
           - edge-dmz-pool
       - key: l2.kerrlab.app/node-type

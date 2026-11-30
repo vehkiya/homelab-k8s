@@ -9,11 +9,8 @@ spec:
 
   # ----=== Ingress ===----
   ingress:
-    # === Allow Ingress from Traefik and the internal Envoy fleet ===
+    # === Allow Ingress from the internal Envoy fleet ===
     - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: traefik
-            app.kubernetes.io/name: traefik
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: envoy-gateway-system
             gateway.envoyproxy.io/owning-gateway-namespace: edge

@@ -9,7 +9,7 @@ External Secrets: security.md. Versions and chart pins live in each `kustomizati
 `infra/tofu/bootstrap/apps.tf` applies, in order: cilium -> coredns -> namespaces ->
 external-secrets -> argocd -> `apps/gitops/app-of-apps/bootstrap.yaml`. After that ArgoCD owns
 everything. The other ApplicationSets in `apps/gitops/app-of-apps` are applied with `kubectl apply -f`
-(see AGENTS.md section 7). Sync-waves are not used for ordering, except inside Traefik and Fluxer.
+(see AGENTS.md section 7). Sync-waves are not used for ordering, except inside Fluxer.
 
 ## App-of-Apps hierarchy
 

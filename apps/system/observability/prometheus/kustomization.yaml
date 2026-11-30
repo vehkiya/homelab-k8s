@@ -12,7 +12,6 @@ helmCharts:
 resources:
   - secrets.yaml
   - network-policies.yaml
-  - http-route.yaml
   - http-route-eg.yaml
   - critical-alerts.yaml
   - cilium-alerts.yaml
