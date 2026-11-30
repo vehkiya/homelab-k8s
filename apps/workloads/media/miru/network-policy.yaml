@@ -33,6 +33,13 @@ spec:
         - ports:
             - port: "32400"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app: jellyfin
+      toPorts:
+        - ports:
+            - port: "8096"
+              protocol: TCP
     - toEntities:
         - "world"
       toPorts:
