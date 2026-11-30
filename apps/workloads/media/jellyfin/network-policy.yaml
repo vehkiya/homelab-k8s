@@ -72,6 +72,8 @@ spec:
         - matchLabels:
             app: bazarr
         - matchLabels:
+            app: miru
+        - matchLabels:
             app: home-assistant
             k8s:io.kubernetes.pod.namespace: iot
       toPorts:

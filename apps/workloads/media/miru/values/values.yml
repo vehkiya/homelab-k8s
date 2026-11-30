@@ -1,5 +1,8 @@
 strategy:
-  type: Recreate
+  type: RollingUpdate
+
+leaderElection:
+  enabled: true
 
 podLabels:
   app: miru
