@@ -6,7 +6,6 @@ resources:
   - deployment-anime.yaml
   - deployment-portal.yaml
   - service.yaml
-  - http-route.yaml
   - http-route-eg.yaml
   - network-policy.yaml
   - secret-tv.yaml

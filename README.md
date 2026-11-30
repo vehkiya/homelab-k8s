@@ -11,7 +11,7 @@ The cluster is built on a foundation of security, automation, and high availabil
 - **Operating System:** [Talos OS](https://www.talos.dev/) - A secure, immutable, and minimal Linux distribution built for Kubernetes.
 - **GitOps Engine:** [ArgoCD](https://argoproj.github.io/cd/) - Automatically synchronizes the cluster state with this repository.
 - **Networking (CNI):** [Cilium](https://cilium.io/) - Advanced networking with BGP peering, IP address management (IPAM), and network policies.
-- **Ingress Controller:** [Traefik](https://doc.traefik.io/traefik/) - Gateway API and Ingress management with automatic TLS.
+- **Ingress / Edge:** [Envoy Gateway](https://gateway.envoyproxy.io/) - Gateway API management with automatic TLS and CrowdSec WAF.
 
 ### Security & Identity
 
@@ -57,7 +57,7 @@ The cluster hosts a diverse ecosystem of applications, organized by domain:
 ```text
 ├── apps/
 │   ├── bootstrap/          # Day-0 components (Cilium, CoreDNS, External-Secrets, ArgoCD)
-│   ├── cluster-core/       # Foundation (Cert-Manager, Traefik)
+│   ├── cluster-core/       # Foundation (Cert-Manager, Envoy Gateway)
 │   ├── cluster-addons/     # Common services (Authelia, LLDAP)
 │   ├── gitops/             # ArgoCD & Renovate configuration
 │   ├── storage/            # Synology CSI, Longhorn, Databases

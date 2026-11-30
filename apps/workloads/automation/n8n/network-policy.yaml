@@ -11,11 +11,8 @@ spec:
           - n8n
           - n8n-worker
   ingress:
-    # === Allow access from Traefik and both Envoy fleets ===
+    # === Allow access from both Envoy fleets ===
     - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: traefik
-            app.kubernetes.io/name: traefik
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: envoy-gateway-system
             gateway.envoyproxy.io/owning-gateway-namespace: edge
@@ -44,17 +41,6 @@ spec:
             - port: "5678"
               protocol: TCP
   egress:
-    # === Allow egress to Traefik (Hairpinning) ===
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: traefik
-            app.kubernetes.io/name: traefik
-      toPorts:
-        - ports:
-            - port: "websecure"
-              protocol: TCP
-            - port: "dmz"
-              protocol: TCP
     # === Allow egress to the internal Envoy fleet (Hairpinning) ===
     - toEndpoints:
         - matchLabels:

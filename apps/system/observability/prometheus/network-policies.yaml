@@ -10,9 +10,6 @@ spec:
   ingress:
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: traefik
-            app.kubernetes.io/name: traefik
-        - matchLabels:
             k8s:io.kubernetes.pod.namespace: envoy-gateway-system
             gateway.envoyproxy.io/owning-gateway-namespace: edge
             gateway.envoyproxy.io/owning-gateway-name: internal-gateway
@@ -241,15 +238,6 @@ spec:
       toPorts:
         - ports:
             - port: "6060"
-              protocol: TCP
-    # 10. Allow scraping of Traefik in traefik namespace
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: traefik
-            app.kubernetes.io/name: traefik
-      toPorts:
-        - ports:
-            - port: "9100"
               protocol: TCP
     # 11. Allow scraping of Cert-Manager in cert-manager namespace
     - toEndpoints:

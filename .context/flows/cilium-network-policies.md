@@ -21,7 +21,7 @@ Set these on the **pod template**; the global CCNPs do the rest.
 
 | Pod label | Requires | Effect |
 |---|---|---|
-| `networking/expose-web-ui: "true"` | container port named `web-ui` | Ingress from Traefik and the internal Envoy fleet |
+| `networking/expose-web-ui: "true"` | container port named `web-ui` | Ingress from the internal Envoy fleet |
 | `networking/expose-http-api: "true"` | container port named `http-api` | Same, for API ports |
 | `networking/expose-dmz: "true"` | one of the two labels above | Additionally ingress from the DMZ Envoy fleet (`external-gateway`) |
 | `networking/oidc-client: "true"` | - | Egress to the internal proxies for `auth.kerrlab.app` (OIDC discovery/token hairpin) |
@@ -31,10 +31,10 @@ Set these on the **pod template**; the global CCNPs do the rest.
 
 | Flow | Direction / selector | Ports |
 |---|---|---|
-| Ingress proxy -> pod | Global CCNP via labels above. Internal fleet identity: `k8s:io.kubernetes.pod.namespace: envoy-gateway-system` + `gateway.envoyproxy.io/owning-gateway-namespace: edge` + `gateway.envoyproxy.io/owning-gateway-name: internal-gateway` (DMZ: `external-gateway`). Traefik: namespace `traefik` + `app.kubernetes.io/name: traefik` | named `web-ui` / `http-api` |
+| Ingress proxy -> pod | Global CCNP via labels above. Internal fleet identity: `k8s:io.kubernetes.pod.namespace: envoy-gateway-system` + `gateway.envoyproxy.io/owning-gateway-namespace: edge` + `gateway.envoyproxy.io/owning-gateway-name: internal-gateway` (DMZ: `external-gateway`) | named `web-ui` / `http-api` |
 | Scale-to-zero app | App CNP ingress from `k8s:io.kubernetes.pod.namespace: networking` + `app.kubernetes.io/component: interceptor` (the proxy never talks to the pod directly) | the app's container port |
 | Pod -> CoreDNS | Global: `k8s:io.kubernetes.pod.namespace: kube-system` + `k8s-app: coredns` | 53 UDP/TCP |
-| Pod -> Authelia (OIDC) | Global via `networking/oidc-client`; targets the internal proxies and their LoadBalancer IPs, not the Authelia pod | 443 (10443/8443/9443 on the proxy pods) |
+| Pod -> Authelia (OIDC) | Global via `networking/oidc-client`; targets the internal Envoy fleet and its LoadBalancer IP, not the Authelia pod | 443 (10443 on the proxy pods) |
 | Proxy -> Authelia (forward-auth) | Nothing per app: Authelia carries `expose-web-ui` and `expose-dmz` | `web-ui` |
 | Pod -> NAS PostgreSQL | App CNP egress `toCIDR: 10.10.1.218/32` | 15432 TCP |
 | Pod -> NAS MariaDB / S3 | Same `toCIDR` | 3306 / 8333 TCP |

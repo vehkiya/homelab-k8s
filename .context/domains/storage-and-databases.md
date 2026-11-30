@@ -7,7 +7,7 @@ on the NAS (`fortress`, 10.10.1.218). Decision rules: flows/storage-and-secrets.
 
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
-| longhorn | `apps/system/storage/longhorn` | longhorn-system | - | Helm, HTTPRoute, Middleware, CNP, ExtSecret, StorageClass | Replicated block storage. `storageclass-retain.yaml`, `backup-job.yaml` (RecurringJobs: S3 backup, snapshot cleanup), `volume-trimmer.yaml`. Backs up to S3 on the NAS (OpenBao `platform/s3/backup-filers`). UI behind forward-auth (admin only) |
+| longhorn | `apps/system/storage/longhorn` | longhorn-system | - | Helm, HTTPRoute, CNP, ExtSecret, StorageClass | Replicated block storage. `storageclass-retain.yaml`, `backup-job.yaml` (RecurringJobs: S3 backup, snapshot cleanup), `volume-trimmer.yaml`. Backs up to S3 on the NAS (OpenBao `platform/s3/backup-filers`). UI behind forward-auth (admin only) |
 | synology-csi | `apps/system/storage/synology-csi` | synology-csi | - | CNP, ExtSecret, StorageClass | iSCSI + NFS provisioner against the NAS. StorageClasses in `synology-iscsi.yaml`, `synology-iscsi-persistent.yaml`, `nfs-storage-class.yml`. Credentials: OpenBao `synology-csi/client-info` |
 | shared-resources | `apps/system/storage/shared-resources` | media (PVCs) | - | PVC, PV | Static NFS volumes shared across apps: `media-pvc` (media library) and `fonts-pvc`, in `volumes` |
 | talos-backup | `apps/system/storage/talos-backup` | talos-backup | - | CNP, PVC, PV, CronJob | etcd snapshots from the control-plane nodes to an NFS export |
@@ -20,7 +20,7 @@ Synology iSCSI volumes, and the worker label `node.longhorn.io/create-default-di
 
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
-| meilisearch | `apps/data-services/meilisearch` | data-services | - | HTTPRoute, Middleware, BTP, CNP, ExtSecret, PVC | Shared search engine on `longhorn-retain`. Consumers (must be listed in its `network-policy.yaml`): fluxer, bar-assistant. Exposed on both gateways |
+| meilisearch | `apps/data-services/meilisearch` | data-services | - | HTTPRoute, BTP, CNP, ExtSecret, PVC | Shared search engine on `longhorn-retain`. Consumers (must be listed in its `network-policy.yaml`): fluxer, bar-assistant. Exposed on both gateways |
 | kafka | `apps/data-services/kafka` | data-services | - | Helm, CNP | Strimzi operator only; no Kafka cluster or consumer is wired yet |
 
 ## StorageClasses

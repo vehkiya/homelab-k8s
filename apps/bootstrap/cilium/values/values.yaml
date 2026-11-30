@@ -142,7 +142,7 @@ loadBalancer:
   mode: dsr
   dsrDispatch: opt
   algorithm: maglev
-  # Honor Service trafficDistribution (PreferSameNode on coredns, authelia, spegel and traefik).
+  # Honor Service trafficDistribution (PreferSameNode on coredns, authelia, spegel and envoy-gateway).
   # Without it Cilium ignores the field and spreads requests across all nodes.
   serviceTopology: true
 

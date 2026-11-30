@@ -33,11 +33,6 @@ lapi:
       enabled: false # Configuration persistence disabled for stateless replicas
 
   env:
-    - name: BOUNCER_KEY_traefik
-      valueFrom:
-        secretKeyRef:
-          name: crowdsec-secrets
-          key: LAPI_KEY
     - name: BOUNCER_KEY_unifi
       valueFrom:
         secretKeyRef:
@@ -137,10 +132,6 @@ agent:
   enabled: true
   # Log acquisition configuration
   acquisition:
-    - namespace: traefik
-      podName: traefik-*
-      program: traefik
-      poll_without_inotify: true
     # DMZ Envoy fleet (JSON access log, parsed by yanis-kouidri/envoy-logs)
     - namespace: envoy-gateway-system
       podName: envoy-dmz-*
@@ -161,7 +152,6 @@ agent:
   env:
     - name: COLLECTIONS
       value: >-
-        crowdsecurity/traefik
         yanis-kouidri/envoy
         crowdsecurity/http-cve
         crowdsecurity/whitelist-good-actors

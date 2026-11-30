@@ -61,8 +61,8 @@ resources:
 
 | Template | Path | Copy | Leave behind |
 |---|---|---|---|
-| Simple stateless | `apps/workloads/tools/it-tools` | `kustomization.yaml`, `deployment.yaml`, `service.yaml`, `http-route-eg.yaml`, `network-policy.yaml`, `httpscaledobject.yaml` (drop it and point the route at the Service if scale-to-zero is not wanted) | `http-route.yaml` (Traefik) |
-| Full stateful | `apps/workloads/home/mealie` | Everything else: ExternalSecrets, `persistence` (NFS PV/PVC), label-driven network policy, internal + DMZ routes, rate limit, OIDC labels | `http-route.yaml`, `external-http-route.yaml`, `rate-limit.yaml` (Traefik) |
+| Simple stateless | `apps/workloads/tools/it-tools` | `kustomization.yaml`, `deployment.yaml`, `service.yaml`, `http-route-eg.yaml`, `network-policy.yaml`, `httpscaledobject.yaml` (drop it and point the route at the Service if scale-to-zero is not wanted) | - |
+| Full stateful | `apps/workloads/home/mealie` | Everything else: ExternalSecrets, `persistence` (NFS PV/PVC), label-driven network policy, internal + DMZ routes, rate limit, OIDC labels | - |
 
 Variants of the stateful template:
 
@@ -80,8 +80,6 @@ Variants of the stateful template:
 
 | Pattern | Seen in | Use instead |
 |---|---|---|
-| Traefik routes: `parentRefs` namespace `traefik`, `ExtensionRef` to a `traefik.io` `Middleware`, `rate-limit.yaml` Middlewares | `http-route.yaml` / `external-http-route.yaml` of almost every app | Envoy route on namespace `edge` + route label / `BackendTrafficPolicy` |
-| Traefik forward-auth Component | `apps/common/forward-auth`, `apps/workloads/media/common` | `edge.kerrlab.app/forward-auth: authelia` route label |
 | `toServices` egress rules | older media and IoT policies, e.g. `apps/workloads/media/prowlarr/network-policy.yaml` | `toEndpoints` with labels |
 | Explicit proxy ingress rules inside an app policy | `apps/data-services/meilisearch/network-policy.yaml` | `networking/expose-*` pod labels + named ports |
 | Plain manifests without a `kustomization.yaml` | `apps/bootstrap/runtime` | Always a kustomization |

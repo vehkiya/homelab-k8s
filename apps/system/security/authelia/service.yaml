@@ -6,7 +6,7 @@ metadata:
   labels:
     app: authelia
 spec:
-  # In-cluster only (Traefik forward-auth and the auth.kerrlab.app route); nothing outside the
+  # In-cluster only (Envoy Gateway forward-auth and the auth.kerrlab.app route); nothing outside the
   # cluster used the former LoadBalancer IP, and Cilium policy blocked it anyway.
   type: ClusterIP
   ports:

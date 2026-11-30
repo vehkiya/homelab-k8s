@@ -6,7 +6,6 @@ resources:
   - secret.yaml
   - deployment.yaml
   - service.yaml
-  - http-route.yaml
   - http-route-eg.yaml
   - persistence
 

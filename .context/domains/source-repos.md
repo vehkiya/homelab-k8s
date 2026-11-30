@@ -38,7 +38,6 @@ release tag. Renovate then opens the bump PR here (`renovate.json`). Pin stable 
 | `cs-edl-bouncer` | `hononeko/cs-edl-bouncer` | Go | public | Blocklist mirror and UniFi sync in `apps/system/security/crowdsec` |
 | `homelab-launchpad` | `hononeko/homelab-launchpad` | TypeScript | public | `apps/workloads/tools/launchpad` |
 | `charts/miru`, `miru` | `hononeko/miru` (app + Helm chart) | Kotlin | public | `apps/workloads/media/miru` |
-| `traefik-plugin-cloudflare-realip` (`ghcr.io/vehkiya/...`) | `hononeko/traefik-plugin-cloudflare-realip` | Go | public | Packaged by `.github/workflows/build-traefik-plugins-oci.yaml`; loaded in `apps/system/networking/traefik/values` |
 
 ## Repackaged Upstream Artifacts (not in-house)
 
@@ -48,8 +47,6 @@ into the workflow here, not into a source repo.
 | Artifact (`ghcr.io/vehkiya/...`) | Upstream | Workflow |
 |---|---|---|
 | `vuetorrent` | `VueTorrent/VueTorrent` | `.github/workflows/build-vuetorrent-oci.yaml` |
-| `crowdsec-bouncer-traefik-plugin` | `maxlerebourg/crowdsec-bouncer-traefik-plugin` | `.github/workflows/build-traefik-plugins-oci.yaml` |
-| `traefik-plugin-request-id` | `mdklapwijk/traefik-plugin-request-id` | `.github/workflows/build-traefik-plugins-oci.yaml` |
 
 ## Keeping It in Sync
 

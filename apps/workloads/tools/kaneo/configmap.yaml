@@ -27,7 +27,7 @@ data:
   S3_REGION: "us-east-1"
   S3_FORCE_PATH_STYLE: "true"
   # Loopback: the bundled nginx proxies /api to the API on 127.0.0.1.
-  # 10.244.0.0/16: pod CIDR, where Traefik connects from.
+  # 10.244.0.0/16: pod CIDR, where Envoy Gateway connects from.
   TRUSTED_PROXIES: "127.0.0.0/8, ::1/128, 10.244.0.0/16"
   REDIS_URL: "redis://kaneo-valkey:6379"
   KANEO_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS: "true"

@@ -1,7 +1,7 @@
 # Domain: Security & Identity
 
 Scope: `apps/system/security/`, the secret provider in `apps/bootstrap/external-secrets`,
-`apps/common/`, the forward-auth overlays in `apps/system/networking/policies`, and the
+the forward-auth overlays in `apps/system/networking/policies`, and the
 cluster-wide policy baselines. There is no OAuth2-Proxy: Authelia covers both OIDC and
 forward-auth. Gateways and the CrowdSec gateway policy are in networking.md.
 
@@ -9,11 +9,10 @@ forward-auth. Gateways and the CrowdSec gateway policy are in networking.md.
 
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
-| authelia | `apps/system/security/authelia` | security | - | HTTPRoute, Middleware, BTP, CNP, ExtSecret, SvcMon | OIDC provider + forward-auth at `auth.kerrlab.app`, runs as a DaemonSet. Config: `templates/configuration.yaml` (access rules, OIDC clients). Needs LLDAP (LDAPS), Postgres on the NAS, its own Dragonfly (`dragonfly.yaml`), SMTP. Secrets: OpenBao `security/authelia`, `security/authelia/oidc-clients` |
+| authelia | `apps/system/security/authelia` | security | - | HTTPRoute, BTP, CNP, ExtSecret, SvcMon | OIDC provider + forward-auth at `auth.kerrlab.app`, runs as a DaemonSet. Config: `templates/configuration.yaml` (access rules, OIDC clients). Needs LLDAP (LDAPS), Postgres on the NAS, its own Dragonfly (`dragonfly.yaml`), SMTP. Secrets: OpenBao `security/authelia`, `security/authelia/oidc-clients` |
 | lldap | `apps/system/security/lldap` | security | - | HTTPRoute, CNP, ExtSecret | User/group directory. Needs Postgres on the NAS. Consumers over LDAPS: authelia, jellyfin |
-| crowdsec | `apps/system/security/crowdsec` | security | - | Helm, HTTPRoute, CNP, ExtSecret, SvcMon, PromRule, CronJob | LAPI + agents, Envoy bouncer (`envoy-bouncer-*.yaml`, ext-auth backend of the DMZ gateway), blocklist mirror, UniFi bouncer/sync. Needs Postgres on the NAS. Consumers: `apps/system/networking/edge` (gateway policy), Traefik bouncer plugin |
+| crowdsec | `apps/system/security/crowdsec` | security | - | Helm, HTTPRoute, CNP, ExtSecret, SvcMon, PromRule, CronJob | LAPI + agents, Envoy bouncer (`envoy-bouncer-*.yaml`, ext-auth backend of the DMZ gateway), blocklist mirror, UniFi bouncer/sync. Needs Postgres on the NAS. Consumers: `apps/system/networking/edge` (gateway policy) |
 | policies | `apps/system/networking/policies` | iot, longhorn-system, media, tools | - | SecPol | One `authelia-forward-auth` `SecurityPolicy` per namespace (`forward-auth/base`), plus `forward-auth/reference-grant.yaml` letting those namespaces call the `authelia` Service |
-| forward-auth | `apps/common/forward-auth` | consumer's | - | Middleware | Shared kustomize Component, no Application. Legacy Traefik `Middleware` `authelia-forward-auth`; pulled in once per namespace: `apps/workloads/media/common` for media, `apps/workloads/tools/whoami` for tools |
 | external-secrets | `apps/bootstrap/external-secrets` | external-secrets | - | Helm, CNP, SecretStore | Operator + `ClusterSecretStore` `openbao-store` (`openbao-cluster-secret-store.yaml`): OpenBao on the NAS, Kubernetes auth. Day-0 install by OpenTofu, then Argo. Every `ExternalSecret` in the repo depends on it |
 
 ## Zero-trust baselines
@@ -44,7 +43,7 @@ Group taxonomy and the registration procedure are in AGENTS.md section 9. Edit p
 |---|---|
 | Native OIDC (pod label `networking/oidc-client: "true"`) | argocd, headlamp, bar-assistant, mealie, autobrr, romm, nodecast-tv, fluxer, kaneo, penpot, miru; off-cluster: openbao, arcane |
 | Forward-auth, privileged tier (`administrators`, `privileged-users`) | prowlarr, qbittorrent, sonarr, radarr, bazarr, posterizarr, unpackerr, z2mqtt, go2rtc, matter-server |
-| Forward-auth, admin only | longhorn UI, Traefik dashboard |
+| Forward-auth, admin only | longhorn UI |
 | Forward-auth, catch-all `users` tier | whoami, launchpad (apex domain) |
 | LDAP bind directly against LLDAP | jellyfin |
 
@@ -59,7 +58,6 @@ Every app whose Contracts column lists `ExtSecret` depends on `ClusterSecretStor
 | `security/authelia/oidc-clients` | authelia (digests only; workloads read plaintext from their own path) |
 | `platform/s3/backup-filers` | longhorn, tofu-sync, kaneo, penpot |
 | `platform/cloudflare`, `platform/zerossl` | cert-manager |
-| `platform/security/crowdsec` | traefik (bouncer key) |
 | `automation/renovate` | renovate, koshin |
 | `media/kometa` | kometa, imagemaid |
 | `telegram/bots`, `telegram/channels` | prometheus, agentic-ticket-proxy, media-webhook-notifier |
