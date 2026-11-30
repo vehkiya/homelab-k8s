@@ -25,7 +25,7 @@ images:
   - name: alpine/k8s
     newTag: 1.37.3@sha256:13dc944ef9f90986517337e9145e0f25457a825ff2b5c285e06252542326e5aa
   - name: ghcr.io/home-operations/qbittorrent
-    newTag: 5.3.0@sha256:5a858e61f94cf2712391db32ed03556576c700858f3e62c4c6fcde262443ebd8
+    newTag: 5.3.1@sha256:fcdbc4ac4a66d8c205ac67e4fe1b578158aaee0a50369c3d04918977f4f359c4
   - name: ghcr.io/hononeko/qbit-ntfy-sidecar
     newTag: 1.2.1@sha256:cfb62d7c89b1ad211d4dd2e0fef9352cdf0ff5c62240d7b1341832e34a4c7343
   - name: ghcr.io/qdm12/gluetun
