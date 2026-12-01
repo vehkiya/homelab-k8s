@@ -1,0 +1,52 @@
+quiet_stat:
+  name: Quiet Stat
+  version: 1.0.0
+  creator: vehkiya
+  description: Tier-2 matte frosted glass surface for read-only telemetry cards (outdoor sensors, pet feeders, water fountain, homelab stats) so passive readouts stay visually calmer than interactive controls.
+  supported:
+    - button
+  code: |
+    :host {
+      --bubble-border-radius: 26px;
+      --bubble-button-border-radius: 26px;
+    }
+
+    .bubble-container {
+      border-radius: 26px !important;
+    }
+
+    .bubble-container::before {
+      background: color-mix(in srgb, var(--ha-card-glass-tint, transparent) 72%, transparent) !important;
+    }
+
+    .bubble-container::after {
+      opacity: 0.48 !important;
+    }
+
+    .bubble-state,
+    .bubble-sub-button-name-container {
+      font-variant-numeric: tabular-nums !important;
+    }
+
+    .bubble-name {
+      font-weight: 500 !important;
+    }
+
+    .bubble-sub-button {
+      background: color-mix(in srgb, var(--primary-text-color, #888) 8%, transparent) !important;
+      border: 1px solid color-mix(in srgb, var(--primary-text-color, currentColor) 11%, transparent) !important;
+      box-shadow: none !important;
+      border-radius: 9999px !important;
+      padding: 3px 11px !important;
+      min-height: 28px !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      font-variant-numeric: tabular-nums !important;
+      color: var(--primary-text-color) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    .bubble-sub-button::after {
+      display: none !important;
+    }

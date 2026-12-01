@@ -1,0 +1,89 @@
+room_header:
+  name: Room Header
+  version: 1.0.0
+  creator: vehkiya
+  description: Borderless editorial room title bar for mobile-dashboard views with a room-accented leading icon and optional right-aligned quick-action frosted mini-pills.
+  supported:
+    - separator
+  code: |
+    .bubble-container {
+      --room-header-accent: ${this.config.room_header?.accent ? `var(--room-accent-${this.config.room_header.accent}, var(--primary-text-color))` : 'var(--primary-text-color)'};
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      min-height: 40px !important;
+      height: auto !important;
+      padding: 2px 2px 0 6px !important;
+      background: none !important;
+      box-shadow: none !important;
+      border: none !important;
+      overflow: visible !important;
+    }
+
+    .bubble-icon:not([icon]),
+    .bubble-icon[icon=""] {
+      display: none !important;
+    }
+
+    .bubble-icon {
+      flex: 0 0 auto !important;
+      margin: 0 2px 0 0 !important;
+      --mdc-icon-size: 20px;
+      color: color-mix(in srgb, var(--room-header-accent) 78%, var(--primary-text-color)) !important;
+      opacity: 0.95;
+    }
+
+    .bubble-name {
+      margin: 0 !important;
+      font-size: 21px !important;
+      font-weight: 600 !important;
+      letter-spacing: -0.02em !important;
+      line-height: 1.2 !important;
+      color: var(--primary-text-color) !important;
+      white-space: nowrap !important;
+      flex: 0 0 auto !important;
+      padding: 0 !important;
+      background: none !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    .bubble-line {
+      flex: 1 1 auto !important;
+      height: 0 !important;
+      margin: 0 !important;
+      background: none !important;
+      opacity: 0 !important;
+    }
+
+    .bubble-sub-button-container {
+      flex: 0 0 auto !important;
+      gap: 5px !important;
+      margin: 0 !important;
+    }
+
+    .bubble-sub-button {
+      height: 32px !important;
+      min-height: 32px !important;
+      padding: 0 9px !important;
+      border-radius: 9999px !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      font-variant-numeric: tabular-nums !important;
+      background: color-mix(in srgb, var(--frosted-glass-menu-surface, var(--card-background-color)) 58%, transparent) !important;
+      border: 1px solid color-mix(in srgb, var(--primary-text-color, currentColor) 12%, var(--ha-card-border-color, rgba(255, 255, 255, 0.16))) !important;
+      box-shadow: var(--ha-card-glass-inset-shadow) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      transition: transform 90ms ease !important;
+    }
+
+    .bubble-sub-button:active {
+      transform: scale(0.94);
+    }
+
+    .bubble-sub-button.background-on {
+      background: color-mix(in srgb, var(--room-header-accent) 28%, color-mix(in srgb, var(--frosted-glass-menu-surface, var(--card-background-color)) 72%, transparent)) !important;
+      border-color: color-mix(in srgb, var(--room-header-accent) 52%, transparent) !important;
+    }

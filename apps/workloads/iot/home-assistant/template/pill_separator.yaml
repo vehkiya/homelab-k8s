@@ -1,23 +1,24 @@
 pill_separator:
   name: Pill Separator
-  version: 1.2.0
+  version: 2.0.0
   creator: vehkiya
-  description: Centers separator title inside an adaptive translucent frosted glass pill with horizontal divider lines on both sides.
+  description: Quiet structural divider with tapered hairline rules and a soft translucent frosted label chip that frames sections without competing with interactive cards.
   supported:
     - separator
   code: |
-    /* 1. Container centering with symmetric padding */
+    /* 1. Container spacing: more breathing room above a section than below it */
     .bubble-container {
       display: flex;
       background: none !important;
       align-items: center;
       justify-content: center;
-      height: 40px;
+      height: 36px;
+      margin-top: 6px;
       overflow: visible;
       --bubble-separator-border: none;
       position: relative;
-      gap: 12px;
-      padding: 0 10px;
+      gap: 10px;
+      padding: 0 8px;
       box-sizing: border-box;
     }
 
@@ -27,48 +28,58 @@ pill_separator:
       display: none !important;
     }
     .bubble-icon {
-      margin: 0 6px 0 0 !important;
-      --mdc-icon-size: 18px;
-      color: var(--primary-text-color) !important;
+      margin: 0 4px 0 0 !important;
+      --mdc-icon-size: 15px;
+      color: var(--secondary-text-color, var(--primary-text-color)) !important;
     }
 
-    /* 3. Left horizontal line (stops at pill left edge) */
+    /* 3. Left tapered hairline (fades cleanly from outer edge toward the pill) */
     .bubble-container::before {
       content: '';
       flex: 1;
-      height: 2px;
-      border-radius: 4px;
-      background-color: var(--bubble-line-color, color-mix(in srgb, var(--primary-text-color, currentColor) 18%, transparent)) !important;
+      height: 1px;
+      border-radius: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--primary-text-color, currentColor) 18%, transparent) 100%
+      ) !important;
       margin: 0 !important;
       position: static !important;
     }
 
-    /* 4. Adaptive translucent frosted glass pill */
+    /* 4. Quiet structural label chip (no nested backdrop-filter or heavy card rim) */
     .bubble-name {
       margin: 0 !important;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--primary-text-color) !important;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--primary-text-color) 76%, transparent) !important;
       white-space: nowrap;
       flex: 0 0 auto;
       position: relative;
       z-index: 2;
-      padding: 5px 16px;
-      border-radius: 20px;
-      background-color: color-mix(in srgb, var(--card-background-color, #888) 65%, transparent) !important;
-      background-image: var(--ha-card-glass-tint, none) !important;
-      backdrop-filter: var(--ha-card-backdrop-filter, blur(16px) saturate(1.6)) !important;
-      -webkit-backdrop-filter: var(--ha-card-backdrop-filter, blur(16px) saturate(1.6)) !important;
-      border: 1px solid var(--bubble-border-color, color-mix(in srgb, var(--primary-text-color, #888) 12%, var(--ha-card-border-color, rgba(255, 255, 255, 0.2)))) !important;
-      box-shadow: var(--ha-card-glass-inset-shadow, 0 2px 8px color-mix(in srgb, var(--primary-text-color, #000) 10%, transparent)) !important;
+      padding: 4px 13px;
+      border-radius: 9999px;
+      background-color: color-mix(in srgb, var(--frosted-glass-menu-surface, var(--card-background-color, #888)) 52%, transparent) !important;
+      background-image: linear-gradient(var(--ha-card-glass-tint, transparent), var(--ha-card-glass-tint, transparent)) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid color-mix(in srgb, var(--primary-text-color, currentColor) 10%, var(--ha-card-border-color, rgba(255, 255, 255, 0.14))) !important;
+      box-shadow: none !important;
     }
 
-    /* 5. Right horizontal line (starts at pill right edge) */
+    /* 5. Right tapered hairline (mirrors left rule) */
     .bubble-line {
       flex: 1;
-      height: 2px;
-      border-radius: 4px;
-      background-color: var(--bubble-line-color, color-mix(in srgb, var(--primary-text-color, currentColor) 18%, transparent)) !important;
+      height: 1px;
+      border-radius: 1px;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--primary-text-color, currentColor) 18%, transparent) 0%,
+        transparent 100%
+      ) !important;
       margin: 0 !important;
       position: static !important;
     }
