@@ -38,9 +38,11 @@ spec:
               gomplate --left-delim "[[" --right-delim "]]" -f /template/configuration.yaml.template -o /config/configuration.yaml
               mkdir -p /config/bubble_card/modules /config/www/themes
               cp -f /template/pill_separator.yaml /config/bubble_card/modules/pill_separator.yaml
+              cp -f /template/room_header.yaml /config/bubble_card/modules/room_header.yaml
+              cp -f /template/quiet_stat.yaml /config/bubble_card/modules/quiet_stat.yaml
               cp -f /template/patch_frosted_glass.py /config/patch_frosted_glass.py
               cp -f /template/frosted-glass-overrides.yaml /config/frosted-glass-overrides.yaml
-              cp -f /wallpapers/*.jpg /config/www/themes/
+              cp -f /wallpapers/*.webp /config/www/themes/
           volumeMounts:
             - name: config-template
               mountPath: /template

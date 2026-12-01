@@ -21,12 +21,14 @@ configMapGenerator:
     files:
       - configuration.yaml.template=template/configuration.yaml
       - pill_separator.yaml=template/pill_separator.yaml
+      - room_header.yaml=template/room_header.yaml
+      - quiet_stat.yaml=template/quiet_stat.yaml
       - patch_frosted_glass.py=template/patch_frosted_glass.py
       - frosted-glass-overrides.yaml=template/frosted-glass-overrides.yaml
   - name: home-assistant-wallpapers
     files:
-      - frosted-glass-dark-bpr.jpg=template/wallpapers/frosted-glass-dark-bpr.jpg
-      - frosted-glass-light-bpr.jpg=template/wallpapers/frosted-glass-light-bpr.jpg
+      - frosted-glass-dark-bpr.webp=template/wallpapers/frosted-glass-dark-bpr.webp
+      - frosted-glass-light-bpr.webp=template/wallpapers/frosted-glass-light-bpr.webp
 
 images:
   - name: ghcr.io/home-operations/home-assistant

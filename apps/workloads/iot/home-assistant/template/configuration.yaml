@@ -36,10 +36,16 @@ template:
       - trigger: homeassistant
         event: start
     action:
+      - if:
+          - condition: template
+            value_template: "{{ trigger.platform == 'homeassistant' }}"
+        then:
+          - delay: "00:00:30"
       - action: seventeentrack.get_packages
         data:
           config_entry_id: 01JZ6JTZBR5KJKDNBX5ND4ATZ9
         response_variable: track_data
+        continue_on_error: true
     sensor:
       - name: "Tracked Packages"
         unique_id: tracked_packages_list
