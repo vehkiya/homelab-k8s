@@ -42,6 +42,7 @@ spec:
               cp -f /template/quiet_stat.yaml /config/bubble_card/modules/quiet_stat.yaml
               cp -f /template/patch_frosted_glass.py /config/patch_frosted_glass.py
               cp -f /template/frosted-glass-overrides.yaml /config/frosted-glass-overrides.yaml
+              cp -f /template/tatami-dashboard.js /config/www/tatami-dashboard.js
               cp -f /wallpapers/*.webp /config/www/themes/
           volumeMounts:
             - name: config-template
