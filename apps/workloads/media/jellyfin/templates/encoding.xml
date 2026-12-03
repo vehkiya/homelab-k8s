@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<EncodingOptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<EncodingOptions>
   <EncodingThreadCount>-1</EncodingThreadCount>
   <TranscodingTempPath>/transcode</TranscodingTempPath>
   <FallbackFontPath>/usr/share/fonts</FallbackFontPath>
@@ -22,7 +22,7 @@
     <string>av1</string>
   </HardwareDecodingCodecs>
   <AllowHevcEncoding>true</AllowHevcEncoding>
-  <AllowAv1Encoding>true</AllowAv1Encoding>
+  <AllowAv1Encoding>false</AllowAv1Encoding>
   <EnableIntelLowPowerH264HwEncoder>true</EnableIntelLowPowerH264HwEncoder>
   <EnableIntelLowPowerHevcHwEncoder>true</EnableIntelLowPowerHevcHwEncoder>
   <HardwareDecodingCodecs_Explicit />
