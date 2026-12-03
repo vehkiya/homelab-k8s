@@ -25,7 +25,7 @@ labels:
       app.kubernetes.io/part-of: media-services
 images:
   - name: ghcr.io/home-operations/plex-next
-    newTag: 1.43.5.11079@sha256:4f9aa7fd981d03eca29a98e29159b5273ed411f4a61ec8c70a57c11343355d04
+    newTag: 1.43.6.11212@sha256:1fcf1bb3130cb21c76488fb1301b2da151ae708262ddaf8d2bb6afede5a6633a
   - name: alpine
     newTag: latest@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
   - name: ghcr.io/hononeko/k8s-backup-tools
