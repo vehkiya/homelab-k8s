@@ -21,4 +21,4 @@ images:
   - name: ghcr.io/hononeko/k8s-config-tools
     newTag: 0.1.2@sha256:659cbeceefffbfd34b98957d3c6d5e3f0ac6a5fb3887efe4c4bbbe45787cc75f
   - name: ghcr.io/fscorrupt/posterizarr
-    newTag: 4.0.2@sha256:e77100303ed24cbe94c72c7d88629899771cc9e1483e6b22edd22fdf0105ed35
+    newTag: 4.0.6@sha256:fd2223c1ed6943e7f9e582f677d42f0739a1bc2e0cba87d3a4f669833ef5a8bd
