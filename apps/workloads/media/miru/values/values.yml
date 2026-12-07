@@ -54,12 +54,25 @@ resources:
     cpu: 50m
     memory: 256Mi
   limits:
-    cpu: 500m
-    memory: 512Mi
+    cpu: 1000m
+    memory: 768Mi
 
 extraEnv:
   - name: TZ
     value: Europe/Chisinau
 
+artworkCache:
+  memoryMaxMb: 32
+  diskMaxMb: 256
+
 tautulliCompat:
   enabled: true
+
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    labels:
+      release: kube-prometheus-stack
+  grafanaDashboard:
+    enabled: true

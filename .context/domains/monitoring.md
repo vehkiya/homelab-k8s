@@ -49,7 +49,7 @@ into its `kustomization.yaml`; app-specific rules stay in the app's directory.
 | MQTT exporter (Zigbee) | PodMonitor | `apps/workloads/iot/mqtt/exporter.yaml` |
 | OTBR agent (Thread) | PodMonitor | `apps/workloads/iot/otbr/podmonitor.yaml` |
 
-Helm-managed components (for example cilium, external-secrets, crowdsec) enable their
+Helm-managed components (for example cilium, external-secrets, crowdsec, miru) enable their
 monitors through chart values in their own directories.
 
 ## Adding a scrape target (three edits)
@@ -77,6 +77,7 @@ Dashboards are ConfigMaps labeled `grafana_dashboard: "1"`, generated with
 | CrowdSec | `apps/system/security/crowdsec/dashboards` |
 | Cross-app (IoT communication) | `apps/system/observability/prometheus/dashboards` |
 
-Spegel wires its dashboard in `apps/system/observability/spegel/kustomization.yaml`.
+Spegel wires its dashboard in `apps/system/observability/spegel/kustomization.yaml`; Miru
+enables its chart-managed dashboard ConfigMap in `apps/workloads/media/miru/values/values.yml`.
 Grafana customisation: `patch-grafana-deployment.yaml` and `patch-grafana-service.yaml` in the
 prometheus directory.

@@ -87,7 +87,7 @@ tmdb:
   region:
   cache_expiration: 60
 tautulli:
-  url: http://tautulli-ui.media.svc.cluster.local:8181
+  url: http://miru.media.svc.cluster.local:8080/tautulli/kerrlab-plex
   apikey: {{ .Env.TAUTULLI_API_KEY }}
 omdb:
   apikey: {{ .Env.OMDB_API_KEY }}
