@@ -63,6 +63,9 @@ spec:
             serviceName: seerr-ui
             namespace: media
         - k8sService:
+            serviceName: miru
+            namespace: media
+        - k8sService:
             serviceName: minecraft-vh
             namespace: games
         - k8sService:

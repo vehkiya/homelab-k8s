@@ -358,6 +358,15 @@ spec:
         - ports:
             - port: "9090"
               protocol: TCP
+    # 23. Allow scraping of Miru in media namespace
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app: miru
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
 
 ---
 apiVersion: cilium.io/v2
