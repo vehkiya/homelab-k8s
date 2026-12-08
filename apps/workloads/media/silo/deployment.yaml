@@ -15,6 +15,7 @@ spec:
         app: silo
         networking/expose-web-ui: "true"
         networking/expose-http-api: "true"
+        networking/expose-dmz: "true"
         networking/oidc-client: "true"
     spec:
       automountServiceAccountToken: false
@@ -130,7 +131,7 @@ spec:
             - name: ABS_PORT
               value: "13378"
             - name: SILO_PUBLIC_URL
-              value: "https://silo.kerrlab.app"
+              value: "https://silo.kerrlab.app:8443"
             - name: SILO_JELLYFIN_PUBLIC_URL
               value: "https://silo-jf.kerrlab.app"
             - name: SILO_LOCAL_URL

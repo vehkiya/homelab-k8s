@@ -57,6 +57,20 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: media
+    - name: silo
+      protocol: HTTPS
+      port: 8443
+      hostname: "silo.kerrlab.app"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: kerrlab-app-wildcard-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: media
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -85,6 +99,20 @@ spec:
       protocol: HTTPS
       port: 32400
       hostname: "plex.kerrlab.app"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: kerrlab-app-wildcard-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: media
+    - name: silo
+      protocol: HTTPS
+      port: 8443
+      hostname: "silo.kerrlab.app"
       tls:
         mode: Terminate
         certificateRefs:

@@ -685,6 +685,7 @@ identity_providers:
         pkce_challenge_method: "S256"
         consent_mode: "implicit"
         redirect_uris:
+          - "https://silo.kerrlab.app:8443/api/v2/auth/oauth/callback"
           - "https://silo.kerrlab.app/api/v2/auth/oauth/callback"
         claims_policy: "with_groups"
         scopes:

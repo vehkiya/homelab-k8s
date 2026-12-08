@@ -8,6 +8,9 @@ resources:
   - valkey.yaml
   - service.yaml
   - http-route-eg.yaml
+  - external-http-route-eg.yaml
+  - upload-exceptions-eg.yaml
+  - rate-limit-eg.yaml
   - servicemonitor.yaml
   - network-policy.yaml
   - persistence
