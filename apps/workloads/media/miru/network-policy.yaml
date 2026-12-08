@@ -31,12 +31,14 @@ spec:
             - port: "9090"
               protocol: TCP
   egress:
-    # PostgreSQL on the NAS (fortress)
+    # PostgreSQL and SeaweedFS S3 (https://s3.kerrlab.app) on the NAS (fortress)
     - toCIDR:
         - "10.10.1.218/32"
       toPorts:
         - ports:
             - port: "15432"
+              protocol: TCP
+            - port: "443"
               protocol: TCP
     - toEndpoints:
         - matchLabels:
@@ -51,6 +53,13 @@ spec:
       toPorts:
         - ports:
             - port: "8096"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app: silo
+      toPorts:
+        - ports:
+            - port: "8080"
               protocol: TCP
     - toEntities:
         - "world"

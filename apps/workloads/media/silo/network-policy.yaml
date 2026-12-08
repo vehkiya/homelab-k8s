@@ -7,6 +7,14 @@ spec:
     matchLabels:
       app: silo
   ingress:
+    # Allow API access from in-cluster consumers (Miru telemetry/monitoring)
+    - fromEndpoints:
+        - matchLabels:
+            app: miru
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     # Allow Prometheus scraping on the dedicated metrics port
     - fromEndpoints:
         - matchLabels:
