@@ -41,7 +41,7 @@ Group taxonomy and the registration procedure are in AGENTS.md section 9. Edit p
 
 | Mechanism | Downstream apps |
 |---|---|
-| Native OIDC (pod label `networking/oidc-client: "true"`) | argocd, headlamp, bar-assistant, mealie, autobrr, romm, nodecast-tv, fluxer, kaneo, penpot, miru; off-cluster: openbao, arcane |
+| Native OIDC (pod label `networking/oidc-client: "true"`) | argocd, headlamp, bar-assistant, mealie, autobrr, romm, nodecast-tv, fluxer, kaneo, penpot, miru, silo; off-cluster: openbao, arcane |
 | Forward-auth, privileged tier (`administrators`, `privileged-users`) | prowlarr, qbittorrent, sonarr, radarr, bazarr, posterizarr, unpackerr, z2mqtt, go2rtc, matter-server |
 | Forward-auth, admin only | longhorn UI |
 | Forward-auth, catch-all `users` tier | whoami, launchpad (apex domain) |
@@ -56,7 +56,7 @@ Every app whose Contracts column lists `ExtSecret` depends on `ClusterSecretStor
 | OpenBao path | Consumers |
 |---|---|
 | `security/authelia/oidc-clients` | authelia (digests only; workloads read plaintext from their own path) |
-| `platform/s3/backup-filers` | longhorn, tofu-sync, kaneo, penpot |
+| `platform/s3/backup-filers` | longhorn, tofu-sync, kaneo, penpot, silo |
 | `platform/cloudflare`, `platform/zerossl` | cert-manager |
 | `automation/renovate` | renovate, koshin |
 | `media/kometa` | kometa, imagemaid |

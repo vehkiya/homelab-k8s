@@ -11,7 +11,7 @@ Shared mounts: `media-pvc` (library + downloads, RWX NFS) and `fonts-pvc`, both 
 `apps/system/storage/shared-resources`. Config volumes are per-app `longhorn-retain` PVCs in
 a `persistence` subdirectory.
 
-Hardware transcoding uses DRA GPU claims (nodes-and-hardware.md): plex and jellyfin share
+Hardware transcoding uses DRA GPU claims (nodes-and-hardware.md): plex, jellyfin and silo share
 `shared-intel-gpu-claim` and are pinned to the `node-type: performance` node; nodecast-tv gets
 its own claim from `intel-gpu-claim-template`.
 
@@ -36,6 +36,7 @@ its own claim from `intel-gpu-claim-template`.
 | unpackerr              | `apps/workloads/media/unpackerr`                   | media      | -    | HTTPRoute, CNP, ExtSecret                        | FA. `media-pvc`; calls sonarr, radarr                                                                                                                                                               |
 | nodecast-tv            | `apps/workloads/media/nodecast-tv`                 | media      | -    | HTTPRoute, KEDA-HTTP, CNP, ExtSecret, PVC        | OIDC, scale-to-zero, GPU claim                                                                                                                                                                      |
 | miru                   | `apps/workloads/media/miru`                        | media      | -    | Helm, HTTPRoute, CNP, ExtSecret, SvcMon          | `miru.kerrlab.app`. OIDC, PostgreSQL on the NAS. Calls plex, jellyfin; Tautulli compat consumers: seerr, kometa, home-assistant                                                                     |
+| silo                   | `apps/workloads/media/silo`                        | media      | -    | HTTPRoute, CNP, ExtSecret, PVC, SvcMon           | `silo.kerrlab.app` + `silo-jf.kerrlab.app` (internal + LAN LB `10.10.1.133`). OIDC (declarative plugin), PG (pgvector), S3, own Valkey, shared meilisearch, `media-pvc`, GPU claim                  |
 | media-webhook-notifier | `apps/workloads/automation/media-webhook-notifier` | automation | -    | HTTPRoute, BTP, CNP, ExtSecret                   | Receives webhooks from sonarr, radarr, seerr, plex, jellyfin, qbittorrent, cross-seed. Own Dragonfly. DMZ                                                                                           |
 
 ## Home & IoT (namespaces `home`, `iot`)

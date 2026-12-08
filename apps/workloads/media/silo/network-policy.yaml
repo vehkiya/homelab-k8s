@@ -1,0 +1,92 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: silo-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app: silo
+  ingress:
+    # Allow Prometheus scraping on the dedicated metrics port
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9091"
+              protocol: TCP
+    # Allow direct LAN LoadBalancer access from local networks
+    - fromCIDR:
+        - "10.10.1.0/24"
+        - "192.168.1.0/24"
+        - "192.168.4.0/24"
+        - "192.168.11.0/24"
+        - "192.168.29.0/24"
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "8096"
+              protocol: TCP
+            - port: "13378"
+              protocol: TCP
+  egress:
+    # Connection to PostgreSQL and SeaweedFS S3 (https://s3.kerrlab.app) on Fortress (NAS)
+    - toCIDR:
+        - "10.10.1.218/32"
+      toPorts:
+        - ports:
+            - port: "15432"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+            - port: "8333"
+              protocol: TCP
+    # Connection to per-app Valkey sidecar
+    - toEndpoints:
+        - matchLabels:
+            app: silo-valkey
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # Connection to shared Meilisearch in data-services
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: data-services
+            app.kubernetes.io/name: meilisearch
+      toPorts:
+        - ports:
+            - port: "7700"
+              protocol: TCP
+    # Outbound internet access (metadata providers, plugin catalog, subtitles, SMTP)
+    - toEntities:
+        - "world"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "443"
+              protocol: UDP
+            - port: "80"
+              protocol: TCP
+            - port: "587"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: silo-valkey-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app: silo-valkey
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: silo
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
