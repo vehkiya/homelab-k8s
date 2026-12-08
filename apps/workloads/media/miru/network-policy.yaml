@@ -52,6 +52,13 @@ spec:
         - ports:
             - port: "8096"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app: silo
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     - toEntities:
         - "world"
       toPorts:
