@@ -36,8 +36,10 @@ route labeled forward-auth --> SecurityPolicy ext-auth --> Authelia --> allow / 
 | `internal-gateway` | `websecure` | `*.kerrlab.app` | any namespace |
 | `internal-gateway` | `websecure-apex` | apex domain | namespace `tools` only |
 | `internal-gateway` | `plex` | plex host, dedicated port | namespace `media` only |
+| `internal-gateway` | `silo` | silo host, dedicated port (`8443`) | namespace `media` only |
 | `external-gateway` | `dmz` | `*.kerrlab.app` | any namespace |
 | `external-gateway` | `plex` | plex host, dedicated port | namespace `media` only |
+| `external-gateway` | `silo` | silo host, dedicated port (`8443`) | namespace `media` only |
 
 TLS terminates at the gateway; routes never reference certificates. A new hostname under the
 wildcard needs no certificate work.

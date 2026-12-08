@@ -27,6 +27,8 @@ spec:
               protocol: UDP
             - port: "32400"
               protocol: TCP
+            - port: "8443"
+              protocol: TCP
     # In-cluster clients (OIDC hairpin, health probes of routed hosts)
     - fromEntities:
         - cluster
@@ -41,6 +43,8 @@ spec:
             - port: "10443"
               protocol: UDP
             - port: "32400"
+              protocol: TCP
+            - port: "8443"
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
@@ -62,14 +66,14 @@ spec:
     - toEntities:
         - cluster
 ---
-# Accepts traffic only from Cloudflare (443) and the internet (Plex). No
+# Accepts traffic only from Cloudflare (443) and direct media listeners (Plex 32400, Silo 8443). No
 # in-cluster entities: any pod reaching :10443 could forge CF-Connecting-IP.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: cnp-envoy-dmz
 spec:
-  description: "DMZ proxy fleet: Cloudflare and Plex clients in; xDS, the CrowdSec bouncer and the DMZ backends out."
+  description: "DMZ proxy fleet: Cloudflare and direct media listeners (Plex, Silo) in; xDS, the CrowdSec bouncer and the DMZ backends out."
   endpointSelector:
     matchLabels:
       app.kubernetes.io/component: proxy
@@ -110,6 +114,8 @@ spec:
       toPorts:
         - ports:
             - port: "32400"
+              protocol: TCP
+            - port: "8443"
               protocol: TCP
     - fromEndpoints:
         - matchLabels:

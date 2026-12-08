@@ -1,0 +1,53 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: silo-ui-external-route-eg
+spec:
+  parentRefs:
+    - name: external-gateway
+      namespace: edge
+      sectionName: silo
+  hostnames:
+    - "silo.kerrlab.app"
+  rules:
+    # Upload paths: no CrowdSec body inspection (1 MiB cap), see upload-exceptions-eg.yaml
+    - name: uploads
+      matches:
+        - method: POST
+          path:
+            type: Exact
+            value: /api/v2/diagnostics/reports
+        - method: PUT
+          path:
+            type: RegularExpression
+            value: /api/v2/diagnostics/reports/uploads/[^/]+/chunks/[0-9]+
+        - method: POST
+          path:
+            type: RegularExpression
+            value: /api/v2/admin/catalog/import(-jobs)?
+        - method: POST
+          path:
+            type: RegularExpression
+            value: /api/v2/admin/(branding|backups|plugins)/.+
+        - method: POST
+          path:
+            type: RegularExpression
+            value: /api/v2/admin/items/[^/]+/artwork.*
+        - method: POST
+          path:
+            type: RegularExpression
+            value: /api/v2/profiles/[^/]+/avatar
+        - method: POST
+          path:
+            type: RegularExpression
+            value: /api/v2/subtitles/.+
+      backendRefs:
+        - name: silo-ui
+          port: 8080
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: silo-ui
+          port: 8080
