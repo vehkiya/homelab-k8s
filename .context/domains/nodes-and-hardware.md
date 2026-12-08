@@ -16,7 +16,7 @@ Scope: `infra/tofu/talos/` (Layer 1, rules in AGENTS.md section 8), hardware dri
 |---|---|---|
 | `topology.kubernetes.io/zone: <hostname>` | all nodes | One zone per node, so zone-aware routing prefers same-node backends |
 | `intel.feature.node.kubernetes.io/gpu: "true"` | all nodes | Marks GPU-capable nodes |
-| `node-type: "performance"` | worker | Affinity: plex, jellyfin, minecraft, satisfactory, n8n, koshin, renovate (required or preferred; nodecast-tv avoids it). Also the node selector of the `performance-lb-l2` policy in `apps/bootstrap/cilium/l2-announcements.yaml` |
+| `node-type: "performance"` | worker | Affinity: plex, jellyfin, silo, minecraft, satisfactory, n8n, koshin, renovate (required or preferred; nodecast-tv avoids it). Also the node selector of the `performance-lb-l2` policy in `apps/bootstrap/cilium/l2-announcements.yaml` |
 | `node.longhorn.io/create-default-disk: "true"` | worker | Longhorn default disk creation |
 | `node.kubernetes.io/exclude-from-external-load-balancers` | control plane | Standard Kubernetes label |
 
@@ -55,7 +55,7 @@ are network-attached and reached by IP (see z2mqtt and otbr in applications.md).
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
 | nfd | `apps/system/hardware/nfd` | node-feature-discovery | - | Helm, CNP | Node labels consumed by the GPU driver and scheduling rules |
-| intel-gpu-resource-driver | `apps/system/hardware/intel-gpu-resource-driver` | intel-gpu-resource-driver | - | Helm, CNP | DRA driver for Intel GPUs. Consumers request it through `ResourceClaimTemplate` from `resource-claims.yaml` (plex, jellyfin, nodecast-tv) |
+| intel-gpu-resource-driver | `apps/system/hardware/intel-gpu-resource-driver` | intel-gpu-resource-driver | - | Helm, CNP | DRA driver for Intel GPUs. Consumers request it through `ResourceClaimTemplate` from `resource-claims.yaml` (plex, jellyfin, silo, nodecast-tv) |
 | runtime | `apps/bootstrap/runtime` | cluster-scoped | - | - | `RuntimeClass` objects (crun, WasmEdge); no kustomization, plain manifests |
 
 ## Resources advertised to pods
@@ -66,7 +66,7 @@ GPUs are exposed through **Dynamic Resource Allocation**, not a device plugin: t
 | Resource | Kind / name | Defined in | Consumers |
 |---|---|---|---|
 | Intel GPU | `DeviceClass` `gpu.intel.com` | installed by the driver chart in `apps/system/hardware/intel-gpu-resource-driver` | every claim below |
-| Shared GPU claim | `ResourceClaim` `shared-intel-gpu-claim` (namespace `media`) | `apps/system/hardware/intel-gpu-resource-driver/resource-claims.yaml` | plex, jellyfin (`resourceClaimName`) |
+| Shared GPU claim | `ResourceClaim` `shared-intel-gpu-claim` (namespace `media`) | `apps/system/hardware/intel-gpu-resource-driver/resource-claims.yaml` | plex, jellyfin, silo (`resourceClaimName`) |
 | Per-pod GPU claim | `ResourceClaimTemplate` `intel-gpu-claim-template` (namespaces `media`, `iot`) | same file | nodecast-tv (`resourceClaimTemplateName`); the `iot` one has no consumer in git |
 | PCI feature labels | NFD labels for display controllers and co-processors | `apps/system/hardware/nfd/values` | scheduling rules |
 | Runtime classes | `RuntimeClass` `crun`, `wasmedge` | `apps/bootstrap/runtime` | opt-in per pod via `runtimeClassName`; no workload in git sets it |

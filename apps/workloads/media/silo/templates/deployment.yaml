@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Silo-Server/silo-server/main/contracts/plugins/provisioning/v1/schema.json
+apiVersion: 1
+plugins:
+  silo.auth.oidc:
+    catalog: silo
+    config:
+      display_name:
+        value: "Kerrlab SSO"
+      connection:
+        issuer_url: "https://auth.kerrlab.app"
+        client_id: "silo"
+        client_secret:
+          fromFile: "/run/secrets/silo/OIDC_CLIENT_SECRET"
+        token_endpoint_auth_method: "client_secret_basic"
+        request_groups_scope: true
+      access:
+        # Admission is gated by Authelia's silo_policy (administrators, privileged-users,
+        # users, app-silo-users); leave allowed_groups unset so scoped guests are not rejected.
+        admin_groups: |
+          administrators
+          privileged-users
+    auth_binding:
+      capability_id: oidc
+      enabled: true
+      auto_provision: true
+      callback: stable

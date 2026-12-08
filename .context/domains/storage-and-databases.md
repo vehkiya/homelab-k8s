@@ -20,14 +20,14 @@ Synology iSCSI volumes, and the worker label `node.longhorn.io/create-default-di
 
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
-| meilisearch | `apps/data-services/meilisearch` | data-services | - | HTTPRoute, BTP, CNP, ExtSecret, PVC | Shared search engine on `longhorn-retain`. Consumers (must be listed in its `network-policy.yaml`): fluxer, bar-assistant. Exposed on both gateways |
+| meilisearch | `apps/data-services/meilisearch` | data-services | - | HTTPRoute, BTP, CNP, ExtSecret, PVC | Shared search engine on `longhorn-retain`. Consumers (must be listed in its `network-policy.yaml`): fluxer, bar-assistant, silo. Exposed on both gateways |
 | kafka | `apps/data-services/kafka` | data-services | - | Helm, CNP | Strimzi operator only; no Kafka cluster or consumer is wired yet |
 
 ## StorageClasses
 
 | StorageClass | Provisioner | Mode | Reclaim | Defined in | Used by |
 |---|---|---|---|---|---|
-| `longhorn-retain` | Longhorn | RWO | Retain | `apps/system/storage/longhorn/storageclass-retain.yaml` | Default choice for app config/state: *arr stack, plex, jellyfin, meilisearch, ntfy, mqtt, otbr, game data |
+| `longhorn-retain` | Longhorn | RWO | Retain | `apps/system/storage/longhorn/storageclass-retain.yaml` | Default choice for app config/state: *arr stack, plex, jellyfin, silo, meilisearch, ntfy, mqtt, otbr, game data |
 | `longhorn` | Longhorn | RWO | chart default | chart default (`apps/system/storage/longhorn/values`) | Helm-templated volumes: prometheus stack, n8n, fluxer |
 | `longhorn-single-replica` | Longhorn | RWO | Delete | `apps/system/storage/longhorn/storageclass-single-replica.yaml` | One replica, no S3 backup, for data the app replicates itself: koshin Valkey |
 | `synostorage-nfs` | Synology CSI | RWX | Retain | `apps/system/storage/synology-csi/nfs-storage-class.yml` | Static PV/PVC pairs on NAS exports: media library, backups, home-assistant, mealie, z2mqtt, matter-server, wedding-share, romm |
@@ -41,9 +41,9 @@ Not managed in this repo. Apps reach them by `toCIDR` 10.10.1.218/32 in their ow
 
 | Service | Port | Consumers |
 |---|---|---|
-| PostgreSQL | 15432 | authelia, lldap, crowdsec, n8n, fluxer, bar-assistant, mealie, miniflux, home-assistant (recorder), autobrr, bazarr, prowlarr, radarr, sonarr, seerr, kaneo, keeper, miru, penpot, agentic-ticket-proxy, kestra (undeployed) |
+| PostgreSQL | 15432 | authelia, lldap, crowdsec, n8n, fluxer, bar-assistant, mealie, miniflux, home-assistant (recorder), autobrr, bazarr, prowlarr, radarr, sonarr, seerr, kaneo, keeper, miru, silo, penpot, agentic-ticket-proxy, kestra (undeployed) |
 | MariaDB | 3306 | romm |
-| S3 (SeaweedFS) | 8333 | longhorn backups, tofu-sync, fluxer, kaneo, penpot |
+| S3 (SeaweedFS) | 8333 | longhorn backups, tofu-sync, fluxer, kaneo, penpot, silo |
 | OpenBao (`bao.kerrlab.app`) | 443 | external-secrets |
 | NFS | 2049 | synology-csi, talos-backup, kubelet mounts of `synostorage-nfs` volumes |
 
@@ -56,6 +56,6 @@ Each lives in its owner's directory and has its own network policy; do not share
 | authelia | Dragonfly (`apps/system/security/authelia/dragonfly.yaml`) |
 | media-webhook-notifier | Dragonfly |
 | n8n, renovate, bar-assistant | Redis |
-| kaneo, keeper, launchpad, penpot | Valkey |
+| kaneo, keeper, launchpad, penpot, silo | Valkey |
 | koshin | Valkey (sentinel, `longhorn-single-replica`) + NATS (emptyDir), from its Helm chart |
 | mqtt | Mosquitto broker for the IoT stack (see applications.md) |

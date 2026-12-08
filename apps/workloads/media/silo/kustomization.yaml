@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: media
+
+resources:
+  - secret.yaml
+  - deployment.yaml
+  - valkey.yaml
+  - service.yaml
+  - http-route-eg.yaml
+  - servicemonitor.yaml
+  - network-policy.yaml
+  - persistence
+
+configMapGenerator:
+  - name: silo-config
+    files:
+      - deployment.yaml=templates/deployment.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: silo
+      app.kubernetes.io/part-of: media-services
+
+images:
+  - name: ghcr.io/silo-server/silo-server
+    newTag: build-3353@sha256:0ed75040a363e9cfc538259f076a4ffdf451fc41facac3cc1a8831c37b33389f
+  - name: docker.io/valkey/valkey
+    newTag: 9.2.1@sha256:1b0f8bddc9e92cfb06880738844dcfab84133c7b6a4825f5379cfcd7b8d53c70
+  - name: rclone/rclone
+    newTag: 1.75.1@sha256:45401ad7410db1d67ffdb58e19059ad20b0d8e0285a60e38bbec55cc1019c7a5

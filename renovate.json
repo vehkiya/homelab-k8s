@@ -168,6 +168,17 @@
       "allowedVersions": "/^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$/"
     },
     {
+      "description": "Track Silo pre-1.0 ordered build-N tags without automerging every build",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/silo-server/silo-server"
+      ],
+      "allowedVersions": "/^build-[0-9]+$/",
+      "versioning": "regex:^build-(?<minor>\\d+)$"
+    },
+    {
       "description": "Open and update Plex PRs only between 03:00 and 12:00 so platform automerge lands outside playback hours; own branches so images shared with other apps (k8s-backup-tools) don't bypass the window",
       "matchFileNames": [
         "apps/workloads/media/plex/**"

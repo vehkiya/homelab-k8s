@@ -29,6 +29,15 @@ spec:
         - ports:
             - port: "7700"
               protocol: TCP
+    # === Allow access from Silo ===
+    - fromEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": media
+            "app": silo
+      toPorts:
+        - ports:
+            - port: "7700"
+              protocol: TCP
     # === Allow access from the internal Envoy fleet ===
     - fromEndpoints:
         - matchLabels:

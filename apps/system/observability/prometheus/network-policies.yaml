@@ -367,6 +367,15 @@ spec:
         - ports:
             - port: "9090"
               protocol: TCP
+    # 24. Allow scraping of Silo in media namespace
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app: silo
+      toPorts:
+        - ports:
+            - port: "9091"
+              protocol: TCP
 
 ---
 apiVersion: cilium.io/v2

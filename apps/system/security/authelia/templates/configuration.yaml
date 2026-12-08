@@ -358,6 +358,13 @@ identity_providers:
           - policy: 'two_factor'
             subject:
               - ["group:app-miru-users"]
+      silo_policy:
+        default_policy: 'deny'
+        rules:
+          - *oidc_standard_rule
+          - policy: 'two_factor'
+            subject:
+              - ["group:app-silo-users"]
     clients:
       # ---- === Bar Assistant === ----
       - client_id: "bar-assistant"
@@ -668,4 +675,29 @@ identity_providers:
           - "authorization_code"
         userinfo_signed_response_alg: "none"
         token_endpoint_auth_method: "client_secret_post"
+      # ---- === Silo === ----
+      - client_id: "silo"
+        client_name: "Silo"
+        client_secret: {{ secret "/secrets/oidc-clients/SILO_SECRET" | quote }}
+        public: false
+        authorization_policy: "silo_policy"
+        require_pkce: true
+        pkce_challenge_method: "S256"
+        consent_mode: "implicit"
+        redirect_uris:
+          - "https://silo.kerrlab.app/api/v2/auth/oauth/callback"
+        claims_policy: "with_groups"
+        scopes:
+          - "openid"
+          - "profile"
+          - "email"
+          - "groups"
+          - "offline_access"
+        response_types:
+          - "code"
+        grant_types:
+          - "authorization_code"
+          - "refresh_token"
+        userinfo_signed_response_alg: "none"
+        token_endpoint_auth_method: "client_secret_basic"
 
