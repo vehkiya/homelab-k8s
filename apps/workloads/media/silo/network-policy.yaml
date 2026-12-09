@@ -68,6 +68,14 @@ spec:
         - ports:
             - port: "7700"
               protocol: TCP
+    # Connection to Seerr for media request fulfillment
+    - toEndpoints:
+        - matchLabels:
+            app: seerr
+      toPorts:
+        - ports:
+            - port: "5055"
+              protocol: TCP
     # Outbound internet access (metadata providers, plugin catalog, subtitles, SMTP)
     - toEntities:
         - "world"
