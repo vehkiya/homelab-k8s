@@ -14,7 +14,7 @@ resources:
 
 images:
   - name: binwiederhier/ntfy
-    newTag: v2.38.3@sha256:874299b207a9815e7a0cf551b3a094241db7604fa2d274bbd86f569154b6ea51
+    newTag: v2.38.4@sha256:921f9adcb8687d2e72904519b572f7dafdcba51fc37984d0df5466c88ec15559
   - name: alpine
     newTag: 3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
