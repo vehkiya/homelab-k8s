@@ -197,3 +197,10 @@ spec:
               protocol: TCP
             - port: "7880"
               protocol: TCP
+    # SeaweedFS S3 on NAS (Fortress) for Silo public artwork reads (/silo/public/* via s3.kerrlab.app)
+    - toCIDR:
+        - "10.10.1.218/32"
+      toPorts:
+        - ports:
+            - port: "8333"
+              protocol: TCP
