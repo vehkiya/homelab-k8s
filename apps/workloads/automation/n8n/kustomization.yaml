@@ -27,7 +27,7 @@ images:
   - name: ghcr.io/n8n-io/n8n
     newTag: 3.5.2@sha256:8f5fd6ddf4a23bbec5fb06eca2a590718415b7460642329dc9dfe5497eb94b49
   - name: docker.io/valkey/valkey
-    newTag: 9.2.1@sha256:1b0f8bddc9e92cfb06880738844dcfab84133c7b6a4825f5379cfcd7b8d53c70
+    newTag: 9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
 patches:
   - path: hpa-patch.yaml
     target:
