@@ -1,0 +1,50 @@
+# Read-only DMZ exposure of Silo's public artwork prefix on SeaweedFS S3
+# (https://s3.kerrlab.app/silo/public/*). All other buckets, /silo/private/*,
+# and write methods return 404 at the DMZ gateway and never reach the NAS.
+# Targets SeaweedFS directly on :8333 (HTTP) so the DMZ proxy fleet never needs
+# access to Fortress's :443 reverse proxy (OpenBao, Vaultwarden, DSM).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: silo-s3-nas
+spec:
+  endpoints:
+    - ip:
+        address: 10.10.1.218
+        port: 8333
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: silo-s3-external-route-eg
+spec:
+  parentRefs:
+    - name: external-gateway
+      namespace: edge
+      sectionName: dmz
+  hostnames:
+    - "s3.kerrlab.app"
+  rules:
+    - matches:
+        - method: GET
+          path:
+            type: PathPrefix
+            value: /silo/public/
+        - method: HEAD
+          path:
+            type: PathPrefix
+            value: /silo/public/
+        - method: OPTIONS
+          path:
+            type: PathPrefix
+            value: /silo/public/
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: X-Content-Type-Options
+                value: nosniff
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: silo-s3-nas

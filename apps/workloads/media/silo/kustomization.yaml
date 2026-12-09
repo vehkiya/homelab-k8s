@@ -9,6 +9,7 @@ resources:
   - service.yaml
   - http-route-eg.yaml
   - external-http-route-eg.yaml
+  - s3-external-route-eg.yaml
   - upload-exceptions-eg.yaml
   - rate-limit-eg.yaml
   - servicemonitor.yaml
