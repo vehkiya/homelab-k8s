@@ -6,7 +6,7 @@ helmCharts:
   # Envoy Gateway CRDs only; the Gateway API CRDs come from apps/system/networking/gateway-api
   - name: gateway-crds-helm
     repo: oci://docker.io/envoyproxy
-    version: v1.10.0
+    version: 1.10.1
     releaseName: envoy-gateway-crds
     namespace: envoy-gateway-system
     valuesInline:
@@ -17,7 +17,7 @@ helmCharts:
           enabled: true
   - name: gateway-helm
     repo: oci://docker.io/envoyproxy
-    version: v1.10.0
+    version: 1.10.1
     releaseName: envoy-gateway
     namespace: envoy-gateway-system
     valuesFile: values/envoy-gateway.yaml
