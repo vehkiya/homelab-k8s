@@ -21,7 +21,7 @@ labels:
 
 images:
   - name: ghcr.io/itzg/minecraft-server
-    newTag: stable-java17@sha256:35f069ed801f4b14655acb52fdb7745dccfe69399867f57608ae4136a32c3c9e
+    newTag: stable-java17@sha256:149b8b187ebadb84fee4a53b973a6564bb1d87e678448a4adc547ad2de96d6b2
 
 # 3. Patches
 patches:
