@@ -17,7 +17,7 @@ images:
   - name: ghcr.io/authelia/authelia
     newTag: 4.39.28@sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54
   - name: ghcr.io/dragonflydb/dragonfly
-    newTag: v2.1.0@sha256:94891bb22ce2fb0f7a5a3ff1bb3b2fbbc5830e2523293e47723d87fa3e5b1184
+    newTag: v2.2.0@sha256:563b19c32763003629516770f6123fbd04b18eaa4946d24f51394a9239652dfa
 configMapGenerator:
   - name: authelia-config
     files:
