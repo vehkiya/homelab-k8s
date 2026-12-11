@@ -21,6 +21,6 @@ resources:
 
 images:
   - name: ghcr.io/usekaneo/kaneo
-    newTag: 2.50.0@sha256:03ad082e33945b9c091266af60c7c88865cb2fab37ff33d91cbbcab626b0094d
+    newTag: 2.52.0@sha256:cb1f2eaf1e2e15a876e44b505728339ab5d1ef61387dc26e4e60cf01d28cb7fa
   - name: docker.io/valkey/valkey
     newTag: 9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
