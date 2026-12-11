@@ -25,7 +25,7 @@ images:
   - name: busybox
     newTag: 1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
   - name: ghcr.io/n8n-io/n8n
-    newTag: 3.6.2@sha256:073bf1e2d5ca68aa319312e70ff1e75bfbaf2e876018e2683fec6b631b904c3d
+    newTag: 3.6.2@sha256:e6d17232954915cb69d6dbba17286bdb108a427ea31e550e0dc17dbb4f0f6f14
   - name: docker.io/valkey/valkey
     newTag: 9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
 patches:
