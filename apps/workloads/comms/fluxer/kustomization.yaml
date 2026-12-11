@@ -49,4 +49,4 @@ images:
   - name: ghcr.io/fluxerapp/fluxer-admin
     newTag: 2026.1109.42815@sha256:3b3254ff5e8bb50b4ae7a9b8b521397a2bded59e206beee0a3d0820e8f2dd8a3
   - name: ghcr.io/dragonflydb/dragonfly
-    newTag: v2.1.0@sha256:94891bb22ce2fb0f7a5a3ff1bb3b2fbbc5830e2523293e47723d87fa3e5b1184
+    newTag: v2.2.0@sha256:563b19c32763003629516770f6123fbd04b18eaa4946d24f51394a9239652dfa
