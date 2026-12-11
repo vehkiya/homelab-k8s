@@ -5,7 +5,7 @@ namespace: automation
 helmCharts:
   - name: koshin
     repo: oci://ghcr.io/hononeko/charts
-    version: 0.22.3
+    version: 0.22.4
     releaseName: koshin
     namespace: automation
     # The ha profile, with this install's settings layered on top
@@ -22,9 +22,9 @@ resources:
 
 images:
   - name: ghcr.io/hononeko/koshin-proxy
-    newTag: 0.22.3@sha256:f7c007bae9442036fab4ebee051b264ca8cb978b94d0545bb2899ec2b5cdd445
+    newTag: 0.22.4@sha256:25c24c0d06887e08f461c470fa714b62d27c16e77ca889e83d8831fc98e34d20
   - name: ghcr.io/hononeko/koshin-worker
-    newTag: 0.22.3@sha256:542aca47a2ebdc78652d21a208441020ba9c4c2510b715881eb67b4d00cf5609
+    newTag: 0.22.4@sha256:4d2d313f7f7cc030034e3d7994ef47ab689d04886884f049c581d99551c75194
   - name: ghcr.io/renovatebot/renovate
     newTag: 45.1.0-full@sha256:401df40f372cf7471aa2a3ba1c268de413250691716bc1032f69599e7fb47ce8
   - name: nats
