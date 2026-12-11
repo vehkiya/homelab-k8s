@@ -12,7 +12,7 @@ resources:
 
 images:
   - name: quay.io/argoproj/argocd
-    newTag: v3.6.2@sha256:bbcc3b6e79c5963439bdc5170f6e20a52365b41878133fac5ce8d6810d2641dc
+    newTag: v3.6.6@sha256:f9e5538c04b2939ba54b4b880af4eeefd5cd8a87b4c64c8eb7bafb2e7fa057dc
   - name: ghcr.io/dexidp/dex
     newTag: v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab
   - name: public.ecr.aws/docker/library/redis
