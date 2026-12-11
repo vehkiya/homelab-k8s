@@ -48,7 +48,7 @@ images:
   - name: ghcr.io/hononeko/k8s-config-tools
     newTag: 0.1.2@sha256:659cbeceefffbfd34b98957d3c6d5e3f0ac6a5fb3887efe4c4bbbe45787cc75f
   - name: ghcr.io/teifun2/cs-unifi-bouncer
-    newTag: v1.5.0@sha256:543f732286daf2262f2adea7f7bf3aada57e7ec75f8b1c2baf00e96e0a9649c5
+    newTag: v1.6.0@sha256:d9465fbaf24a160174f96ddb1341bcf32decfcc78f3a61d9d155fc468355066a
   - name: alpine/k8s
     newTag: 1.37.3@sha256:13dc944ef9f90986517337e9145e0f25457a825ff2b5c285e06252542326e5aa
   - name: ghcr.io/hononeko/cs-edl-bouncer
