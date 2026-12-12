@@ -126,6 +126,11 @@ spec:
               value: "wpan0"
             - name: PROXY_PORT
               value: "5540"
+            # Exceed Matter's subscription max interval (10m for Aqara P2
+            # sleepy devices, up to 60m per spec) so client NAT sockets stay
+            # open between reports instead of dropping push notifications.
+            - name: PROXY_IDLE_TIMEOUT
+              value: "65m"
           ports:
             - name: health
               containerPort: 9090
