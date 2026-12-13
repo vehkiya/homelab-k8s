@@ -65,7 +65,7 @@ spec:
               protocol: TCP
     - toEntities:
         - cluster
-    # SeaweedFS S3 on NAS (Fortress) for Silo public artwork reads (/silo/public/* via silo-s3.kerrlab.app)
+    # SeaweedFS S3 on NAS (Fortress) for Silo public artwork reads (/silo/public/* via s3.kerrlab.app)
     - toCIDR:
         - "10.10.1.218/32"
       toPorts:
@@ -204,7 +204,7 @@ spec:
               protocol: TCP
             - port: "7880"
               protocol: TCP
-    # SeaweedFS S3 on NAS (Fortress) for Silo public artwork reads (/silo/public/* via silo-s3.kerrlab.app)
+    # SeaweedFS S3 on NAS (Fortress) for Silo public artwork reads (/silo/public/* via s3.kerrlab.app)
     - toCIDR:
         - "10.10.1.218/32"
       toPorts:

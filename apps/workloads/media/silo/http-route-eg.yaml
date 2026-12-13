@@ -42,8 +42,9 @@ spec:
           port: 8096
 ---
 # Read-only internal exposure of Silo's public artwork prefix on SeaweedFS S3
-# (https://silo-s3.kerrlab.app/silo/public/*), so LAN and isolated IoT VLAN clients
-# load artwork via internal-gateway without needing firewall access to Fortress.
+# (https://s3.kerrlab.app/silo/public/*), so LAN and isolated IoT VLAN clients
+# load presigned artwork via internal-gateway without needing firewall access to Fortress.
+# In-cluster workloads resolve s3.kerrlab.app to 10.10.1.218 directly via CoreDNS.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -54,7 +55,7 @@ spec:
       namespace: edge
       sectionName: websecure
   hostnames:
-    - "silo-s3.kerrlab.app"
+    - "s3.kerrlab.app"
   rules:
     - matches:
         - method: GET
