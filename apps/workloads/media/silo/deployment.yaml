@@ -162,6 +162,8 @@ spec:
               value: "s3"
             - name: SILO_S3_PUBLIC_ENDPOINT
               value: "https://s3.kerrlab.app"
+            - name: SILO_S3_PUBLIC_READ_ENDPOINT
+              value: "https://silo-s3.kerrlab.app"
             - name: SILO_S3_PUBLIC_REGION
               value: "us-east-1"
             - name: SILO_S3_PUBLIC_BUCKET
