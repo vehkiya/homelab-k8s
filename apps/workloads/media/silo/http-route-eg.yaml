@@ -40,3 +40,42 @@ spec:
       backendRefs:
         - name: silo-ui
           port: 8096
+---
+# Read-only internal exposure of Silo's public artwork prefix on SeaweedFS S3
+# (https://silo-s3.kerrlab.app/silo/public/*), so LAN and isolated IoT VLAN clients
+# load artwork via internal-gateway without needing firewall access to Fortress.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: silo-s3-route-eg
+spec:
+  parentRefs:
+    - name: internal-gateway
+      namespace: edge
+      sectionName: websecure
+  hostnames:
+    - "silo-s3.kerrlab.app"
+  rules:
+    - matches:
+        - method: GET
+          path:
+            type: PathPrefix
+            value: /silo/public/
+        - method: HEAD
+          path:
+            type: PathPrefix
+            value: /silo/public/
+        - method: OPTIONS
+          path:
+            type: PathPrefix
+            value: /silo/public/
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: X-Content-Type-Options
+                value: nosniff
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: silo-s3-nas

@@ -65,6 +65,13 @@ spec:
               protocol: TCP
     - toEntities:
         - cluster
+    # SeaweedFS S3 on NAS (Fortress) for Silo public artwork reads (/silo/public/* via silo-s3.kerrlab.app)
+    - toCIDR:
+        - "10.10.1.218/32"
+      toPorts:
+        - ports:
+            - port: "8333"
+              protocol: TCP
 ---
 # Accepts traffic only from Cloudflare (443) and direct media listeners (Plex 32400, Silo 8443). No
 # in-cluster entities: any pod reaching :10443 could forge CF-Connecting-IP.
@@ -197,7 +204,7 @@ spec:
               protocol: TCP
             - port: "7880"
               protocol: TCP
-    # SeaweedFS S3 on NAS (Fortress) for Silo public artwork reads (/silo/public/* via s3.kerrlab.app)
+    # SeaweedFS S3 on NAS (Fortress) for Silo public artwork reads (/silo/public/* via silo-s3.kerrlab.app)
     - toCIDR:
         - "10.10.1.218/32"
       toPorts:

@@ -28,7 +28,7 @@ spec:
             requests: 200
             unit: Second
 ---
-# Per-client-IP rate limit on Silo public S3 artwork DMZ route (bursts during library grid loads)
+# Per-client-IP rate limit on Silo public S3 artwork routes (DMZ + internal/IoT; bursts during library grid loads)
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:
@@ -38,6 +38,9 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: silo-s3-external-route-eg
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: silo-s3-route-eg
   # Keeps the gateway's timeouts and error pages
   mergeType: StrategicMerge
   rateLimit:
