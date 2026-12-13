@@ -3,7 +3,7 @@ global:
   images:
     envoyGateway:
       # renovate: datasource=docker depName=dhi.io/envoy-gateway
-      image: dhi.io/envoy-gateway:1.10.0
+      image: dhi.io/envoy-gateway:1.10.1
 
 # Bundled Gateway API CRDs (experimental channel); the cluster's come from apps/system/networking/gateway-api
 crds:
