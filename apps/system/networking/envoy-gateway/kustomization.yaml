@@ -44,7 +44,7 @@ generatorOptions:
 
 images:
   - name: dhi.io/envoy-gateway
-    newTag: 1.10.0@sha256:817fdd7b573d0fc354b250300a4734cbfd846d167ab7a5524bd3573cd936c678
+    newTag: 1.10.1@sha256:039a3ce1ef1841824c71a6f26a0525e415fb63edd0be212971b23d4bfc868e94
 
 # Deleting a CRD deletes every object of its kind
 patches:
