@@ -15,6 +15,16 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Allow webhooks from Sonarr and Radarr
+    - fromEndpoints:
+        - matchLabels:
+            app: sonarr
+        - matchLabels:
+            app: radarr
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     # Allow Prometheus scraping on the dedicated metrics port
     - fromEndpoints:
         - matchLabels:

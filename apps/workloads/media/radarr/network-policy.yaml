@@ -87,6 +87,14 @@ spec:
         - ports:
             - port: "5678"
               protocol: TCP
+    # === Allow webhooks to Silo ===
+    - toEndpoints:
+        - matchLabels:
+            app: silo
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     # === Allow access to Postgres on Fortress ===
     - toCIDR:
         - "10.10.1.218/32"
