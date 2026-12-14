@@ -7,7 +7,7 @@ unless the app's `kustomization.yaml` overrides it.
 
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
-| prometheus | `apps/system/observability/prometheus` | observability | - | Helm, HTTPRoute, CNP, ExtSecret, PromRule | kube-prometheus-stack: Prometheus, Alertmanager, Grafana (`grafana.kerrlab.app`), operator, node-exporter, kube-state-metrics. Provides the `ServiceMonitor`/`PodMonitor`/`PrometheusRule` CRDs. Values in `values/values.yaml`; volumes on StorageClass `longhorn`. Secrets: OpenBao `observability/grafana`, `telegram/bots`, `telegram/channels` (alert delivery) |
+| prometheus | `apps/system/observability/prometheus` | observability | - | Helm, HTTPRoute, CNP, ExtSecret, PromRule | kube-prometheus-stack: Prometheus, Alertmanager, Grafana (`grafana.kerrlab.app`), operator, node-exporter, kube-state-metrics. Provides the `ServiceMonitor`/`PodMonitor`/`PrometheusRule` CRDs. Values in `values/values.yaml`; volumes on StorageClass `longhorn`. Secrets: OpenBao `observability/grafana`, `telegram/bots`, `telegram/channels` (alert delivery), `media/miru` (Miru telemetry Infinity datasource) |
 | metrics-server | `apps/system/observability/metrics-server` | kube-system | - | Helm, CNP | Resource metrics API for HPA and `kubectl top` |
 | headlamp | `apps/system/observability/headlamp` | observability | - | Helm, HTTPRoute, CNP, ExtSecret | Cluster UI at `cluster.kerrlab.app`; OIDC client `headlamp` (admin only) |
 | spegel | `apps/system/observability/spegel` | spegel | - | Helm, CNP | Node-local registry mirror (P2P image cache) |
@@ -80,8 +80,9 @@ Dashboards are ConfigMaps labeled `grafana_dashboard: "1"`, generated with
 | Miru (version telemetry) | `apps/workloads/media/miru/dashboards` |
 
 Spegel wires its dashboard in `apps/system/observability/spegel/kustomization.yaml`; Miru
-enables its chart-managed dashboard ConfigMap in `apps/workloads/media/miru/values/values.yml`
-and provisions its Infinity telemetry datasource via `apps/workloads/media/miru/grafana-datasource.yaml`
-(using the `yesoreyeram-infinity-datasource` plugin enabled in `apps/system/observability/prometheus/values/values.yaml`).
+enables its chart-managed dashboard ConfigMap in `apps/workloads/media/miru/values/values.yml`.
+Its Infinity telemetry datasource is provisioned in `apps/system/observability/prometheus/secrets.yaml`
+(because `grafana-sc-datasources` watches only the `observability` namespace) using the
+`yesoreyeram-infinity-datasource` plugin enabled in `apps/system/observability/prometheus/values/values.yaml`.
 Grafana customisation: `patch-grafana-deployment.yaml` and `patch-grafana-service.yaml` in the
 prometheus directory.
