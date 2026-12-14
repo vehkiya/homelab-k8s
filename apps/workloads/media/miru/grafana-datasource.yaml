@@ -1,0 +1,40 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: miru-telemetry-grafana-datasource
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: openbao-store
+    kind: ClusterSecretStore
+  target:
+    name: miru-telemetry-grafana-datasource
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      metadata:
+        labels:
+          grafana_datasource: "1"
+      data:
+        miru-telemetry-datasource.yaml: |
+          apiVersion: 1
+          datasources:
+            - name: Miru Telemetry
+              type: yesoreyeram-infinity-datasource
+              uid: miru-telemetry-infinity
+              access: proxy
+              isDefault: false
+              editable: false
+              jsonData:
+                auth_method: bearerToken
+                allowedHosts:
+                  - https://telemetry.miru.hononeko.app
+                customHealthCheckEnabled: true
+                customHealthCheckUrl: https://telemetry.miru.hononeko.app/v1/stats
+              secureJsonData:
+                bearerToken: "{{ .STATS_READ_TOKEN }}"
+  data:
+    - secretKey: STATS_READ_TOKEN
+      remoteRef:
+        key: media/miru
+        property: STATS_READ_TOKEN
