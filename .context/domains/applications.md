@@ -85,6 +85,7 @@ New minecraft overlay or game server = new element in `apps/gitops/app-of-apps/w
 | kaneo | `apps/workloads/tools/kaneo` | tools | - | HTTPRoute, BTP, CNP, ExtSecret | Project tracker. OIDC, PG, S3, own Valkey, DMZ |
 | keeper | `apps/workloads/tools/keeper` | tools | - | HTTPRoute, BTP, CNP, ExtSecret | Calendar sync. PG, own Valkey, DMZ |
 | penpot | `apps/workloads/tools/penpot` | tools | - | Helm, HTTPRoute, CNP, ExtSecret | OIDC, PG, S3, own Valkey |
+| seaweedfs-admin | `apps/workloads/tools/seaweedfs-admin` | tools | - | HTTPRoute | `seaweed.kerrlab.app` (internal-only, FA admin-only). Envoy `Backend` to NAS `weed admin` (`10.10.1.218:12535`) |
 | n8n | `apps/workloads/automation/n8n` | automation | - | Helm, HTTPRoute, BTP, CNP, ExtSecret | PG, own Redis, DMZ webhooks. Calls home-assistant, sonarr, radarr, qbittorrent, ntfy |
 | ntfy | `apps/workloads/automation/ntfy` | automation | - | HTTPRoute, SecPol, BTP, CNP, ExtSecret, PVC | Push notifications, DMZ. Publishers must be listed in its `network-policy.yaml` (media apps, home-assistant, n8n) |
 | renovate | `apps/workloads/automation/renovate` | automation | - | HTTPRoute, BTP, CNP, ExtSecret | Renovate server + Redis; GitHub webhooks on DMZ. Rules in `renovate.json` |
