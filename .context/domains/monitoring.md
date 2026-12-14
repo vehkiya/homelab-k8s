@@ -77,8 +77,11 @@ Dashboards are ConfigMaps labeled `grafana_dashboard: "1"`, generated with
 | cert-manager | `apps/system/networking/cert-manager/dashboards` |
 | CrowdSec | `apps/system/security/crowdsec/dashboards` |
 | Cross-app (IoT communication) | `apps/system/observability/prometheus/dashboards` |
+| Miru (version telemetry) | `apps/workloads/media/miru/dashboards` |
 
 Spegel wires its dashboard in `apps/system/observability/spegel/kustomization.yaml`; Miru
-enables its chart-managed dashboard ConfigMap in `apps/workloads/media/miru/values/values.yml`.
+enables its chart-managed dashboard ConfigMap in `apps/workloads/media/miru/values/values.yml`
+and provisions its Infinity telemetry datasource via `apps/workloads/media/miru/grafana-datasource.yaml`
+(using the `yesoreyeram-infinity-datasource` plugin enabled in `apps/system/observability/prometheus/values/values.yaml`).
 Grafana customisation: `patch-grafana-deployment.yaml` and `patch-grafana-service.yaml` in the
 prometheus directory.

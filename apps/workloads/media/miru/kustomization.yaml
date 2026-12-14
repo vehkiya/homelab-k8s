@@ -14,8 +14,20 @@ helmCharts:
 
 resources:
   - secret.yaml
+  - grafana-datasource.yaml
   - http-route-eg.yaml
   - network-policy.yaml
+
+configMapGenerator:
+  - name: miru-telemetry-dashboard
+    options:
+      labels:
+        grafana_dashboard: "1"
+    files:
+      - miru-telemetry.json=dashboards/miru-telemetry.json
+
+generatorOptions:
+  disableNameSuffixHash: true
 
 labels:
   - pairs:

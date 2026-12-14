@@ -67,6 +67,8 @@ grafana:
     existingSecret: "app-secrets-grafana"
     userKey: user
     passwordKey: password
+  plugins:
+    - yesoreyeram-infinity-datasource
   sidecar:
     dashboards:
       startupProbe:
