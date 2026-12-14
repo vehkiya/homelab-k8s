@@ -126,6 +126,7 @@ access_control:
     # 1. Admin Only (Infrastructure dashboards via Forward Auth)
     - domain: &admin_domains
         - "longhorn.kerrlab.app"
+        - "seaweed.kerrlab.app"
       policy: two_factor
       subject:
         - ["group:administrators"]

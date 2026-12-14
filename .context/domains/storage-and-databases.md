@@ -44,6 +44,7 @@ Not managed in this repo. Apps reach them by `toCIDR` 10.10.1.218/32 in their ow
 | PostgreSQL | 15432 | authelia, lldap, crowdsec, n8n, fluxer, bar-assistant, mealie, miniflux, home-assistant (recorder), autobrr, bazarr, prowlarr, radarr, sonarr, seerr, kaneo, keeper, miru, silo, penpot, agentic-ticket-proxy, kestra (undeployed) |
 | MariaDB | 3306 | romm |
 | S3 (SeaweedFS) | 8333 | longhorn backups, tofu-sync, fluxer, kaneo, penpot, silo |
+| SeaweedFS Admin UI (`weed admin`) | 12535 | envoy-gateway (`internal-gateway` via `seaweed.kerrlab.app`) |
 | OpenBao (`bao.kerrlab.app`) | 443 | external-secrets |
 | NFS | 2049 | synology-csi, talos-backup, kubelet mounts of `synostorage-nfs` volumes |
 
