@@ -57,6 +57,7 @@ homeassistant:
   allowlist_external_dirs:
     - /media
   media_dirs:
+    local: /media
     llmvision: /config/media/llmvision
 
 # Optimized Recorder configuration to reduce disk IO on NFS

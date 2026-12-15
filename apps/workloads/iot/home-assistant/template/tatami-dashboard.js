@@ -512,6 +512,10 @@ const STYLES = `
     background: var(--moss);
   }
   .contact-badge.open .pip { background: var(--vermilion); }
+  .contact-badge .contact-since {
+    color: var(--ink-3);
+    font-size: 10.5px;
+  }
 
   /* Climate Hero Module */
   .ac-top {
@@ -1908,8 +1912,15 @@ class TatamiHomeDashboard extends HTMLElement {
 
     const contactChips = (room.contacts || [])
       .map((c) => {
-        const open = this._state(c.entity)?.state === 'on';
-        return `<span class="contact-badge ${open ? 'open' : ''}"><span class="pip"></span>${esc(c.label)}</span>`;
+        const st = this._state(c.entity);
+        const open = st?.state === 'on';
+        const since =
+          c.showLastChanged && st && !['unavailable', 'unknown'].includes(st.state)
+            ? fmtRelativeTime(st.last_changed)
+            : '';
+        return `<span class="contact-badge ${open ? 'open' : ''}"><span class="pip"></span>${esc(c.label)}${
+          since ? `<span class="mono contact-since">· ${esc(since)}</span>` : ''
+        }</span>`;
       })
       .join('');
 
@@ -2002,10 +2013,16 @@ class TatamiHomeDashboard extends HTMLElement {
         .map((c) => {
           const st = this._state(c.entity);
           const open = st?.state === 'on';
+          const since =
+            c.showLastChanged && st && !['unavailable', 'unknown'].includes(st.state)
+              ? fmtRelativeTime(st.last_changed)
+              : '';
           return `
             <div class="kv-row">
               <span class="k">${esc(c.label)}</span>
-              <span class="v mono" style="color:${open ? 'var(--vermilion-text)' : 'var(--moss)'}">${open ? 'OPEN' : 'SHUT'}</span>
+              <span class="v mono" style="color:${open ? 'var(--vermilion-text)' : 'var(--moss)'}">${open ? 'OPEN' : 'SHUT'}${
+                since ? `<span style="color:var(--ink-3)"> · ${esc(since)}</span>` : ''
+              }</span>
             </div>`;
         })
         .join('');

@@ -26,6 +26,7 @@ configMapGenerator:
       - patch_frosted_glass.py=template/patch_frosted_glass.py
       - frosted-glass-overrides.yaml=template/frosted-glass-overrides.yaml
       - tatami-dashboard.js=template/tatami-dashboard.js
+      - tatami-kiosk.js=template/tatami-kiosk.js
   - name: home-assistant-wallpapers
     files:
       - frosted-glass-dark-bpr.webp=template/wallpapers/frosted-glass-dark-bpr.webp
