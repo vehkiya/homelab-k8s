@@ -133,10 +133,10 @@ resources:
       memory: "1024Mi"
   webhookProcessor:
     requests:
-      cpu: "20m"
+      cpu: "50m"
       memory: "256Mi"
     limits:
-      cpu: "200m"
+      cpu: "500m"
       memory: "512Mi"
 
 # ----- Node placement -----
