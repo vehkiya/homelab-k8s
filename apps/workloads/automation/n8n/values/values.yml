@@ -43,10 +43,8 @@ taskRunners:
 
   # Task runner image configuration
   image:
-    repository: n8nio/runners
-    # Tag must match n8n version
-    # Leave empty to automatically use the same tag as the main n8n image
-    # Set explicitly only if you need a different version (not recommended)
+    repository: ghcr.io/n8n-io/runners
+    # Tag must match n8n version (pinned via kustomization.yaml images)
     tag: ""
     pullPolicy: IfNotPresent
   nativePythonRunner: true
@@ -73,16 +71,16 @@ taskRunners:
     # Number of seconds of inactivity before shutting down task runner process
     # The launcher will automatically start the runner again when there are new tasks
     # Set to 0 to disable automatic shutdown
-    autoShutdownTimeout: 15
+    autoShutdownTimeout: 300
 
   # Resource limits for task runner sidecar containers
   resources:
     requests:
-      cpu: "10m"
+      cpu: "50m"
       memory: "128Mi"
     limits:
-      cpu: "100m"
-      memory: "256Mi"
+      cpu: "500m"
+      memory: "384Mi"
 
   # Additional environment variables for task runners
   extraEnv: []
