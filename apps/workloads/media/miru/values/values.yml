@@ -76,3 +76,8 @@ metrics:
       release: kube-prometheus-stack
   grafanaDashboard:
     enabled: true
+  
+  # -- Optional external API integrations (disabled by default).
+integrations:
+  seerr:
+    enabled: true

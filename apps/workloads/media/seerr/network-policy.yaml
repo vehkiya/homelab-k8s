@@ -33,6 +33,13 @@ spec:
         - ports:
             - port: "web-ui"
               protocol: "TCP"
+    - fromEndpoints:
+        - matchLabels:
+            app: miru
+      toPorts:
+        - ports:
+            - port: "web-ui"
+              protocol: "TCP"
   # ----=== Egress ===----
   egress:
     # === Allow access to services ===

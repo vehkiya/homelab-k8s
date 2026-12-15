@@ -61,6 +61,13 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app: seerr
+      toPorts:
+        - ports:
+            - port: "5055"
+              protocol: TCP
     - toEntities:
         - "world"
       toPorts:
