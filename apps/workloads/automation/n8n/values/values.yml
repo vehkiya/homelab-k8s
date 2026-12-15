@@ -26,10 +26,6 @@ webhookProcessor:
   replicaCount: 2
   # Disable webhook processing in main process when webhook processors are enabled
   disableProductionWebhooksOnMainProcess: true
-  # Override NODE_OPTIONS memory limit for webhook processor (512Mi limit)
-  extraEnv:
-    - name: NODE_OPTIONS
-      value: --max-old-space-size=400
 
 # ----- Multi-main (optional, requires queue mode) -----
 multiMain:
@@ -38,7 +34,7 @@ multiMain:
 # ----- Task Runners (external mode with sidecar containers) -----
 taskRunners:
   # Enable task runners for executing user-provided JavaScript and Python code
-  # When enabled, a sidecar container (n8nio/runners) is added to main and worker pods
+  # In queue mode (n8n 3.x), the sidecar runs on worker pods only.
   enabled: true
 
   # Task runner image configuration
@@ -47,7 +43,6 @@ taskRunners:
     # Tag must match n8n version (pinned via kustomization.yaml images)
     tag: ""
     pullPolicy: IfNotPresent
-  nativePythonRunner: true
 
   # Task runner mode (only external mode is supported in this chart)
   mode: external
@@ -57,10 +52,8 @@ taskRunners:
     existingSecret: "n8n-secrets"
     existingSecretKey: "TASK_RUNNER_TOKEN"
 
-  # Task broker configuration (runs within n8n main/worker containers)
+  # Task broker configuration (runs within n8n worker containers, listening on localhost)
   broker:
-    # Listen address for the task broker (0.0.0.0 allows external connections from sidecar)
-    listenAddress: "0.0.0.0"
     # Port for task broker to listen on
     port: 5679
 
@@ -82,9 +75,6 @@ taskRunners:
       cpu: "500m"
       memory: "384Mi"
 
-  # Additional environment variables for task runners
-  extraEnv: []
-
 # ----- Main replicas (when multi-main is disabled) -----
 replicaCount: 1
 
@@ -100,8 +90,13 @@ service:
     enabled: true
     timeoutSeconds: 10800
 
-# ----- Ingress -----
+# ----- Ingress / Gateway API -----
+# Routed via repo-managed Envoy Gateway HTTPRoutes (http-route-eg.yaml,
+# external-http-route-eg.yaml) and BackendTrafficPolicy (rate-limit-eg.yaml).
 ingress:
+  enabled: false
+
+httpRoute:
   enabled: false
 
 # ----- Persistence -----
@@ -179,15 +174,18 @@ dnsConfig:
 # Note: readOnlyRootFilesystem is intentionally not set. n8n writes to
 # ~/.n8n/, /tmp/, and other paths at runtime. Enabling it would require
 # extensive volumeMount overrides and is not practical for this workload.
-securityContext:
-  enabled: true
-  fsGroup: 1000
-  runAsUser: 1000
-  runAsGroup: 1000
+# Chart defaults already add runAsNonRoot: true, seccompProfile: RuntimeDefault,
+# allowPrivilegeEscalation: false, and drop: [ALL].
+podSecurityContext:
+  shared:
+    fsGroup: 1000
+    runAsUser: 1000
+    runAsGroup: 1000
 
 # ----- RBAC ServiceAccount & Network Policy -----
+# n8n never calls the Kubernetes API; keep Role/RoleBinding disabled.
 rbac:
-  create: true
+  create: false
 
 serviceAccount:
   # Create a new service account for n8n pods
@@ -208,33 +206,23 @@ probes:
     failureThreshold: 6
   readiness:
     enabled: true
-    path: /healthz
+    path: /healthz/readiness
     initialDelaySeconds: 10
     periodSeconds: 10
     timeoutSeconds: 3
     failureThreshold: 6
-  # Worker-specific probes (workers don't have HTTP endpoints)
+  # Worker probes hit the HTTP health endpoint served on redis.healthCheck.port
   worker:
     readiness:
       enabled: true
-      # Custom readiness probe that checks if worker is ready
-      type: "exec" # <-- Use exec probe instead of HTTP
-      command:
-        - "/bin/sh"
-        - "-c"
-        - "pgrep -f 'n8n worker' > /dev/null"
+      path: /healthz/readiness
       initialDelaySeconds: 30
       periodSeconds: 10
       timeoutSeconds: 3
       failureThreshold: 6
     liveness:
       enabled: true
-      # Check if n8n worker process is still running
-      type: "exec"
-      command:
-        - "/bin/sh"
-        - "-c"
-        - "pgrep -f 'n8n worker' > /dev/null"
+      path: /healthz
       initialDelaySeconds: 60
       periodSeconds: 30
       timeoutSeconds: 5
@@ -298,17 +286,16 @@ hpa:
 pdb:
   enabled: false
 
-# ----- Webhook config -----
+# ----- Editor & Webhook URLs -----
+# editor.url sets N8N_EDITOR_BASE_URL and (with webhook.url empty) N8N_WEBHOOK_URL.
+editor:
+  url: "https://n8n.kerrlab.app"
+
 webhook:
   # Enable webhook functionality
   enabled: true
-  # Custom webhook URL base domain (if not set, will use ingress host)
-  # Set to empty because N8N_WEBHOOK_URL is managed via n8n-config ConfigMap (WEBHOOK_URL is deprecated)
+  # Empty inherits editor.url
   url: ""
-  # Timeout for webhook requests in milliseconds
-  timeout: 120000
-  # Additional webhook environment variables
-  extraEnv: []
 
 # ----- Executions config -----
 executions:
@@ -329,19 +316,32 @@ executions:
     hardDeleteBuffer: 1 # <-- Buffer hours before hard delete
     hardDeleteInterval: 15 # <-- Hard delete interval in minutes
     softDeleteInterval: 60 # <-- Soft delete interval in minutes
-  # Concurrency settings
-  concurrency:
-    productionLimit: -1 # <-- Max concurrent production executions (-1 = disabled)
-  # Additional execution environment variables
-  extraEnv: []
+
+# ----- Environment variables -----
+env:
+  shared:
+    DB_POSTGRESDB_POOL_MAX: "10"
+    GENERIC_TIMEZONE: "Europe/Chisinau"
+    N8N_COMPRESSION_NODE_MAX_DECOMPRESSED_SIZE_BYTES: "268435456"
+    N8N_COMPRESSION_NODE_MAX_ZIP_ENTRIES: "1000"
+    N8N_HOST: "n8n.kerrlab.app"
+    N8N_PROTOCOL: "https"
+    # Set explicitly because Envoy Gateway HTTPRoutes are managed outside the chart
+    N8N_PROXY_HOPS: "1"
+    N8N_PUSH_BACKEND: "websocket"
+    N8N_RUNNERS_TASK_TIMEOUT: "300"
+    N8N_UNVERIFIED_PACKAGES_ENABLED: "false"
+    NODE_OPTIONS: "--max-old-space-size=800"
+  webhookProcessor:
+    # Override NODE_OPTIONS memory limit for webhook processor (512Mi limit)
+    NODE_OPTIONS: "--max-old-space-size=400"
+  taskRunner:
+    # Match n8n's task timeout so the runner sidecar does not cut off at its 60s default
+    N8N_RUNNERS_TASK_TIMEOUT: "300"
 
 # ----- App config -----
 config:
   timezone: Europe/Chisinau
-  extraEnv: []
-  extraEnvFrom:
-    - configMapRef:
-        name: n8n-config
 
 # ----- Secrets -----
 secretRefs:
@@ -350,8 +350,6 @@ secretRefs:
 # ----- Database (PostgreSQL - required for queue mode) -----
 database:
   type: postgresdb
-  # External database is required for queue mode
-  useExternal: true
   host: "fortress.kerrlab.app"
   port: 15432
   database: n8n
@@ -365,7 +363,6 @@ database:
 redis:
   # Redis is required for queue mode
   enabled: true
-  useExternal: true
   host: "redis-n8n.automation.svc.cluster.local"
   port: 6379
   # Redis authentication
@@ -387,10 +384,7 @@ redis:
     lockDuration: 60000 # <-- Worker lease duration (ms)
     lockRenewTime: 10000 # <-- Lock renewal frequency (ms)
     stalledInterval: 30000 # <-- Stalled job check interval (ms)
-    maxStalledCount: 1 # <-- Max stalled job retries
-  # Health check settings
+  # Worker health check endpoint probed by probes.worker
   healthCheck:
-    enabled: false # <-- Enable queue health checks
-    port: 5678 # <-- Health check port
-  # Additional Redis environment variables
-  extraEnv: []
+    enabled: true
+    port: 5678
