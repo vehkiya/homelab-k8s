@@ -5,14 +5,13 @@ namespace: automation
 helmCharts:
   - name: n8n
     repo: oci://ghcr.io/n8n-io/n8n-helm-chart
-    version: 2.1.0 
+    version: 2.1.0
     releaseName: n8n
     namespace: automation
     includeCRDs: true
     valuesFile: values/values.yml
 
 resources:
-  - configmap.yaml
   - secrets.yaml
   - db-credentials.yaml
   - http-route-eg.yaml
@@ -22,8 +21,6 @@ resources:
   - redis.yaml
   - redis-network-policy.yaml
 images:
-  - name: busybox
-    newTag: 1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
   - name: ghcr.io/n8n-io/n8n
     newTag: 3.7.0@sha256:45b8f6643c86aec8adacf0e511cebb8410d2f32bddea0edf505b8e181455d9e4
   - name: ghcr.io/n8n-io/runners
