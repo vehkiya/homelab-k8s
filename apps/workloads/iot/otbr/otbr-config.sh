@@ -16,11 +16,17 @@ while true; do
       sleep 5
       ;;
     *child*|*router*|*leader*)
-      # INTENTIONAL: advertise the Thread prefix with HIGH preference so
-      # matter-server prefers this OTBR over the Google Nest Hub and Aqara
-      # Hub M3, which advertise the same prefix at MEDIUM.
+      # INTENTIONAL:
+      # - rioprf high (LAN -> Thread): matter-server and LAN clients prefer
+      #   this OTBR over the Google Nest Hub and Aqara Hub M3 (medium), so
+      #   UDP/5540 flows enter via thread-udp-proxy.
+      # - routeprf low (Thread -> LAN): this pod has IPv6 forwarding disabled
+      #   (thread-udp-proxy NATs relayed clients onto wpan0's on-mesh IP, so
+      #   their replies never use the fc00::/7 external route). Advertising
+      #   high here would hijack and blackhole replies for clients whose
+      #   requests entered Thread through another border router.
       ot-ctl br rioprf high >/dev/null || true
-      ot-ctl br routeprf high >/dev/null || true
+      ot-ctl br routeprf low >/dev/null || true
       ot-ctl netdata register >/dev/null || true
       ;;
   esac
