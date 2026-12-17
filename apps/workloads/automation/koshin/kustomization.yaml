@@ -28,7 +28,7 @@ images:
   - name: ghcr.io/renovatebot/renovate
     newTag: 45.30.2-full@sha256:aa5d98128adc6e69631fd01810d2ecfa74068641be33117b45da38b8d57a64b0
   - name: nats
-    newTag: 2.15.4-alpine@sha256:0050e7ff21d17eb1930e244db2c8aa5e1e420920926ee66afbcd8b267add1243
+    newTag: 2.15.4-alpine@sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523
   - name: natsio/nats-server-config-reloader
     newTag: 0.25.0@sha256:24bacde6b844f8875f93424ed153d33b3d9e9367fcccc14b683eb71fab3a4d8c
   - name: docker.io/valkey/valkey
