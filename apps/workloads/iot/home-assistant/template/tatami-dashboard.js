@@ -2139,9 +2139,10 @@ class TatamiHomeDashboard extends HTMLElement {
   _renderFanRow(fan) {
     const st = this._state(fan.entity);
     const isOn = st?.state === 'on';
+    const hasTimer = Boolean(fan.timer || fan.startAutomation);
     const timerObj = fan.timer ? this._state(fan.timer) : null;
     const timerActive = timerObj?.state === 'active';
-    const durMin = fmtNum(this._state(fan.durationInput)?.state ?? 5, 0);
+    const durMin = hasTimer ? fmtNum(this._state(fan.durationInput)?.state ?? 5, 0) : '';
     const circ = 106.8;
     const dashOffset = timerActive
       ? circ * (1 - Math.min(1, parseTimerRemainingSec(timerObj) / parseDurationToSec(timerObj.attributes?.duration)))
@@ -2154,25 +2155,31 @@ class TatamiHomeDashboard extends HTMLElement {
            data-fan-timer="${esc(fan.timer || '')}"
            style="border-color:${isOn ? 'var(--border-cool)' : 'var(--border)'}">
         <div class="dimmer-left">
-          <button class="icon-toggle has-ring" data-toggle-entity="${esc(fan.entity)}" data-cancel-on-off="${esc(fan.timer || '')}" aria-label="Toggle ${esc(fan.label)}">
-            <span class="ring-wrap">
-              <svg class="ring-svg" viewBox="0 0 40 40">
-                <circle cx="20" cy="20" r="17" fill="none" stroke="var(--ac-kicker)" stroke-width="2"
-                        stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}"
-                        data-timer-ring="${esc(fan.timer)}" data-circ="${circ}"/>
-              </svg>
-              <span class="${isOn ? 'spin' : ''}" style="display:inline-flex">${this._svgIcon('fan', 16)}</span>
-            </span>
+          <button class="icon-toggle ${hasTimer ? 'has-ring' : ''}" data-toggle-entity="${esc(fan.entity)}" data-cancel-on-off="${esc(fan.timer || '')}" aria-label="Toggle ${esc(fan.label)}">
+            ${
+              hasTimer
+                ? `<span class="ring-wrap">
+                    <svg class="ring-svg" viewBox="0 0 40 40">
+                      <circle cx="20" cy="20" r="17" fill="none" stroke="var(--ac-kicker)" stroke-width="2"
+                              stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}"
+                              data-timer-ring="${esc(fan.timer)}" data-circ="${circ}"/>
+                    </svg>
+                    <span class="${isOn ? 'spin' : ''}" style="display:inline-flex">${this._svgIcon('fan', 16)}</span>
+                  </span>`
+                : `<span class="${isOn ? 'spin' : ''}" style="display:inline-flex">${this._svgIcon('fan', 16)}</span>`
+            }
           </button>
           <span class="dimmer-name">${esc(fan.label)}</span>
         </div>
         <div class="dimmer-right">
           ${
-            timerActive
-              ? `<button class="chip-btn cool-active mono" data-open-sheet="fan" data-timer-text="${esc(fan.timer)}">${fmtDurationSec(parseTimerRemainingSec(timerObj))}</button>
-                 <button class="chip-btn" data-cancel-timer="${esc(fan.timer)}">Stop</button>`
-              : `<button class="chip-btn mono" data-open-sheet="fan" style="display:inline-flex;align-items:center;gap:4px">${durMin}m ${this._svgIcon('chevronDown', 12)}</button>
-                 <button class="chip-btn cool-active" data-start-fan-timer="${esc(fan.startAutomation)}">Start</button>`
+            hasTimer
+              ? timerActive
+                ? `<button class="chip-btn cool-active mono" data-open-sheet="fan" data-timer-text="${esc(fan.timer)}">${fmtDurationSec(parseTimerRemainingSec(timerObj))}</button>
+                   <button class="chip-btn" data-cancel-timer="${esc(fan.timer)}">Stop</button>`
+                : `<button class="chip-btn mono" data-open-sheet="fan" style="display:inline-flex;align-items:center;gap:4px">${durMin}m ${this._svgIcon('chevronDown', 12)}</button>
+                   <button class="chip-btn cool-active" data-start-fan-timer="${esc(fan.startAutomation)}">Start</button>`
+              : `<span class="dimmer-val mono ${isOn ? 'cool' : 'off'}">${unavail ? 'N/A' : isOn ? 'ON' : 'OFF'}</span>`
           }
         </div>
       </div>`;

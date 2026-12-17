@@ -2709,7 +2709,7 @@ class TatamiKioskDashboard extends HTMLElement {
     if (fanOn || fanTimerActive) {
       const label = fanTimerActive
         ? `<span data-timer-entity="${esc(room.fan.timer)}">${fmtDurationSec(parseTimerRemainingSec(fanTimerSt))}</span>`
-        : 'Fan ON';
+        : `${esc(room.fan.label || 'Fan')} ON`;
       pills.push(`<span class="pill cool">${this._svg('fan', 12)}<span class="mono">${label}</span></span>`);
     }
     if (room.airQuality && !pills.length) {
@@ -3115,42 +3115,67 @@ class TatamiKioskDashboard extends HTMLElement {
         const f = room.fan;
         const fSt = this._state(f.entity);
         const fOn = fSt?.state === 'on';
+        const fUnavail = isUnavailable(fSt);
+        const hasTimer = Boolean(f.timer || f.startAutomation);
         const tSt = f.timer ? this._state(f.timer) : null;
         const tActive = tSt?.state === 'active';
-        const presets = (f.presets || [5, 10, 15])
-          .map(
-            (min) =>
-              `<button class="preset-btn" data-fan-preset="${min}" data-fan-room="${esc(room.id)}">${min} min</button>`
-          )
-          .join('');
-        fanSection = `
-          <div>
-            <div class="sec-bar" style="margin-bottom:8px">
-              <span>${esc(f.label || 'Ventilation Fan')}</span>
-              <span class="mono" style="color:${fOn || tActive ? 'var(--indigo)' : 'var(--ink-3)'}">
-                ${
-                  tActive
-                    ? `<span data-timer-entity="${esc(f.timer)}">${fmtDurationSec(parseTimerRemainingSec(tSt))}</span>`
-                    : fOn
-                    ? 'RUNNING'
-                    : 'IDLE'
-                }
-              </span>
-            </div>
-            <div class="preset-row">
-              <button class="preset-btn ${fOn ? 'active' : ''}" data-toggle-entity="${esc(f.entity)}">${
-                fOn ? 'Turn Off' : 'Turn On'
-              }</button>
-              ${presets}
-            </div>
-            ${
-              tActive
-                ? `<button class="preset-btn danger" style="width:100%;margin-top:8px" data-cancel-timer="${esc(
-                    f.timer
-                  )}">Cancel Fan Timer</button>`
-                : ''
-            }
-          </div>`;
+        if (hasTimer) {
+          const presets = (f.presets || [5, 10, 15])
+            .map(
+              (min) =>
+                `<button class="preset-btn" data-fan-preset="${min}" data-fan-room="${esc(room.id)}">${min} min</button>`
+            )
+            .join('');
+          fanSection = `
+            <div>
+              <div class="sec-bar" style="margin-bottom:8px">
+                <span>${esc(f.label || 'Ventilation Fan')}</span>
+                <span class="mono" style="color:${fOn || tActive ? 'var(--indigo)' : 'var(--ink-3)'}">
+                  ${
+                    tActive
+                      ? `<span data-timer-entity="${esc(f.timer)}">${fmtDurationSec(parseTimerRemainingSec(tSt))}</span>`
+                      : fOn
+                      ? 'RUNNING'
+                      : 'IDLE'
+                  }
+                </span>
+              </div>
+              <div class="preset-row">
+                <button class="preset-btn ${fOn ? 'active' : ''}" data-toggle-entity="${esc(f.entity)}">${
+                  fOn ? 'Turn Off' : 'Turn On'
+                }</button>
+                ${presets}
+              </div>
+              ${
+                tActive
+                  ? `<button class="preset-btn danger" style="width:100%;margin-top:8px" data-cancel-timer="${esc(
+                      f.timer
+                    )}">Cancel Fan Timer</button>`
+                  : ''
+              }
+            </div>`;
+        } else {
+          fanSection = `
+            <div>
+              <div class="sec-bar" style="margin-bottom:8px">
+                <span>${esc(f.label || 'Ventilation Fan')}</span>
+                <span class="mono" style="color:${fOn ? 'var(--indigo)' : 'var(--ink-3)'}">${
+                  fUnavail ? 'OFFLINE' : fOn ? 'RUNNING' : 'IDLE'
+                }</span>
+              </div>
+              <div class="dimmer-row ${fOn ? 'on' : ''}" data-dimmer-entity="${esc(f.entity)}" data-dimmer-kind="switch">
+                <div class="dimmer-left">
+                  <button class="dimmer-ico-btn" data-toggle-entity="${esc(f.entity)}" aria-label="Toggle ${esc(
+                    f.label || 'Fan'
+                  )}">
+                    ${this._svg('fan', 16)}
+                  </button>
+                  <span class="dimmer-label">${esc(f.label || 'Fan')}</span>
+                </div>
+                <span class="dimmer-val mono">${fUnavail ? 'OFFLINE' : fOn ? 'ON' : 'OFF'}</span>
+              </div>
+            </div>`;
+        }
       }
 
       const camSection = room.camera
@@ -3179,7 +3204,7 @@ class TatamiKioskDashboard extends HTMLElement {
           lights.length
             ? `<div>
                  <div class="sec-bar" style="margin-bottom:8px">
-                   <span>Lighting · Slide to dim</span>
+                   <span>${lights.some((l) => l.kind !== 'switch') ? 'Lighting · Slide to dim' : 'Lighting'}</span>
                    <button class="mat-toggle ${litCount ? 'lit' : ''}" data-room-toggle="${esc(room.id)}">
                      <span class="mono">${litCount ? 'ALL OFF' : 'TURN ON'}</span>
                    </button>
