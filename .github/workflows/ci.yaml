@@ -7,7 +7,7 @@ on:
 
 env:
   # renovate: datasource=npm depName=renovate
-  RENOVATE_VERSION: 45.41.4
+  RENOVATE_VERSION: 45.42.0
 
 jobs:
   validate:
