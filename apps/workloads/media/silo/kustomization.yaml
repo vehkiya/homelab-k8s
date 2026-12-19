@@ -28,7 +28,7 @@ labels:
 
 images:
   - name: ghcr.io/silo-server/silo-server
-    newTag: build-3527@sha256:30b1467dc03f0711ea208ffaa9b97f220c7217ea5e6d64bada1d0f97a142a861
+    newTag: build-3560@sha256:6613c5281e5f939033278cee66ce103ea8afd748a1c5f638ac3f2c7ac1845bcf
   - name: docker.io/valkey/valkey
     newTag: 9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
   - name: rclone/rclone
