@@ -28,8 +28,8 @@ images:
   - name: busybox
     newTag: 1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
   - name: ghcr.io/karlomikus/barassistant
-    newTag: 6.17.0@sha256:954932d2cafd6f578e2df3965d55eeb4171aa3afcfc6bd5f93f0a34ffbe8c424
+    newTag: 6.17.1@sha256:352b5d4ad44591093166a936bb81a5847bd77bb5c38b28952733738634941f9b
   - name: ghcr.io/karlomikus/salt-rim
-    newTag: 5.15.0@sha256:1cf7496468db41009dac504f6344667e7c53acff3ceff3be65ef3d25570092f1
+    newTag: 5.15.1@sha256:ec316d168789fbd16a36c40a390e594c516df9a40ebbb56cc2948b556e1ecd2e
   - name: docker.io/valkey/valkey
     newTag: 9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
