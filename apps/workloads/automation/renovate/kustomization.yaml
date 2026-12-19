@@ -15,4 +15,4 @@ images:
   - name: ghcr.io/mend/renovate-ce
     newTag: 15.13.0@sha256:b632817258dd430142ff0aa6bec0c2c8700adb988daf8cb9a0905eb822c6c361
   - name: ghcr.io/dragonflydb/dragonfly
-    newTag: v2.2.0@sha256:563b19c32763003629516770f6123fbd04b18eaa4946d24f51394a9239652dfa
+    newTag: v2.2.1@sha256:5fb33b152ccf54d304e1914cb6b94e0a18f06a70140762f50ed51a63de49c858
