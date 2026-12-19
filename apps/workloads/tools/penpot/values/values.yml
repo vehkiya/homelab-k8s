@@ -46,6 +46,9 @@ config:
     oidc:
       enabled: true
       baseURI: "https://auth.kerrlab.app"
+      authURI: "https://auth.kerrlab.app/api/oidc/authorization"
+      tokenURI: "https://auth.kerrlab.app/api/oidc/token"
+      userURI: "https://auth.kerrlab.app/api/oidc/userinfo"
       clientID: "penpot"
       scopes: "openid profile email"
       roles: ""
