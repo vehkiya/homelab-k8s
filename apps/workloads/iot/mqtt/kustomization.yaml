@@ -21,4 +21,4 @@ images:
   - name: eclipse-mosquitto
     newTag: 2.0.23@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
   - name: kpetrem/mqtt-exporter
-    newTag: 1.12.1@sha256:dca3255f35310f6ceb80ed1de94eebd1fe9def7aacaec4107fe37cdaa9eb3be0
+    newTag: 1.13.1@sha256:20f9e517e9b6bca8e3babeedbcf1b716f76e09a1e809489a9903bda1fce75c86
