@@ -6,9 +6,6 @@ spec:
   parentRefs:
     - name: internal-gateway
       namespace: edge
-      sectionName: websecure
-    - name: internal-gateway
-      namespace: edge
       sectionName: silo
   hostnames:
     - "silo.kerrlab.app"
@@ -20,6 +17,27 @@ spec:
       backendRefs:
         - name: silo-ui
           port: 8080
+---
+# Redirect portless LAN https://silo.kerrlab.app (:443) to the canonical :8443 origin
+# so browsers land on SILO_PUBLIC_URL and native apps fail fast instead of saving a broken :443 origin.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: silo-ui-redirect-route-eg
+spec:
+  parentRefs:
+    - name: internal-gateway
+      namespace: edge
+      sectionName: websecure
+  hostnames:
+    - "silo.kerrlab.app"
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            port: 8443
+            statusCode: 301
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

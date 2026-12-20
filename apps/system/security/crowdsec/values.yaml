@@ -6,6 +6,54 @@ secrets:
 
 config:
   config.yaml.local: ""
+  parsers:
+    s01-parse:
+      silo-logs.yaml: |
+        name: hononeko/silo-logs
+        description: "Parse Silo structured JSON API authentication failures"
+        filter: "evt.Parsed.program == 'silo'"
+        onsuccess: next_stage
+        nodes:
+          - filter: TrimSpace(evt.Parsed.message) startsWith "{" && UnmarshalJSON(evt.Parsed.message, evt.Unmarshaled, "silo") in ["", nil]
+            statics:
+              - target: evt.StrTime
+                expression: evt.Unmarshaled.silo.time
+              - meta: service
+                value: silo
+              - meta: source_ip
+                expression: evt.Unmarshaled.silo.client_ip
+              - meta: http_status
+                expression: "evt.Unmarshaled.silo.status != nil ? string(int(evt.Unmarshaled.silo.status)) : ''"
+              - meta: http_path
+                expression: evt.Unmarshaled.silo.path_pattern
+              - parsed: operation_id
+                expression: evt.Unmarshaled.silo.operation_id
+              - meta: log_type
+                expression: >-
+                  evt.Unmarshaled.silo.msg == "apiv2 request" &&
+                  evt.Unmarshaled.silo.operation_id in ["login", "signInWithAppKey", "redeemSignInLink", "completePasswordResetLink", "completePasswordReset", "verifyProfilePIN", "pollDeviceLogin"] &&
+                  evt.Unmarshaled.silo.status != nil &&
+                  int(evt.Unmarshaled.silo.status) in [401, 403, 429]
+                  ? "silo_auth_failed" : "silo_request"
+  scenarios:
+    silo-bf.yaml: |
+      type: leaky
+      name: hononeko/silo-bf
+      description: "Detect Silo authentication brute-force attempts"
+      filter: "evt.Meta.service == 'silo' && evt.Meta.log_type == 'silo_auth_failed' && evt.Meta.source_ip != ''"
+      groupby: evt.Meta.source_ip
+      leakspeed: "20s"
+      capacity: 5
+      blackhole: 1m
+      labels:
+        service: silo
+        behavior: "http:bruteforce"
+        spoofable: 0
+        confidence: 3
+        classification:
+          - attack.T1110
+        label: "Silo Bruteforce"
+        remediation: true
 
 # --- Local API Configuration ---
 lapi:
@@ -149,6 +197,10 @@ agent:
       podName: plex-*
       program: plex
       poll_without_inotify: true
+    - namespace: media
+      podName: silo-*
+      program: silo
+      poll_without_inotify: true
   env:
     - name: COLLECTIONS
       value: >-
@@ -188,7 +240,8 @@ agent:
 # --- AppSec (WAF) Configuration ---
 appsec:
   enabled: true
-  replicas: 2
+  # One replica per node so every local envoy-bouncer hits a node-local AppSec pod
+  replicas: 4
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -196,14 +249,12 @@ appsec:
       maxUnavailable: 0
   affinity:
     podAntiAffinity:
-      preferredDuringSchedulingIgnoredDuringExecution:
-        - weight: 100
-          podAffinityTerm:
-            labelSelector:
-              matchLabels:
-                k8s-app: crowdsec
-                type: appsec
-            topologyKey: kubernetes.io/hostname
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              k8s-app: crowdsec
+              type: appsec
+          topologyKey: kubernetes.io/hostname
   metrics:
     enabled: true
     serviceMonitor:

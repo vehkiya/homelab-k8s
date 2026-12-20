@@ -13,9 +13,8 @@ resources:
   - blocklist-mirror-http-route-eg.yaml
   - blocklist-mirror-servicemonitor.yaml
   - blocklist-mirror-alerts.yaml
-  - envoy-bouncer-deployment.yaml
+  - envoy-bouncer-daemonset.yaml
   - envoy-bouncer-service.yaml
-  - envoy-bouncer-pdb.yaml
   - envoy-bouncer-servicemonitor.yaml
   - envoy-bouncer-reference-grant.yaml
 
@@ -43,6 +42,28 @@ configMapGenerator:
       - crowdsec-metrics.json=dashboards/crowdsec-metrics.json
 generatorOptions:
   disableNameSuffixHash: true
+
+patches:
+  - patch: |-
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: crowdsec-appsec-service
+      spec:
+        trafficDistribution: PreferSameNode
+    target:
+      kind: Service
+      name: crowdsec-appsec-service
+  - patch: |-
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: crowdsec-service
+      spec:
+        trafficDistribution: PreferSameNode
+    target:
+      kind: Service
+      name: crowdsec-service
 
 images:
   - name: ghcr.io/hononeko/k8s-config-tools

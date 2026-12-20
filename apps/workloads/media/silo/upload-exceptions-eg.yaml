@@ -25,3 +25,29 @@ spec:
               minEndpointsThreshold: 1
     timeout: 2s
     failOpen: true
+---
+# Static read-only artwork prefix (GET/HEAD/OPTIONS only): keep CrowdSec LAPI bans and
+# URI/header rules without buffering bodies through AppSec.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: silo-s3-crowdsec
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: silo-s3-external-route-eg
+  extAuth:
+    grpc:
+      backendRefs:
+        - name: crowdsec-envoy-bouncer
+          namespace: security
+          port: 8080
+      backendSettings:
+        loadBalancer:
+          type: LeastRequest
+          zoneAware:
+            preferLocal:
+              minEndpointsThreshold: 1
+    timeout: 2s
+    failOpen: true

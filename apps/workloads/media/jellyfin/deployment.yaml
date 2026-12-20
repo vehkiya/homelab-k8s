@@ -14,7 +14,6 @@ spec:
       labels:
         app: jellyfin
         networking/expose-web-ui: "true"
-        networking/expose-dmz: "true"
     spec:
       resourceClaims:
         - name: intel-gpu
