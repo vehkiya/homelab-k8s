@@ -56,13 +56,16 @@ servers:
           lameduck 5s
       # Serves a /ready endpoint on :8181, required for readinessProbe
       - name: ready
-      # Required to query kubernetes API for data
+      # Resolve pod search-path lookups server-side in one RTT instead of ndots:5 retries
+      - name: autopath
+        parameters: "@kubernetes"
+      # Required to query kubernetes API for data (pods verified required by autopath)
       - name: file
         parameters: /etc/coredns/db.kerrlab.app kerrlab.app
       - name: kubernetes
         parameters: cluster.local in-addr.arpa ip6.arpa
         configBlock: |-
-          pods insecure
+          pods verified
           fallthrough in-addr.arpa ip6.arpa
           ttl 30
       - name: forward
@@ -85,8 +88,8 @@ resources:
     cpu: 50m
     memory: 64Mi
   limits:
-    cpu: 100m
-    memory: 128Mi
+    cpu: 500m
+    memory: 256Mi
 
 # --------------------------------------------------------------------------
 # This will create the db.kerrlab.app zone file in the same ConfigMap
@@ -96,7 +99,7 @@ zoneFiles:
     contents: |
       $TTL 60
       @   IN  SOA ns.kerrlab.app. hostmaster.kerrlab.app. (
-              2026110901  ; Serial (YYYYMMDDNN format)
+              2026122001  ; Serial (YYYYMMDDNN format)
               7200        ; Refresh
               3600        ; Retry
               1209600     ; Expire
@@ -121,8 +124,8 @@ zoneFiles:
       proxy       IN  A   10.10.1.17
       ; Apex (the launchpad); the * wildcard below never matches it
       @           IN  A   10.10.1.17
-      ; A Records for other services in domain
-      mc       IN  A   185.206.149.82
+      ; A Records for other services in domain (mc-router DMZ LoadBalancer)
+      mc       IN  A   10.20.1.140
       ;
       ; Wildcard for all other services in the cluster
       * IN  A   10.10.1.17

@@ -55,13 +55,23 @@ helmCharts:
             cpu: 100m
             memory: 128Mi
       interceptor:
+        replicas:
+          min: 4
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: DoNotSchedule
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/component: interceptor
+                app.kubernetes.io/instance: keda-add-ons-http
         resources:
           requests:
-            cpu: 20m
-            memory: 32Mi
+            cpu: 25m
+            memory: 64Mi
           limits:
-            cpu: 100m
-            memory: 128Mi
+            cpu: 500m
+            memory: 256Mi
 
 
 resources:
@@ -75,6 +85,7 @@ patches:
       metadata:
         name: keda-add-ons-http-interceptor-proxy
       spec:
+        trafficDistribution: PreferSameNode
         ipFamilyPolicy: PreferDualStack
         ipFamilies:
         - IPv4

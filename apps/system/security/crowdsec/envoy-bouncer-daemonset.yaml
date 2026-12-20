@@ -1,6 +1,7 @@
-# CrowdSec ext_authz (gRPC) bouncer for the DMZ Envoy fleet: LAPI bans in stream mode plus AppSec
+# CrowdSec ext_authz (gRPC) bouncer for the DMZ Envoy fleet: LAPI bans in stream mode plus AppSec.
+# Runs as a DaemonSet so every envoy-dmz pod hits a node-local bouncer (via PreferSameNode / preferLocal).
 apiVersion: apps/v1
-kind: Deployment
+kind: DaemonSet
 metadata:
   name: crowdsec-envoy-bouncer
   labels:
@@ -8,10 +9,15 @@ metadata:
     app.kubernetes.io/instance: crowdsec-envoy-bouncer
     app.kubernetes.io/part-of: crowdsec
 spec:
-  replicas: 2
   selector:
     matchLabels:
       app.kubernetes.io/name: crowdsec-envoy-bouncer
+  # Start the replacement pod before stopping the old one, so a node never lacks a local bouncer
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   template:
     metadata:
       labels:
@@ -20,13 +26,6 @@ spec:
         # Admitted to LAPI and AppSec by crowdsec-policy (security components rule)
         app.kubernetes.io/part-of: crowdsec
     spec:
-      affinity:
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchLabels:
-                  app.kubernetes.io/name: crowdsec-envoy-bouncer
-              topologyKey: kubernetes.io/hostname
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532

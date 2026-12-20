@@ -1,4 +1,6 @@
-# Envoy Gateway copy of meilisearch-external-route (migration); the Traefik route stays until cutover
+# DMZ exposure scoped strictly to the search & health endpoints Bar Assistant's Salt Rim UI needs.
+# Admin, key management, task, dump, document mutation, and other shared indexes (Silo, Fluxer)
+# are rejected at the gateway; internal LAN access remains unrestricted via http-route-eg.yaml.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -11,10 +13,61 @@ spec:
   hostnames:
     - "meilisearch.kerrlab.app"
   rules:
+    # Search and health endpoints used by Bar Assistant's Salt Rim frontend (max 8 matches/rule)
     - matches:
-        - path:
-            type: PathPrefix
-            value: /
+        - method: GET
+          path:
+            type: Exact
+            value: /health
+        - method: POST
+          path:
+            type: Exact
+            value: /multi-search
+        - method: POST
+          path:
+            type: Exact
+            value: /indexes/cocktails/search
+        - method: POST
+          path:
+            type: Exact
+            value: /indexes/cocktails/facet-search
+        - method: POST
+          path:
+            type: Exact
+            value: /indexes/ingredients/search
+        - method: POST
+          path:
+            type: Exact
+            value: /indexes/ingredients/facet-search
+      backendRefs:
+        - name: meilisearch-kubernetes
+          port: 7700
+    # Browser CORS preflight for the same endpoints
+    - matches:
+        - method: OPTIONS
+          path:
+            type: Exact
+            value: /health
+        - method: OPTIONS
+          path:
+            type: Exact
+            value: /multi-search
+        - method: OPTIONS
+          path:
+            type: Exact
+            value: /indexes/cocktails/search
+        - method: OPTIONS
+          path:
+            type: Exact
+            value: /indexes/cocktails/facet-search
+        - method: OPTIONS
+          path:
+            type: Exact
+            value: /indexes/ingredients/search
+        - method: OPTIONS
+          path:
+            type: Exact
+            value: /indexes/ingredients/facet-search
       backendRefs:
         - name: meilisearch-kubernetes
           port: 7700

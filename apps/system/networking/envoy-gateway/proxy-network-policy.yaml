@@ -29,6 +29,8 @@ spec:
               protocol: TCP
             - port: "8443"
               protocol: TCP
+            - port: "8443"
+              protocol: UDP
     # In-cluster clients (OIDC hairpin, health probes of routed hosts)
     - fromEntities:
         - cluster
@@ -46,6 +48,8 @@ spec:
               protocol: TCP
             - port: "8443"
               protocol: TCP
+            - port: "8443"
+              protocol: UDP
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
@@ -127,6 +131,8 @@ spec:
               protocol: TCP
             - port: "8443"
               protocol: TCP
+            - port: "8443"
+              protocol: UDP
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability

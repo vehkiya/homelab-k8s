@@ -93,15 +93,11 @@ resources:
     cpu: 2000m
     memory: 8Gi
 
-# resources configuration for cilium-envoy daemonset
+# No Cilium L7/toFQDNs rules are used (Envoy Gateway handles all L7); disable
+# cilium-envoy to avoid running an idle privileged proxy DaemonSet on every node.
+l7Proxy: false
 envoy:
-  resources:
-    requests:
-      cpu: 10m
-      memory: 32Mi
-    limits:
-      cpu: 100m
-      memory: 128Mi
+  enabled: false
 
 operator:
   rollOutPods: true

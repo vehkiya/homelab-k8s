@@ -5,9 +5,6 @@ resources:
   - deployment.yaml
   - service.yaml
   - http-route-eg.yaml
-  - external-http-route-eg.yaml
-  - upload-exceptions-eg.yaml
-  - rate-limit-eg.yaml
   - network-policy.yaml
   - secret.yaml
   - persistence

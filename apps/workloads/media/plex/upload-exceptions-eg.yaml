@@ -1,23 +1,21 @@
-# Upload exception (plan D3): replaces the gateway CrowdSec policy (edge/crowdsec) on the
-# uploads rule without bodyToExtAuth, so bodies over 1 MiB pass instead of getting 413.
-# Bans, URI and header rules still apply.
+# Streaming media paths (/video, /library/parts, /media): keep CrowdSec LAPI bans
+# and URI/header rules without 1 MiB body buffering through AppSec.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: jellyfin-uploads-crowdsec
+  name: plex-media-crowdsec
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      name: jellyfin-ui-external-route-eg
-      sectionName: uploads
+      name: plex-ui-route-eg
+      sectionName: media
   extAuth:
     grpc:
       backendRefs:
         - name: crowdsec-envoy-bouncer
           namespace: security
           port: 8080
-      # Prefer the replica on the proxy's own node (each node is its own zone)
       backendSettings:
         loadBalancer:
           type: LeastRequest
