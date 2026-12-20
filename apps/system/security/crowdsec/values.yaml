@@ -240,13 +240,15 @@ agent:
 # --- AppSec (WAF) Configuration ---
 appsec:
   enabled: true
-  # One replica per node so every local envoy-bouncer hits a node-local AppSec pod
+  # One replica per node so every local envoy-bouncer hits a node-local AppSec pod.
+  # maxSurge: 0 + maxUnavailable: 1 avoids deadlocking rollouts on a 4-node cluster
+  # when required podAntiAffinity already places 1 pod per node (matches the PDB).
   replicas: 4
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
+      maxSurge: 0
+      maxUnavailable: 1
   affinity:
     podAntiAffinity:
       requiredDuringSchedulingIgnoredDuringExecution:
