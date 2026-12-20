@@ -22,6 +22,10 @@ spec:
     - name: http-api
       port: 8096
       targetPort: http-api
+    - name: direct-udp
+      port: 8094
+      targetPort: direct-udp
+      protocol: UDP
 ---
 apiVersion: v1
 kind: Service

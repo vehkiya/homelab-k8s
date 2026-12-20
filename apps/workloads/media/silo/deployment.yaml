@@ -128,6 +128,8 @@ spec:
               value: "8080"
             - name: JF_PORT
               value: "8096"
+            - name: SILO_NET_DIRECT_UDP_PORT
+              value: "8094"
             - name: SILO_AUDIOBOOKSHELF_ENABLED
               value: "false"
             - name: SILO_PUBLIC_URL
@@ -261,6 +263,9 @@ spec:
             - name: http-api
               containerPort: 8096
               protocol: TCP
+            - name: direct-udp
+              containerPort: 8094
+              protocol: UDP
             - name: metrics
               containerPort: 9091
               protocol: TCP
