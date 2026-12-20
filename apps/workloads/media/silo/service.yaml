@@ -22,9 +22,10 @@ spec:
     - name: http-api
       port: 8096
       targetPort: http-api
-    - name: abs-compat
-      port: 13378
-      targetPort: abs-compat
+    - name: direct-udp
+      port: 8094
+      targetPort: direct-udp
+      protocol: UDP
 ---
 apiVersion: v1
 kind: Service

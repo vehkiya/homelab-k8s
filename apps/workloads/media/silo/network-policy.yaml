@@ -47,8 +47,8 @@ spec:
               protocol: TCP
             - port: "8096"
               protocol: TCP
-            - port: "13378"
-              protocol: TCP
+            - port: "8094"
+              protocol: UDP
   egress:
     # Connection to PostgreSQL and SeaweedFS S3 (https://s3.kerrlab.app) on Fortress (NAS)
     - toCIDR:
