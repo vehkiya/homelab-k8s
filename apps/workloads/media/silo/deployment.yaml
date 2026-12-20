@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: silo
+  annotations:
+    ignore-check.kube-linter.io/unsafe-sysctls: "net.ipv4.tcp_wmem is a safe sysctl since Kubernetes 1.32 on Linux >= 4.15"
 spec:
   replicas: 1
   strategy:
@@ -41,6 +43,11 @@ spec:
         runAsUser: 1027
         seccompProfile:
           type: RuntimeDefault
+        # Safe pod sysctl (Kubernetes >= 1.32) so Silo can raise API listener TCP send
+        # buffers up to 64 MiB without granting CAP_NET_ADMIN.
+        sysctls:
+          - name: net.ipv4.tcp_wmem
+            value: "4096 65536 67108864"
       initContainers:
         - name: init-dirs
           image: ghcr.io/silo-server/silo-server
