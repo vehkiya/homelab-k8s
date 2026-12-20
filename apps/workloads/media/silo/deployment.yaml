@@ -128,20 +128,32 @@ spec:
               value: "8080"
             - name: JF_PORT
               value: "8096"
-            - name: ABS_PORT
-              value: "13378"
+            - name: SILO_AUDIOBOOKSHELF_ENABLED
+              value: "false"
             - name: SILO_PUBLIC_URL
               value: "https://silo.kerrlab.app:8443"
             - name: SILO_JELLYFIN_PUBLIC_URL
               value: "https://silo-jf.kerrlab.app"
             - name: SILO_LOCAL_URL
               value: "http://10.10.1.133:8080"
+            - name: SILO_TRUSTED_PROXIES
+              value: "10.244.0.0/16,127.0.0.1/32,::1/128"
             - name: SILO_LAN_DISCOVERY
               value: "false"
             - name: SILO_LOG_FORMAT
               value: "json"
             - name: SILO_SIGNUP_ENABLED
               value: "false"
+            - name: SILO_SCANNER_REALTIME_MONITORING
+              value: "false"
+            - name: SILO_TRANSCODE_DIR
+              value: "/tmp/silo-transcode"
+            - name: SILO_DOWNLOAD_ARTIFACT_DIR
+              value: "/tmp/silo-download-artifacts"
+            - name: SILO_DOWNLOAD_ARTIFACT_MAX_BYTES
+              value: "15032385536"
+            - name: SILO_RECOMMENDATIONS_ENABLED
+              value: "true"
             - name: SILO_PLUGIN_CACHE_DIR
               value: "/config/silo/plugins"
             - name: SILO_CONFIG_FILE
@@ -248,9 +260,6 @@ spec:
               protocol: TCP
             - name: http-api
               containerPort: 8096
-              protocol: TCP
-            - name: abs-compat
-              containerPort: 13378
               protocol: TCP
             - name: metrics
               containerPort: 9091

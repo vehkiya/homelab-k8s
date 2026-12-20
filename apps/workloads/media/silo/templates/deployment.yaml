@@ -22,5 +22,6 @@ plugins:
     auth_binding:
       capability_id: oidc
       enabled: true
+      default_login: true
       auto_provision: true
       callback: stable
