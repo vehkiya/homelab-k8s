@@ -28,7 +28,7 @@ images:
   - name: ghcr.io/home-operations/plex-next
     newTag: 1.43.6.11212@sha256:1fcf1bb3130cb21c76488fb1301b2da151ae708262ddaf8d2bb6afede5a6633a
   - name: alpine
-    newTag: latest@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+    newTag: latest@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
   - name: ghcr.io/hononeko/k8s-backup-tools
     newTag: 0.1.2@sha256:97254fdc83a84554a605065c57619163c7a35106bb21d147981ee363191453d6
 
