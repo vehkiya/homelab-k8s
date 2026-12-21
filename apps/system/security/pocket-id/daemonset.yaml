@@ -70,8 +70,6 @@ spec:
                   fieldPath: status.podIP
             - name: FILE_BACKEND
               value: "database"
-            - name: UI_CONFIG_DISABLED
-              value: "true"
             - name: SESSION_DURATION
               value: "10080"
             - name: ICON_LIBRARY_URL
