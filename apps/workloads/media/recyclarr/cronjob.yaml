@@ -4,36 +4,54 @@ metadata:
   name: recyclarr
 spec:
   schedule: "0 3 * * 0" # Every Sunday at 03:00
-  concurrencyPolicy: Forbid # Prevents overlap if a job hangs
+  concurrencyPolicy: Forbid # Prevents overlap and lock contention on /state
   successfulJobsHistoryLimit: 1 # Keeps the cluster clean
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
+      backoffLimit: 0
       template:
         metadata:
           labels:
             app: recyclarr
         spec:
-          restartPolicy: OnFailure
+          restartPolicy: Never
+          automountServiceAccountToken: false
           securityContext:
+            runAsNonRoot: true
             runAsUser: 1000
             runAsGroup: 1000
             fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: recyclarr
               image: ghcr.io/recyclarr/recyclarr
+              args:
+                - "recyclarr"
+                - "sync"
+                - "--log"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
               resources:
                 requests:
-                  cpu: "10m"
-                  memory: "32Mi"
+                  cpu: "50m"
+                  memory: "256Mi"
                 limits:
-                  cpu: "125m"
-                  memory: "128Mi"
-              args:
-                - "sync"
+                  cpu: "1000m"
+                  memory: "512Mi"
               env:
                 - name: TZ
                   value: "Europe/Chisinau"
+                - name: RECYCLARR_DATA_DIR
+                  value: "/data"
+                - name: RECYCLARR_STATE_DIR
+                  value: "/state"
                 - name: RADARR_API_KEY
                   valueFrom:
                     secretKeyRef:
@@ -51,14 +69,22 @@ spec:
                       key: SONARR_ANIME_API_KEY
               volumeMounts:
                 - name: config-volume
-                  mountPath: /config/recyclarr.yml
-                  subPath: recyclarr.yml
-                  readOnly: true
-                - name: cache-volume
                   mountPath: /config
+                  readOnly: true
+                - name: state-volume
+                  mountPath: /state
+                - name: data-volume
+                  mountPath: /data
+                - name: tmp-volume
+                  mountPath: /tmp
           volumes:
             - name: config-volume
               configMap:
                 name: recyclarr-config
-            - name: cache-volume
+            - name: state-volume
+              persistentVolumeClaim:
+                claimName: recyclarr-state-longhorn-pvc
+            - name: data-volume
+              emptyDir: {}
+            - name: tmp-volume
               emptyDir: {}
