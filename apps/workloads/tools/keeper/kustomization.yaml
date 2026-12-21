@@ -20,8 +20,8 @@ resources:
 
 images:
   - name: ghcr.io/ridafkih/keeper-services
-    newTag: 2.34.14@sha256:5a3c2a7895a65e63eb6340b99a81ed2154b51f1282d41b8d6c46496d4a85ec60
+    newTag: 2.34.16@sha256:d7d9125b2fdc3087dca271e89d08a97a24380dc67fc0d2c6a7ccc359eef04a67
   - name: ghcr.io/ridafkih/keeper-mcp
-    newTag: 2.34.14@sha256:7bdcfaee07bb8cd354fd3e2672025e543a5c93fc92db1a18e86068864da459b3
+    newTag: 2.34.16@sha256:f7bf61367fcf09c4f05702fb502ef83ab715f36d76151d737c469e2e07fd363d
   - name: docker.io/valkey/valkey
     newTag: 9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
