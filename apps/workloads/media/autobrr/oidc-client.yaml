@@ -6,6 +6,7 @@ spec:
   name: "Autobrr"
   clientID: "autobrr"
   launchUrl: "https://autobrr.kerrlab.app"
+  pkceEnabled: true
   skipConsent: true
   callbackUrls:
     - "https://autobrr.kerrlab.app/api/auth/oidc/callback"

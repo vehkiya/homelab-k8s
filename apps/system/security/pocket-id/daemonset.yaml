@@ -24,6 +24,7 @@ spec:
         networking/expose-web-ui: "true"
         networking/expose-dmz: "true"
     spec:
+      automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
@@ -105,7 +106,7 @@ spec:
             - name: ALLOW_OWN_ACCOUNT_EDIT
               value: "true"
             - name: EMAILS_VERIFIED
-              value: "true"
+              value: "false"
             - name: REQUIRE_USER_EMAIL
               value: "true"
             - name: EMAIL_LOGIN_CODES
@@ -113,7 +114,9 @@ spec:
             - name: EMAIL_LOGIN_CODES_FOR_ADMINS
               value: "false"
             - name: EMAIL_VERIFICATION
-              value: "disabled"
+              value: "required"
+            - name: DEVICE_LOGIN_ENABLED
+              value: "false"
             # SMTP (ProtonMail submission via STARTTLS; login codes remain disabled)
             - name: SMTP_ENABLED
               value: "true"
