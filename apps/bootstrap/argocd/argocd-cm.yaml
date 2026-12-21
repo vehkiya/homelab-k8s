@@ -12,7 +12,7 @@ data:
   url: "https://argo.kerrlab.app"
   admin.enabled: "false"
   oidc.config: |
-    name: Pocket ID
+    name: Kerrlab SSO
     issuer: https://id.kerrlab.app
     clientID: argocd
     clientSecret: $argocd-pocketid-oidc:oidc.pocketid.clientSecret

@@ -54,7 +54,7 @@ spec:
             - name: OIDC_ENABLED
               value: "true"
             - name: OIDC_PROVIDER
-              value: "pocketid"
+              value: "Kerrlab SSO"
             - name: OIDC_REDIRECT_URI
               value: "https://romm.kerrlab.app/api/oauth/openid"
             - name: OIDC_SERVER_APPLICATION_URL
