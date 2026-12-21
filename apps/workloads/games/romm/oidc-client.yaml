@@ -6,6 +6,7 @@ spec:
   name: "RomM"
   clientID: "romm"
   launchUrl: "https://romm.kerrlab.app"
+  pkceEnabled: true
   skipConsent: true
   callbackUrls:
     - "https://romm.kerrlab.app/api/oauth/openid"
