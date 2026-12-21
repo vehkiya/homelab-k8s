@@ -103,7 +103,7 @@ spec:
             - name: ALLOW_USER_SIGNUPS
               value: "disabled"
             - name: ALLOW_OWN_ACCOUNT_EDIT
-              value: "false"
+              value: "true"
             - name: EMAILS_VERIFIED
               value: "true"
             - name: REQUIRE_USER_EMAIL
