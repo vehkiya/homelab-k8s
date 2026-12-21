@@ -7,10 +7,8 @@ operator:
     tag: "v1.2.0@sha256:6cab901f266bfe08de36e6df565bb23331015af5c9346b62992b3c8844918f74"
     pullPolicy: "IfNotPresent"
   timezone: "Europe/Chisinau"
-  # Disable CDN icon auto-fetching so the operator needs no internet egress
-  autoGenerateLogos: false
-  defaultLogoUrl: ""
-  defaultDarkLogoUrl: ""
+  # Auto-fetch client logos from the chart's dashboard-icons CDN templates
+  autoGenerateLogos: true
   affinity:
     podAntiAffinity:
       preferredDuringSchedulingIgnoredDuringExecution:

@@ -72,8 +72,6 @@ spec:
               value: "database"
             - name: SESSION_DURATION
               value: "10080"
-            - name: ICON_LIBRARY_URL
-              value: "disabled"
             - name: ANALYTICS_DISABLED
               value: "true"
             - name: VERSION_CHECK_DISABLED
