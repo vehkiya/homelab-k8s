@@ -54,11 +54,13 @@ spec:
         - ports:
             - port: "15432"
               protocol: TCP
-    # SMTP submission with STARTTLS (smtp.protonmail.ch:587)
+    # Outbound HTTPS (icon library, dashboard-icons CDN, FIDO metadata) and SMTP STARTTLS (587)
     - toEntities:
         - world
       toPorts:
         - ports:
+            - port: "443"
+              protocol: TCP
             - port: "587"
               protocol: TCP
 ---
@@ -94,4 +96,11 @@ spec:
       toPorts:
         - ports:
             - port: "1411"
+              protocol: TCP
+    # Outbound HTTPS for auto-generated OIDC client logos (dashboard-icons CDN)
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
               protocol: TCP
