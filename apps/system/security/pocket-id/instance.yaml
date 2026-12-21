@@ -1,0 +1,14 @@
+# Adopts the Pocket ID DaemonSet so pocket-id-operator reconciles PocketIDOIDCClient
+# CRDs against it without owning the workload (operator supports Deployment/StatefulSet only).
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDInstance
+metadata:
+  name: pocket-id
+  namespace: security
+spec:
+  external:
+    url: "https://id.kerrlab.app"
+    apiUrl: "http://pocket-id.security.svc.cluster.local:1411"
+    apiKeySecretRef:
+      name: pocket-id-secrets
+      key: STATIC_API_KEY

@@ -12,6 +12,13 @@ spec:
     spec:
       containers:
         - name: headlamp
+          env:
+            - name: OIDC_ISSUER_URL
+              value: "https://id.kerrlab.app"
+            - name: OIDC_SCOPES
+              value: "openid,profile,email,groups,offline_access"
+            - name: OIDC_USE_PKCE
+              value: "true"
           ports:
             - name: web-ui
               containerPort: 4466

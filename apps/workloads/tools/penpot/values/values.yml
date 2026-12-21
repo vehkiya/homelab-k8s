@@ -40,15 +40,15 @@ config:
         secretAccessKey: "AWS_SECRET_ACCESS_KEY"
 
   providers:
-    existingSecret: "penpot-secrets"
+    existingSecret: "penpot-pocketid-oidc"
     secretKeys:
-      oidcClientSecretKey: "OIDC_CLIENT_SECRET"
+      oidcClientSecretKey: "PENPOT_OIDC_CLIENT_SECRET"
     oidc:
       enabled: true
-      baseURI: "https://auth.kerrlab.app"
-      authURI: "https://auth.kerrlab.app/api/oidc/authorization"
-      tokenURI: "https://auth.kerrlab.app/api/oidc/token"
-      userURI: "https://auth.kerrlab.app/api/oidc/userinfo"
+      baseURI: "https://id.kerrlab.app"
+      authURI: "https://id.kerrlab.app/authorize"
+      tokenURI: "https://id.kerrlab.app/api/oidc/token"
+      userURI: "https://id.kerrlab.app/api/oidc/userinfo"
       clientID: "penpot"
       scopes: "openid profile email"
       roles: ""
@@ -57,9 +57,9 @@ config:
     - name: TZ
       value: "Europe/Chisinau"
     - name: PENPOT_SSRF_ALLOWED_HOSTS
-      value: "auth.kerrlab.app fortress.kerrlab.app s3.kerrlab.app"
+      value: "id.kerrlab.app fortress.kerrlab.app s3.kerrlab.app"
     - name: PENPOT_OIDC_NAME
-      value: "Authelia SSO"
+      value: "Pocket ID"
 
 backend:
   replicaCount: 1

@@ -1,0 +1,23 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: envoy-iot-privileged
+spec:
+  name: "Envoy Gateway (IoT Privileged)"
+  clientID: "envoy-iot-privileged"
+  pkceEnabled: true
+  skipConsent: true
+  callbackUrls:
+    - "https://go2rtc.kerrlab.app/oauth2/callback"
+    - "https://matter.kerrlab.app/oauth2/callback"
+    - "https://zigbee.kerrlab.app/oauth2/callback"
+  logoutCallbackUrls:
+    - "https://kerrlab.app/"
+  allowedUserGroups:
+    - groupName: "administrators"
+    - groupName: "privileged-users"
+  secret:
+    enabled: true
+    name: envoy-iot-privileged-oidc
+    keys:
+      clientSecret: client-secret

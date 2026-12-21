@@ -20,6 +20,7 @@ resources:
   - salt-rim-service.yaml
   - network-policy.yaml
   - secret.yaml
+  - oidc-client.yaml
   - redis.yaml
   - redis-network-policy.yaml
   - persistence

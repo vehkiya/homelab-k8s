@@ -24,7 +24,7 @@ Set these on the **pod template**; the global CCNPs do the rest.
 | `networking/expose-web-ui: "true"` | container port named `web-ui` | Ingress from the internal Envoy fleet |
 | `networking/expose-http-api: "true"` | container port named `http-api` | Same, for API ports |
 | `networking/expose-dmz: "true"` | one of the two labels above | Additionally ingress from the DMZ Envoy fleet (`external-gateway`) |
-| `networking/oidc-client: "true"` | - | Egress to the internal proxies for `auth.kerrlab.app` (OIDC discovery/token hairpin) |
+| `networking/oidc-client: "true"` | - | Egress to the internal proxies for `id.kerrlab.app` (OIDC discovery/token hairpin) |
 | (none) | - | DNS to CoreDNS and kubelet probes are allowed for every pod |
 
 ## Standard flows
@@ -34,8 +34,8 @@ Set these on the **pod template**; the global CCNPs do the rest.
 | Ingress proxy -> pod | Global CCNP via labels above. Internal fleet identity: `k8s:io.kubernetes.pod.namespace: envoy-gateway-system` + `gateway.envoyproxy.io/owning-gateway-namespace: edge` + `gateway.envoyproxy.io/owning-gateway-name: internal-gateway` (DMZ: `external-gateway`) | named `web-ui` / `http-api` |
 | Scale-to-zero app | App CNP ingress from `k8s:io.kubernetes.pod.namespace: networking` + `app.kubernetes.io/component: interceptor` (the proxy never talks to the pod directly) | the app's container port |
 | Pod -> CoreDNS | Global: `k8s:io.kubernetes.pod.namespace: kube-system` + `k8s-app: coredns` | 53 UDP/TCP |
-| Pod -> Authelia (OIDC) | Global via `networking/oidc-client`; targets the internal Envoy fleet and its LoadBalancer IP, not the Authelia pod | 443 (10443 on the proxy pods) |
-| Proxy -> Authelia (forward-auth) | Nothing per app: Authelia carries `expose-web-ui` and `expose-dmz` | `web-ui` |
+| Pod -> Pocket ID (OIDC) | Global via `networking/oidc-client`; targets the internal Envoy fleet and its LoadBalancer IP, not the Pocket ID pod | 443 (10443 on the proxy pods) |
+| Proxy -> Pocket ID (Envoy OIDC) | Nothing per app: Pocket ID carries `expose-web-ui` and `expose-dmz` (and `oidc-auth-to-pocket-id` `ReferenceGrant`) | `web-ui` (`1411`) |
 | Pod -> NAS PostgreSQL | App CNP egress `toCIDR: 10.10.1.218/32` | 15432 TCP |
 | Pod -> NAS MariaDB / S3 | Same `toCIDR` | 3306 / 8333 TCP |
 | Pod -> in-cluster sidecar (Redis, Valkey, Dragonfly) | App CNP egress `toEndpoints` on the sidecar's `app:` label, and a second CNP selecting the sidecar with matching ingress | 6379 TCP |
@@ -60,7 +60,7 @@ Scale-to-zero DMZ routes go through the KEDA interceptor, which is already allow
 | File | Shows |
 |---|---|
 | `apps/workloads/home/mealie/network-policy.yaml` | Minimal app policy: ingress fully delegated to pod labels, egress to NAS Postgres + world |
-| `apps/system/security/authelia/network-policy.yaml` | Prometheus scrape ingress, `toEndpoints` to an in-namespace sidecar and a peer app, `toCIDR` to the NAS |
+| `apps/system/security/pocket-id/network-policy.yaml` | Prometheus scrape ingress, peer gossip (`1414/UDP`), operator API ingress, `toCIDR` to the NAS, SMTP egress |
 
 Do not copy the `toServices` rules still present in older media and IoT policies (for example
 `apps/workloads/media/prowlarr/network-policy.yaml`); write `toEndpoints` with labels instead.

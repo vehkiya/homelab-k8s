@@ -1,6 +1,6 @@
 # Internal-only Envoy Gateway route to the SeaweedFS Admin Web UI (weed admin)
-# running on Fortress (10.10.1.218:12535), gated by Authelia forward-auth
-# (group:administrators + two_factor).
+# running on Fortress (10.10.1.218:12535), gated by Pocket ID OIDC
+# (admin tier: administrators + re-authentication).
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
 metadata:
@@ -16,7 +16,7 @@ kind: HTTPRoute
 metadata:
   name: seaweedfs-admin-route-eg
   labels:
-    edge.kerrlab.app/forward-auth: authelia
+    edge.kerrlab.app/auth-tier: admin
 spec:
   parentRefs:
     - name: internal-gateway

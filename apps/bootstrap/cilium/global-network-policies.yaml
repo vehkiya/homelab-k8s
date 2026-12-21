@@ -137,7 +137,7 @@ spec:
             - port: "http-api"
               protocol: "TCP"
 ---
-# 5. Global OIDC Client Egress to Internal Envoy Gateway (for https://auth.kerrlab.app Hairpin)
+# 5. Global OIDC Client Egress to Internal Envoy Gateway (for https://id.kerrlab.app Hairpin)
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:

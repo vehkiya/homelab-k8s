@@ -22,13 +22,13 @@ It never stores versions, tags, replicas or limits; read those from the YAML it 
 | `.context/domains/gitops-and-lifecycle.md` | ArgoCD/ApplicationSets, App-of-Apps hierarchy, bootstrap order, namespaces, Renovate, CI |
 | `.context/domains/nodes-and-hardware.md` | Talos nodes, labels, schematic extensions, kernel modules, GPU claims (DRA), NFD, runtime classes |
 | `.context/domains/networking.md` | Cilium (BGP, LB pools), CoreDNS, Envoy Gateway, gateway listeners, cert-manager, KEDA, Multus |
-| `.context/domains/security.md` | Authelia, LLDAP, CrowdSec, External Secrets, zero-trust baselines, who consumes which auth or secret path |
+| `.context/domains/security.md` | Pocket ID, CrowdSec, External Secrets, zero-trust baselines, who consumes which auth or secret path |
 | `.context/domains/storage-and-databases.md` | Longhorn, Synology CSI, StorageClasses, shared volumes, NAS databases and their consumers |
 | `.context/domains/monitoring.md` | Prometheus, Grafana dashboards, alert rules, scrape targets |
 | `.context/domains/applications.md` | Any workload under `apps/workloads/` and its links to other apps |
 | `.context/domains/source-repos.md` | Source code behind an in-house `ghcr.io/hononeko/*` image or chart: which repo, how to fetch it, who consumes it |
 | `.context/flows/cilium-network-policies.md` | Writing or debugging a `CiliumNetworkPolicy`; label contracts and selectors per traffic flow |
-| `.context/flows/ingress-and-auth.md` | Routes, gateway listeners, TLS, forward-auth or OIDC, DMZ exposure |
+| `.context/flows/ingress-and-auth.md` | Routes, gateway listeners, TLS, Envoy OIDC (`auth-tier`) or native OIDC, DMZ exposure |
 | `.context/flows/storage-and-secrets.md` | Choosing a StorageClass, backup labels, wiring an `ExternalSecret` |
 | `.context/flows/scaffold-new-app.md` | Adding or changing a workload: file checklist, resource requests/limits, golden templates, legacy patterns to avoid |
 
@@ -138,7 +138,7 @@ The cluster operates on a **default-deny network policy** baseline. To allow wor
 3. **Proxy Ingress (label + named port on the pod):**
    * `networking/expose-web-ui: "true"` with a container port named `"web-ui"`, or `networking/expose-http-api: "true"` with a port named `"http-api"`: ingress from the internal Envoy Gateway fleet.
    * Adding `networking/expose-dmz: "true"` to either of the above: also ingress from the DMZ Envoy Gateway fleet. Without it a public route is blocked.
-4. **OIDC Client Hairpin Egress:** `networking/oidc-client: "true"`: egress to the internal proxies for `https://auth.kerrlab.app` OIDC discovery and token exchange.
+4. **OIDC Client Hairpin Egress:** `networking/oidc-client: "true"`: egress to the internal proxies for `https://id.kerrlab.app` OIDC discovery and token exchange.
 
 The Service and `HTTPRoute` must target the same named port. Selectors, ports and reference policies for every standard flow: `.context/flows/cilium-network-policies.md`.
 
@@ -248,51 +248,51 @@ Before committing any changes under `infra/`:
 
 ---
 
-## 9. Identity & Access Management (LLDAP & Authelia OIDC / Forward-Auth)
+## 9. Identity & Access Management (Pocket ID v3 & Envoy Gateway OIDC)
 
-Authentication and authorization across the cluster are centrally backed by **LLDAP** (Lightweight LDAP) and brokered via **Authelia** (OIDC Identity Provider and Envoy Gateway Forward-Auth).
+Authentication, user/group directory, and SSO across the cluster are centrally backed by **Pocket ID v3** (passkey-only OIDC Identity Provider at `https://id.kerrlab.app`, managed declaratively via `pocket-id-operator`), paired with **Envoy Gateway native OIDC** (`SecurityPolicy` with `mergeType: StrategicMerge`) for apps without native OIDC.
 
 ### Group Taxonomy & Lifecycle Tiers
 
-The cluster operates on a hybrid two-layer RBAC model consisting of **Global Lifecycle Personas** and **Scoped App Entitlements**:
+The cluster operates on a hybrid two-layer RBAC model declared as `PocketIDUserGroup` CRDs in [`apps/system/security/pocket-id/user-groups.yaml`](apps/system/security/pocket-id/user-groups.yaml) (`spec.users` omitted so group memberships are managed in the Pocket ID UI):
 
 1. **`administrators` (Platform Root):**
-   * Infrastructure, OpenBao, Kubernetes `cluster-admin` (Headlamp), and Authelia root access.
+   * Infrastructure, OpenBao, Kubernetes `cluster-admin` (Headlamp), Argo CD, Longhorn, SeaweedFS Admin, and Pocket ID admin access.
+   * Carries `customClaims: [{ key: "remote_groups", value: "administrators" }]` so `PocketIDClaimMappingPolicy/envoy-remote-groups` emits a plain-string `Remote-Groups` header for Launchpad.
 2. **`privileged-users` (Global Power Users / Service Admins):**
-   * Elevated admin/editor/superuser permissions inside workloads that support RBAC (e.g. RomM editor, Jellyfin admin).
-   * Authorized to access backend infrastructure and media downloaders (*arr stack, Prowlarr, qBittorrent) via Forward-Auth.
+   * Elevated admin/editor/superuser permissions inside workloads that support RBAC (e.g. RomM editor, Silo admin).
+   * Authorized to access backend infrastructure, IoT dashboards, and media downloaders (*arr stack, Prowlarr, qBittorrent) via Envoy OIDC `privileged` tier.
 3. **`users` (Standard Homelab Citizens):**
-   * Default access to all general consumer workloads across `*.kerrlab.app` (recipes, media playback, Kaneo, etc.).
+   * Default access to all general consumer workloads across `*.kerrlab.app` (recipes, media playback, Kaneo, Launchpad, etc.).
 4. **`guests` (Default Unprivileged Tier):**
-   * Default baseline group assigned upon new account creation. Denied access everywhere by default (`default_policy: deny`), except explicitly designated public/guest services if any.
+   * Default baseline group assigned upon new account creation. Denied access everywhere by default unless granted a scoped `app-<service>-users` group.
 5. **`app-<service>-users` (Scoped Per-App Guest Entitlements):**
    * Grants a `guest` user access to a single specific application (e.g., `app-mealie-users`, `app-kaneo-users`, `app-romm-users`) without promoting them to global `users`.
 
-### OIDC Client Registration Standards (Authelia)
+### OIDC Client Registration Standards (`PocketIDOIDCClient`)
 
-When integrating a workload via native OIDC in `apps/system/security/authelia/templates/configuration.yaml`:
+When integrating a workload via native OIDC:
 
-1. **Secret Management:**
-   * Generate an OIDC client secret. Store its digest (argon2id or pbkdf2) in OpenBao at `security/authelia/oidc-clients` under the key `<CLIENT>_SECRET`, and the plaintext at the workload's own path (e.g. `tools/<app>`).
-   * Add the property reference to [`apps/system/security/authelia/oidc-secrets.yaml`](apps/system/security/authelia/oidc-secrets.yaml).
-   * In the target workload, inject the plaintext using an `ExternalSecret` pointing to the workload's own path. Never read `security/authelia/oidc-clients` from a workload: it holds only digests, and the token endpoint rejects a digest with `invalid_client`.
-2. **Authorization Policies:**
-   * **Admin Only:** Use `admin_only_policy` (e.g. OpenBao, Headlamp).
-   * **Privileged Only:** Use `privileged_users_policy` (or a dedicated policy like `autobrr_policy`).
-   * **Standard Workloads:** Create a dedicated policy (e.g. `<service>_policy`) that accepts `administrators`, `privileged-users`, `users`, and `app-<service>-users`.
+1. **Declarative Client & Secret Management:**
+   * Add `oidc-client.yaml` (`kind: PocketIDOIDCClient`) in the workload's own directory (or `apps/system/security/pocket-id/off-cluster-clients.yaml` for off-cluster services like OpenBao and Arcane).
+   * `pocket-id-operator` reconciles the client in Pocket ID and automatically generates the Kubernetes `Secret` (`spec.secret.name`, with `spec.secret.keys` mapped to the env var names the app expects). No manual OpenBao entry is needed for OIDC client secrets.
+   * Label the workload pod `networking/oidc-client: "true"` so the global CCNP allows hairpin OIDC discovery/token calls to `https://id.kerrlab.app`.
+2. **Authorization Policies (`spec.allowedUserGroups`):**
+   * **Admin Only:** `administrators` with `requiresReauthentication: true` (e.g. OpenBao, Headlamp, Argo CD, Arcane).
+   * **Privileged Only:** `administrators`, `privileged-users` (e.g. Autobrr).
+   * **Standard Workloads:** `administrators`, `privileged-users`, `users`, and `app-<service>-users` (declare `app-<service>-users` in `apps/system/security/pocket-id/user-groups.yaml`).
 3. **Claims & Scopes:**
-   * Declare scopes: `openid`, `profile`, `email`, `groups` (and `offline_access` when refresh tokens are required).
-   * Use `claims_policy: with_groups` whenever the workload consumes groups for in-app role mappings.
+   * Request scopes `openid`, `profile`, `email`, `groups` (and `offline_access` when refresh tokens are required).
+   * Pocket ID endpoints: authorization `https://id.kerrlab.app/authorize`, token `https://id.kerrlab.app/api/oidc/token`, userinfo `https://id.kerrlab.app/api/oidc/userinfo`, end-session `https://id.kerrlab.app/api/oidc/end-session`.
 
 ### Workload Role Mapping Hygiene
 
-* **Do Not Restrict User Groups in App Config:** Avoid hardcoding single group restrictions inside app manifests (e.g. `OIDC_USER_GROUP: "users"`), as this rejects guests holding `app-<service>-users`. Let Authelia gate admission at the SSO layer.
+* **Do Not Restrict User Groups in App Config:** Avoid hardcoding single group restrictions inside app manifests (e.g. `OIDC_USER_GROUP: "users"`), as this rejects guests holding `app-<service>-users`. Let Pocket ID's `allowedUserGroups` gate admission at the SSO layer.
 * **Map Elevated Groups:** Map `administrators` to in-app Admin/Owner, and `privileged-users` to in-app Admin/Editor where supported.
 
-### Forward-Auth Configuration Standards
+### Envoy Gateway Native OIDC Standards (`edge.kerrlab.app/auth-tier`)
 
-* Enable forward-auth by labeling the `HTTPRoute` with `edge.kerrlab.app/forward-auth: authelia`. The namespace must have the `authelia-forward-auth` `SecurityPolicy` overlay in `apps/system/networking/policies/forward-auth`. Route and overlay blueprints: `.context/flows/ingress-and-auth.md`.
-* In Authelia's `access_control.rules`:
-  * Specific domain rules **MUST** be placed before the catch-all `*.kerrlab.app`.
-  * Administrative, torrent, and media management tools (`prowlarr`, `qbittorrent`, `sonarr`, `radarr`, `bazarr`, `posterizarr`) **MUST** be restricted to `administrators` and `privileged-users`.
-  * Services supporting guest access must explicitly list their `group:app-<service>-users`.
+* Gate routes that lack native OIDC by labeling the `HTTPRoute` with `edge.kerrlab.app/auth-tier: admin | privileged | users`.
+* Register `https://<host>/oauth2/callback` in the namespace's matching `PocketIDOIDCClient` under `apps/system/networking/policies/oidc-auth/<namespace>/oidc-client.yaml`.
+* Each `SecurityPolicy` (`pocketid-oidc-<tier>`) uses `mergeType: StrategicMerge` so CrowdSec stays active on DMZ routes, and calls `security/pocket-id:1411` directly via `backendRefs` (`zoneAware.preferLocal`) permitted by `oidc-auth/reference-grant.yaml`.
+* Route and overlay blueprints: `.context/flows/ingress-and-auth.md`.

@@ -1,0 +1,26 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: kaneo
+spec:
+  name: "Kaneo"
+  clientID: "kaneo"
+  launchUrl: "https://kaneo.kerrlab.app"
+  pkceEnabled: true
+  skipConsent: true
+  callbackUrls:
+    - "https://kaneo.kerrlab.app/api/auth/oauth2/callback/custom"
+    - "https://kaneo.kerrlab.app/auth/oauth2/callback/custom"
+  logoutCallbackUrls:
+    - "https://kaneo.kerrlab.app/auth/sign-in"
+  allowedUserGroups:
+    - groupName: "administrators"
+    - groupName: "privileged-users"
+    - groupName: "users"
+    - groupName: "app-kaneo-users"
+  secret:
+    enabled: true
+    name: kaneo-pocketid-oidc
+    keys:
+      clientID: CUSTOM_OAUTH_CLIENT_ID
+      clientSecret: CUSTOM_OAUTH_CLIENT_SECRET

@@ -185,10 +185,6 @@ agent:
       podName: envoy-dmz-*
       program: envoy
       poll_without_inotify: true
-    - namespace: security
-      podName: authelia-[a-z0-9][a-z0-9][a-z0-9][a-z0-9][a-z0-9]
-      program: authelia
-      poll_without_inotify: true
     - namespace: media
       podName: jellyfin-*
       program: jellyfin
@@ -208,7 +204,6 @@ agent:
         crowdsecurity/http-cve
         crowdsecurity/whitelist-good-actors
         crowdsecurity/base-http-scenarios
-        LePresidente/authelia
         crowdsecurity/http-dos
         LePresidente/jellyfin
         crowdsecurity/plex

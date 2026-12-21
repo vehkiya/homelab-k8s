@@ -49,8 +49,8 @@ resources:
 
 | When the app... | Also edit |
 |---|---|
-| uses forward-auth | `access_control.rules` in `apps/system/security/authelia/templates/configuration.yaml` if it needs anything other than the catch-all `users` tier; the namespace overlay in `apps/system/networking/policies/forward-auth` if the namespace has none |
-| uses native OIDC | Authelia config (client + policy), `apps/system/security/authelia/oidc-secrets.yaml`; OpenBao entry created by a human |
+| uses Envoy OIDC (`auth-tier`) | Add `https://<host>/oauth2/callback` to the namespace's `PocketIDOIDCClient` in `apps/system/networking/policies/oidc-auth/<ns>/oidc-client.yaml`; add a new namespace overlay + `reference-grant.yaml` entry if the namespace has none |
+| uses native OIDC | Add `oidc-client.yaml` (`PocketIDOIDCClient`) in the app directory and reference its operator-generated Secret (no OpenBao entry needed) |
 | calls another in-cluster app | Ingress rule in the callee's `network-policy.yaml` (commonly ntfy, meilisearch, sonarr/radarr, home-assistant) |
 | exposes metrics | `apps/system/observability/prometheus/network-policies.yaml` |
 | is public but cannot carry `networking/expose-dmz` (Helm, multi-port) | `apps/system/networking/envoy-gateway/proxy-network-policy.yaml` |
@@ -68,7 +68,7 @@ Variants of the stateful template:
 
 | Variant | Take from |
 |---|---|
-| Forward-auth instead of OIDC | Route label in `apps/workloads/media/prowlarr/http-route-eg.yaml` |
+| Envoy OIDC instead of native OIDC | Route label `edge.kerrlab.app/auth-tier` in `apps/workloads/media/prowlarr/http-route-eg.yaml` |
 | Longhorn volume instead of NFS | `apps/workloads/media/prowlarr/persistence` |
 | Longhorn volume with S3 backup labels | `apps/workloads/media/plex/persistence/longhorn-config-pvc.yaml` |
 | Database only, no volume | `apps/workloads/home/miniflux` |

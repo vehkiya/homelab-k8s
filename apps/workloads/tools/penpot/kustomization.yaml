@@ -14,6 +14,7 @@ helmCharts:
 resources:
   - frontend-mcp-config.yaml
   - external-secrets.yaml
+  - oidc-client.yaml
   - valkey.yaml
   - http-route-eg.yaml
   - network-policy.yaml

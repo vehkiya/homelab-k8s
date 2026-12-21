@@ -354,7 +354,7 @@ spec:
             name: silo-config
         - name: silo-oidc-secret
           secret:
-            secretName: silo-secrets
+            secretName: silo-pocketid-oidc
             items:
               - key: OIDC_CLIENT_SECRET
                 path: OIDC_CLIENT_SECRET

@@ -1,0 +1,97 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pocket-id-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id
+      app.kubernetes.io/instance: pocket-id
+  # Ingress to 1411 (web-ui) from both internal and DMZ Envoy fleets is allowed
+  # by the global ccnp-allow-web-ui-ingress-* policies via networking/expose-* labels.
+  ingress:
+    # Operator API reconciliation
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: pocket-id-operator
+            control-plane: controller-manager
+      toPorts:
+        - ports:
+            - port: "1411"
+              protocol: TCP
+    # Francis HA cluster gossip between Pocket ID replicas
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: pocket-id
+            app.kubernetes.io/instance: pocket-id
+      toPorts:
+        - ports:
+            - port: "1414"
+              protocol: UDP
+    # Prometheus metrics scrape
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9464"
+              protocol: TCP
+  egress:
+    # Francis HA cluster gossip between Pocket ID replicas
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: pocket-id
+            app.kubernetes.io/instance: pocket-id
+      toPorts:
+        - ports:
+            - port: "1414"
+              protocol: UDP
+    # PostgreSQL database on NAS (Fortress)
+    - toCIDR:
+        - 10.10.1.218/32
+      toPorts:
+        - ports:
+            - port: "15432"
+              protocol: TCP
+    # SMTP submission with STARTTLS (smtp.protonmail.ch:587)
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "587"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pocket-id-operator-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: pocket-id-operator
+      control-plane: controller-manager
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: pocket-id
+            app.kubernetes.io/instance: pocket-id
+      toPorts:
+        - ports:
+            - port: "1411"
+              protocol: TCP

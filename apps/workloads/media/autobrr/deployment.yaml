@@ -27,6 +27,8 @@ spec:
                 name: autobrr-config
             - secretRef:
                 name: autobrr-secret
+            - secretRef:
+                name: autobrr-pocketid-oidc
           ports:
             - name: web-ui
               containerPort: 7474

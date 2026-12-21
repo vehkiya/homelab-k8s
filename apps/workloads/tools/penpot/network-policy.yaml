@@ -98,7 +98,7 @@ spec:
         - ports:
             - port: "6379"
               protocol: TCP
-    # 3. Connection to S3, Authelia, and internal gateway on LAN
+    # 3. Connection to S3, Pocket ID, and internal gateway on LAN
     - toCIDR:
         - "10.10.1.0/24"
       toPorts:

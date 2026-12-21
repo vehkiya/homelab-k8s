@@ -1,0 +1,24 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: argocd
+spec:
+  name: "Argo CD"
+  clientID: "argocd"
+  launchUrl: "https://argo.kerrlab.app"
+  pkceEnabled: true
+  requiresReauthentication: true
+  skipConsent: true
+  callbackUrls:
+    - "https://argo.kerrlab.app/auth/callback"
+    - "http://localhost:8085/auth/callback"
+  allowedUserGroups:
+    - groupName: "administrators"
+  secret:
+    enabled: true
+    name: argocd-pocketid-oidc
+    additionalLabels:
+      app.kubernetes.io/part-of: argocd
+    keys:
+      clientID: oidc.pocketid.clientID
+      clientSecret: oidc.pocketid.clientSecret

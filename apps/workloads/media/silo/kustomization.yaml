@@ -14,6 +14,7 @@ resources:
   - rate-limit-eg.yaml
   - servicemonitor.yaml
   - network-policy.yaml
+  - oidc-client.yaml
   - persistence
 
 configMapGenerator:

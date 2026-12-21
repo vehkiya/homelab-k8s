@@ -1,0 +1,25 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: miru
+spec:
+  name: "Miru"
+  clientID: "miru"
+  launchUrl: "https://miru.kerrlab.app"
+  pkceEnabled: true
+  skipConsent: true
+  callbackUrls:
+    - "https://miru.kerrlab.app/api/v1/auth/oidc/callback"
+  logoutCallbackUrls:
+    - "https://miru.kerrlab.app/login"
+  allowedUserGroups:
+    - groupName: "administrators"
+    - groupName: "privileged-users"
+    - groupName: "users"
+    - groupName: "app-miru-users"
+  secret:
+    enabled: true
+    name: miru-pocketid-oidc
+    keys:
+      clientID: OIDC_CLIENT_ID
+      clientSecret: OIDC_CLIENT_SECRET

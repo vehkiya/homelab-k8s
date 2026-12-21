@@ -18,8 +18,8 @@ resources:
   - valkey.yaml
   - network-policy.yaml
 
-# authelia-forward-auth in `tools` is provided by whoami's forward-auth component:
-# one app per namespace owns it, the others only reference it (see media/*)
+# Envoy OIDC auth (`pocketid-oidc-users` in `tools`) is provided by
+# apps/system/networking/policies/oidc-auth/tools.
 
 images:
   - name: ghcr.io/hononeko/homelab-launchpad

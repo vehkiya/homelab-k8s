@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - configmap.yaml
   - secret.yaml
+  - oidc-client.yaml
   - deployment.yaml
   - service.yaml
   - http-route-eg.yaml

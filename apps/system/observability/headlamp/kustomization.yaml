@@ -11,7 +11,7 @@ helmCharts:
     valuesFile: values/values.yaml
 
 resources:
-  - oidc-secrets.yaml
+  - oidc-client.yaml
   - rbac.yaml
   - http-route-eg.yaml
   - network-policy.yaml

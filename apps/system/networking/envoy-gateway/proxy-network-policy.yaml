@@ -159,7 +159,7 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
-    # Backends that opt in with networking/expose-dmz (Authelia included: auth route and F1 ext-authz).
+    # Backends that opt in with networking/expose-dmz (Pocket ID included).
     # The namespace expression is required: without it a CNP selects its own namespace only.
     - toEndpoints:
         - matchLabels:

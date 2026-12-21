@@ -62,18 +62,20 @@ spec:
             summary: "{{ $labels.pod }}/{{ $labels.container }} has no CPU or memory limit"
             description: "A container in envoy-gateway-system runs without limits (AGENTS.md section 2). Set them in the EnvoyProxy resource or the chart values."
 
-        # 5. Routes labeled for forward-auth in a namespace without the policy that enforces it
-        - alert: EnvoyForwardAuthPolicyMissing
+        # 5. Routes labeled for OIDC auth in a namespace without a matching pocketid-oidc-<tier> SecurityPolicy
+        - alert: EnvoyOidcAuthPolicyMissing
           expr: |
-            count by (namespace) (kube_httproute_forward_auth{forward_auth="authelia"})
-              unless on (namespace)
-            count by (namespace) (kube_envoy_securitypolicy_info{name="authelia-forward-auth"})
+            count by (namespace, auth_tier) (kube_httproute_auth_tier)
+              unless on (namespace, auth_tier)
+            count by (namespace, auth_tier) (
+              label_replace(kube_envoy_securitypolicy_info{name=~"pocketid-oidc-.*"}, "auth_tier", "$1", "name", "pocketid-oidc-(.*)")
+            )
           for: 1m
           labels:
             severity: critical
           annotations:
-            summary: "Forward-auth routes in {{ $labels.namespace }} are served without authentication"
-            description: "{{ $value }} HTTPRoute(s) in {{ $labels.namespace }} carry edge.kerrlab.app/forward-auth=authelia, but the namespace has no authelia-forward-auth SecurityPolicy. Add the namespace to apps/system/networking/policies/forward-auth."
+            summary: "OIDC-gated routes in {{ $labels.namespace }} (tier {{ $labels.auth_tier }}) have no matching SecurityPolicy"
+            description: "{{ $value }} HTTPRoute(s) in {{ $labels.namespace }} carry edge.kerrlab.app/auth-tier={{ $labels.auth_tier }}, but the namespace has no pocketid-oidc-{{ $labels.auth_tier }} SecurityPolicy. Add it under apps/system/networking/policies/oidc-auth."
 
         # 6. DMZ bouncer DaemonSet has unavailable nodes (the CrowdSec policy fails open without it)
         - alert: CrowdSecEnvoyBouncerDegraded
@@ -122,7 +124,7 @@ spec:
             summary: "{{ $value | humanize }}% of {{ $labels.fleet }} responses on {{ $labels.envoy_http_conn_manager_prefix }} are 5xx"
             description: "More than 10% of responses on the {{ $labels.fleet }} fleet's {{ $labels.envoy_http_conn_manager_prefix }} listener were 5xx for 5 minutes. The access logs' response_code_details show whether upstreams or Envoy produced them."
 
-        # 9. Envoy Gateway drops a rejected policy: CrowdSec fails open, forward-auth answers 500,
+        # 9. Envoy Gateway drops a rejected policy: CrowdSec fails open, OIDC auth is skipped,
         # a ClientTrafficPolicy loses its client-IP rewrite and header stripping
         - alert: EnvoyPolicyNotAccepted
           expr: min by (namespace, name, customresource_kind) ({__name__=~"kube_envoy_(securitypolicy|clienttrafficpolicy)_accepted"}) == 0
@@ -143,8 +145,8 @@ spec:
             summary: "BackendTrafficPolicy {{ $labels.namespace }}/{{ $labels.name }} is not accepted"
             description: "Its rate limits, timeouts, load balancing or error pages are not applied to the targeted routes. The reason is in status.ancestors."
 
-        # 10. A policy replaced by a more specific one (rule 1). edge/crowdsec is replaced by design:
-        # upload exceptions and forward-auth take its place on their routes
+        # 10. A policy replaced by a more specific one (rule 1). edge/crowdsec is replaced by design
+        # on DMZ upload-exception routes that restate the CrowdSec bouncer without body inspection
         - alert: EnvoyPolicyOverridden
           expr: |
             max by (namespace, name, customresource_kind) ({__name__=~"kube_envoy_(securitypolicy|backendtrafficpolicy|clienttrafficpolicy)_overridden"}) == 1
@@ -168,22 +170,7 @@ spec:
             summary: "DMZ requests pass without CrowdSec checks"
             description: "Envoy let {{ $value | humanize }} req/s through on failOpen because the bouncer call failed. Bans and AppSec are not enforced, and each request waits up to the 2 s ext_authz timeout. Check the bouncer pods and the DMZ fleet's egress to security/crowdsec-envoy-bouncer:8080."
 
-        # 12. Forward-auth calls failing: with failOpen false Envoy answers 403
-        # (error counts both policies; only CrowdSec calls fail open)
-        - alert: EnvoyForwardAuthErrors
-          expr: |
-            (
-              sum by (fleet) (label_replace(increase(envoy_http_ext_authz_error{namespace="envoy-gateway-system"}[10m]), "fleet", "$1", "pod", "envoy-(dmz|internal)-.*"))
-                - sum by (fleet) (label_replace(increase(envoy_http_ext_authz_failure_mode_allowed{namespace="envoy-gateway-system"}[10m]), "fleet", "$1", "pod", "envoy-(dmz|internal)-.*"))
-            ) > 5
-          for: 5m
-          labels:
-            severity: warning
-          annotations:
-            summary: "Forward-auth checks fail on the {{ $labels.fleet }} fleet"
-            description: "{{ $value | humanize }} Authelia ext_authz calls failed in 10 minutes, and forward-auth routes answer 403 until Authelia responds. Check the Authelia pods and the fleet's egress to security/authelia:9091."
-
-        # 13. No controller replica holds the leader lease
+        # 12. No controller replica holds the leader lease
         - alert: EnvoyGatewayControllerNoLeader
           expr: (sum(leader_election_master_status{namespace="envoy-gateway-system"}) or on() vector(0)) < 1
           for: 10m

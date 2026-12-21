@@ -1,0 +1,112 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: pocketid-oidc-admin
+spec:
+  mergeType: StrategicMerge
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        edge.kerrlab.app/auth-tier: admin
+  oidc:
+    provider:
+      issuer: "https://id.kerrlab.app"
+      authorizationEndpoint: "https://id.kerrlab.app/authorize"
+      tokenEndpoint: "https://id.kerrlab.app/api/oidc/token"
+      endSessionEndpoint: "https://id.kerrlab.app/api/oidc/end-session"
+      backendRefs:
+        - name: pocket-id
+          namespace: security
+          port: 1411
+      backendSettings:
+        loadBalancer:
+          type: LeastRequest
+          zoneAware:
+            preferLocal:
+              minEndpointsThreshold: 1
+    clientID: "envoy-tools-admin"
+    clientSecret:
+      name: envoy-tools-admin-oidc
+    scopes:
+      - openid
+      - profile
+      - email
+      - groups
+    cookieDomain: "kerrlab.app"
+    cookieNames:
+      suffix: "tools-admin"
+    logoutPath: "/oauth2/logout"
+    postLogoutRedirect:
+      uri: "https://kerrlab.app/"
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: pocketid-oidc-users
+spec:
+  mergeType: StrategicMerge
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        edge.kerrlab.app/auth-tier: users
+  oidc:
+    provider:
+      issuer: "https://id.kerrlab.app"
+      authorizationEndpoint: "https://id.kerrlab.app/authorize"
+      tokenEndpoint: "https://id.kerrlab.app/api/oidc/token"
+      endSessionEndpoint: "https://id.kerrlab.app/api/oidc/end-session"
+      backendRefs:
+        - name: pocket-id
+          namespace: security
+          port: 1411
+      backendSettings:
+        loadBalancer:
+          type: LeastRequest
+          zoneAware:
+            preferLocal:
+              minEndpointsThreshold: 1
+    clientID: "envoy-tools-users"
+    clientSecret:
+      name: envoy-tools-users-oidc
+    scopes:
+      - openid
+      - profile
+      - email
+      - groups
+    cookieDomain: "kerrlab.app"
+    cookieNames:
+      suffix: "tools-users"
+    logoutPath: "/oauth2/logout"
+    postLogoutRedirect:
+      uri: "https://kerrlab.app/"
+  # Forward Remote-* identity headers for launchpad (admin role mapping) and whoami
+  jwt:
+    providers:
+      - name: pocket-id
+        issuer: "https://id.kerrlab.app"
+        remoteJWKS:
+          uri: "https://id.kerrlab.app/.well-known/jwks.json"
+          backendRefs:
+            - name: pocket-id
+              namespace: security
+              port: 1411
+          backendSettings:
+            loadBalancer:
+              type: LeastRequest
+              zoneAware:
+                preferLocal:
+                  minEndpointsThreshold: 1
+        extractFrom:
+          cookies:
+            - IdToken-tools-users
+        claimToHeaders:
+          - claim: preferred_username
+            header: Remote-User
+          - claim: remote_groups
+            header: Remote-Groups
+          - claim: name
+            header: Remote-Name
+          - claim: email
+            header: Remote-Email

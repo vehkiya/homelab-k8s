@@ -1,0 +1,40 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: openbao
+  namespace: security
+spec:
+  name: "OpenBao"
+  clientID: "openbao"
+  launchUrl: "https://bao.kerrlab.app"
+  pkceEnabled: true
+  requiresReauthentication: true
+  skipConsent: true
+  callbackUrls:
+    - "https://bao.kerrlab.app/ui/vault/auth/oidc/oidc/callback"
+    - "http://localhost:8250/oidc/callback"
+  allowedUserGroups:
+    - groupName: "administrators"
+  secret:
+    enabled: true
+    name: openbao-pocketid-oidc
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: arcane
+  namespace: security
+spec:
+  name: "Arcane"
+  clientID: "arcane"
+  launchUrl: "https://arcane.kerrlab.app"
+  pkceEnabled: true
+  requiresReauthentication: true
+  skipConsent: true
+  callbackUrls:
+    - "https://arcane.kerrlab.app/auth/oidc/callback"
+  allowedUserGroups:
+    - groupName: "administrators"
+  secret:
+    enabled: true
+    name: arcane-pocketid-oidc

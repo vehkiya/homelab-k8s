@@ -6,7 +6,6 @@ resources:
   - service.yaml
   - http-route-eg.yaml
   - network-policy.yaml
-  - secret.yaml
   - persistence
 
 configMapGenerator:
@@ -15,7 +14,6 @@ configMapGenerator:
       - encoding.xml=templates/encoding.xml
       - network.xml=templates/network.xml
       - system.xml=templates/system.xml
-      - ldap.xml=templates/ldap.xml
 
 labels:
   - pairs:

@@ -10,6 +10,7 @@ labels:
 resources:
   - db-external-secret.yaml
   - secrets.yaml
+  - oidc-client.yaml
   - configmap.yaml
   - deployment.yaml
   - service.yaml

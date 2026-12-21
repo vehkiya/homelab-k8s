@@ -38,7 +38,7 @@ auth:
   allowLocalLogin: false
   oidc:
     enabled: true
-    issuerUrl: "https://auth.kerrlab.app"
+    issuerUrl: "https://id.kerrlab.app"
     clientId: "miru"
     redirectUri: "https://miru.kerrlab.app/api/v1/auth/oidc/callback"
     displayName: "Kerrlab SSO"
@@ -60,6 +60,11 @@ resources:
 extraEnv:
   - name: TZ
     value: Europe/Chisinau
+  - name: OIDC_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: miru-pocketid-oidc
+        key: OIDC_CLIENT_SECRET
 
 artworkCache:
   memoryMaxMb: 32

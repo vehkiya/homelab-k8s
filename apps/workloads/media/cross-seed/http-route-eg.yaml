@@ -3,7 +3,7 @@ kind: HTTPRoute
 metadata:
   name: cross-seed-ui-route-eg
   labels:
-    edge.kerrlab.app/forward-auth: authelia
+    edge.kerrlab.app/auth-tier: privileged
 spec:
   parentRefs:
     - name: internal-gateway

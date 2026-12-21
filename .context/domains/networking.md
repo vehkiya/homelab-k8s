@@ -14,7 +14,7 @@ flows/cilium-network-policies.md.
 | gateway-api | `apps/system/networking/gateway-api` | cluster-scoped | - | - | Gateway API CRDs (remote resource). CRD provider for every `HTTPRoute`/`Gateway` |
 | envoy-gateway | `apps/system/networking/envoy-gateway` | envoy-gateway-system | - | Helm, CNP, SvcMon, PodMon | Controller (`extensionApis.enableBackend: true`) + Envoy CRDs (`Backend`, `SecurityPolicy`, `BackendTrafficPolicy`, `ClientTrafficPolicy`, `EnvoyProxy`). `proxy-network-policy.yaml` is the proxy fleets' own allow-list: backends not covered by the global `web-ui`/`http-api` policies must be added there |
 | edge | `apps/system/networking/edge` | edge | - | HTTPRoute, Gateway, SecPol, BTP | `GatewayClass` `envoy`, Gateways `internal-gateway` and `external-gateway` (`gateways.yaml`), wildcard + apex certs (`certificates.yaml`), CrowdSec on the DMZ gateway, gateway defaults, admission policy. Needs cert-manager, envoy-gateway, crowdsec |
-| policies | `apps/system/networking/policies` | per overlay | - | SecPol | Per-namespace `authelia-forward-auth` `SecurityPolicy` overlays + `ReferenceGrant` into `security`. See flows/ingress-and-auth.md |
+| policies | `apps/system/networking/policies` | per overlay | - | SecPol | Per-namespace `pocketid-oidc-<tier>` `SecurityPolicy` overlays + `PocketIDOIDCClient`s + `ReferenceGrant` into `security`. See flows/ingress-and-auth.md |
 | cert-manager | `apps/system/networking/cert-manager` | cert-manager | - | Helm, CNP, ExtSecret | `ClusterIssuer`s with Cloudflare DNS-01 (`zerossl-issuer-cf-solver.yaml`, `acme-issuer-cf-solver.yaml`). Secrets from OpenBao `platform/cloudflare`, `platform/zerossl` |
 | keda | `apps/system/networking/keda` | networking | - | Helm, CNP | KEDA + HTTP add-on. Scale-to-zero apps route to Service `keda-add-ons-http-interceptor-proxy` in `networking`; `reference-grant.yaml` permits it |
 | multus | `apps/system/networking/multus` | kube-system | - | - | Secondary pod networks (remote manifest + patches); the only `NetworkAttachmentDefinition` is `apps/workloads/iot/home-assistant/nad.yaml`, attached by home-assistant, go2rtc, matter-server, otbr |
@@ -59,7 +59,7 @@ Envoy gateways live in namespace `edge` (`apps/system/networking/edge/gateways.y
 
 `cilium` -> `coredns` (Day-0) -> `gateway-api` (CRDs) -> `envoy-gateway` (controller + Envoy CRDs) and `cert-manager`
 (certificates) -> `edge` (GatewayClass, Gateways, gateway-level policies) -> `policies`
-(per-namespace forward-auth) -> app `HTTPRoute`s. Sync-waves do not enforce this order.
+(per-namespace Envoy OIDC auth) -> app `HTTPRoute`s. Sync-waves do not enforce this order.
 
 ## Where to change what
 
@@ -72,7 +72,7 @@ Envoy gateways live in namespace `edge` (`apps/system/networking/edge/gateways.y
 | What the proxy fleets may reach or accept | `apps/system/networking/envoy-gateway/proxy-network-policy.yaml` |
 | Gateway timeouts, error pages | `apps/system/networking/edge/backend-traffic-policy.yaml`, `apps/system/networking/edge/error-pages` |
 | CrowdSec on the DMZ gateway | `apps/system/networking/edge/crowdsec-security-policy.yaml` |
-| Forward-auth for a namespace | `apps/system/networking/policies/forward-auth` |
+| Envoy OIDC auth for a namespace | `apps/system/networking/policies/oidc-auth` |
 | Scale-to-zero interceptor | `apps/system/networking/keda/kustomization.yaml`, `apps/system/networking/keda/reference-grant.yaml` |
 | CoreDNS zones and forwarders | `apps/bootstrap/coredns/values` |
 

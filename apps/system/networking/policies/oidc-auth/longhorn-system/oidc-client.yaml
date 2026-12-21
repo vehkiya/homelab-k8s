@@ -1,0 +1,22 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: envoy-longhorn-admin
+spec:
+  name: "Envoy Gateway (Longhorn Admin)"
+  clientID: "envoy-longhorn-admin"
+  launchUrl: "https://longhorn.kerrlab.app"
+  pkceEnabled: true
+  requiresReauthentication: true
+  skipConsent: true
+  callbackUrls:
+    - "https://longhorn.kerrlab.app/oauth2/callback"
+  logoutCallbackUrls:
+    - "https://kerrlab.app/"
+  allowedUserGroups:
+    - groupName: "administrators"
+  secret:
+    enabled: true
+    name: envoy-longhorn-admin-oidc
+    keys:
+      clientSecret: client-secret

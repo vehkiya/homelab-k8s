@@ -7,7 +7,7 @@ on the NAS (`fortress`, 10.10.1.218). Decision rules: flows/storage-and-secrets.
 
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
-| longhorn | `apps/system/storage/longhorn` | longhorn-system | - | Helm, HTTPRoute, CNP, ExtSecret, StorageClass | Replicated block storage. `storageclass-retain.yaml`, `backup-job.yaml` (RecurringJobs: S3 backup, snapshot cleanup), `volume-trimmer.yaml`. Backs up to S3 on the NAS (OpenBao `platform/s3/backup-filers`). UI behind forward-auth (admin only) |
+| longhorn | `apps/system/storage/longhorn` | longhorn-system | - | Helm, HTTPRoute, CNP, ExtSecret, StorageClass | Replicated block storage. `storageclass-retain.yaml`, `backup-job.yaml` (RecurringJobs: S3 backup, snapshot cleanup), `volume-trimmer.yaml`. Backs up to S3 on the NAS (OpenBao `platform/s3/backup-filers`). UI behind Envoy OIDC (`admin` tier) |
 | synology-csi | `apps/system/storage/synology-csi` | synology-csi | - | CNP, ExtSecret, StorageClass | iSCSI + NFS provisioner against the NAS. StorageClasses in `synology-iscsi.yaml`, `synology-iscsi-persistent.yaml`, `nfs-storage-class.yml`. Credentials: OpenBao `synology-csi/client-info` |
 | shared-resources | `apps/system/storage/shared-resources` | media (PVCs) | - | PVC, PV | Static NFS volumes shared across apps: `media-pvc` (media library) and `fonts-pvc`, in `volumes` |
 | talos-backup | `apps/system/storage/talos-backup` | talos-backup | - | CNP, PVC, PV, CronJob | etcd snapshots from the control-plane nodes to an NFS export |
@@ -41,7 +41,7 @@ Not managed in this repo. Apps reach them by `toCIDR` 10.10.1.218/32 in their ow
 
 | Service | Port | Consumers |
 |---|---|---|
-| PostgreSQL | 15432 | authelia, lldap, crowdsec, n8n, fluxer, bar-assistant, mealie, miniflux, home-assistant (recorder), autobrr, bazarr, prowlarr, radarr, sonarr, seerr, kaneo, keeper, miru, silo, penpot, agentic-ticket-proxy, kestra (undeployed) |
+| PostgreSQL | 15432 | pocket-id, crowdsec, n8n, fluxer, bar-assistant, mealie, miniflux, home-assistant (recorder), autobrr, bazarr, prowlarr, radarr, sonarr, seerr, kaneo, keeper, miru, silo, penpot, agentic-ticket-proxy, kestra (undeployed) |
 | MariaDB | 3306 | romm |
 | S3 (SeaweedFS) | 8333 | longhorn backups, tofu-sync, fluxer, kaneo, penpot, silo |
 | SeaweedFS Admin UI (`weed admin`) | 12535 | envoy-gateway (`internal-gateway` via `seaweed.kerrlab.app`) |
@@ -54,7 +54,6 @@ Each lives in its owner's directory and has its own network policy; do not share
 
 | Owner | Sidecar service |
 |---|---|
-| authelia | Dragonfly (`apps/system/security/authelia/dragonfly.yaml`) |
 | media-webhook-notifier | Dragonfly |
 | n8n, renovate, bar-assistant | Redis |
 | kaneo, keeper, launchpad, penpot, silo | Valkey |

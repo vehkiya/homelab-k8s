@@ -1,0 +1,69 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: envoy-tools-admin
+spec:
+  name: "Envoy Gateway (Tools Admin)"
+  clientID: "envoy-tools-admin"
+  launchUrl: "https://seaweed.kerrlab.app"
+  pkceEnabled: true
+  requiresReauthentication: true
+  skipConsent: true
+  callbackUrls:
+    - "https://seaweed.kerrlab.app/oauth2/callback"
+  logoutCallbackUrls:
+    - "https://kerrlab.app/"
+  allowedUserGroups:
+    - groupName: "administrators"
+  secret:
+    enabled: true
+    name: envoy-tools-admin-oidc
+    keys:
+      clientSecret: client-secret
+---
+# Maps the group custom claim `remote_groups` into the ID token as a plain string
+# so Envoy's jwt claimToHeaders emits `Remote-Groups: administrators` for launchpad
+# instead of base64-encoding the `groups` JSON array.
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDClaimMappingPolicy
+metadata:
+  name: envoy-remote-groups
+spec:
+  name: "Envoy Remote-Groups"
+  inheritBuiltIn: true
+  claimMappings:
+    - claimName: remote_groups
+      sourceType: custom_claim
+      sourceValue: remote_groups
+      scopes:
+        - groups
+      idToken: true
+      accessToken: false
+      userInfo: true
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: envoy-tools-users
+spec:
+  name: "Envoy Gateway (Tools Users)"
+  clientID: "envoy-tools-users"
+  launchUrl: "https://kerrlab.app"
+  pkceEnabled: true
+  skipConsent: true
+  claimMappingPolicyRef:
+    name: envoy-remote-groups
+  callbackUrls:
+    - "https://kerrlab.app/oauth2/callback"
+    - "https://whoami.kerrlab.app/oauth2/callback"
+  logoutCallbackUrls:
+    - "https://kerrlab.app/"
+  allowedUserGroups:
+    - groupName: "administrators"
+    - groupName: "privileged-users"
+    - groupName: "users"
+  secret:
+    enabled: true
+    name: envoy-tools-users-oidc
+    keys:
+      clientSecret: client-secret
