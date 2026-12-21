@@ -17,7 +17,7 @@ The cluster is built on a foundation of security, automation, and high availabil
 
 - **Secrets Management:** [External Secrets Operator](https://external-secrets.io/) - Integrates with a native [OpenBao](https://openbao.org/) backend via Kubernetes ServiceAccount auth to securely inject secrets without hardcoding them in Git.
 - **Certificate Management:** [Cert-Manager](https://cert-manager.io/) - Automated SSL/TLS certificates via Cloudflare (DNS-01 challenge) and ZeroSSL.
-- **Authentication:** [Authelia](https://www.authelia.com/) - Single Sign-On (SSO) with OpenID Connect (OIDC) and 2FA protection for all internal services.
+- **Authentication:** [Pocket ID](https://pocket-id.org/) v3 (managed declaratively via `pocket-id-operator`) & Envoy Gateway native OIDC - Passkey-only Single Sign-On (SSO) and route-level authentication across internal and DMZ services.
 
 ### Storage Strategy
 
@@ -56,13 +56,11 @@ The cluster hosts a diverse ecosystem of applications, organized by domain:
 
 ```text
 ├── apps/
-│   ├── bootstrap/          # Day-0 components (Cilium, CoreDNS, External-Secrets, ArgoCD)
-│   ├── cluster-core/       # Foundation (Cert-Manager, Envoy Gateway)
-│   ├── cluster-addons/     # Common services (Authelia, LLDAP)
-│   ├── gitops/             # ArgoCD & Renovate configuration
-│   ├── storage/            # Synology CSI, Longhorn, Databases
-│   ├── monitoring/         # Prometheus, Metrics-Server, Uptime
-│   └── applications/       # End-user services (Media, Home, IoT, Games)
+│   ├── bootstrap/          # Day-0 components (Cilium, CoreDNS, External-Secrets, ArgoCD, Namespaces)
+│   ├── data-services/      # Shared in-cluster data services (Meilisearch, Kafka)
+│   ├── gitops/             # ArgoCD App-of-Apps ApplicationSets
+│   ├── system/             # Platform controllers (hardware, networking, observability, security [Pocket ID, CrowdSec], storage)
+│   └── workloads/          # End-user services (ai, automation, comms, games, home, iot, media, tools)
 ├── infra/
 │   └── tofu/               # OpenTofu IaC (Layer 1: Talos OS & Layer 2: Day-0 Bootstrap)
 └── README.md

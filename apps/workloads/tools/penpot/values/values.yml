@@ -59,7 +59,7 @@ config:
     - name: PENPOT_SSRF_ALLOWED_HOSTS
       value: "id.kerrlab.app fortress.kerrlab.app s3.kerrlab.app"
     - name: PENPOT_OIDC_NAME
-      value: "Pocket ID"
+      value: "Kerrlab SSO"
 
 backend:
   replicaCount: 1
