@@ -1,0 +1,24 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: silo
+spec:
+  name: "Silo"
+  clientID: "silo"
+  launchUrl: "https://silo.kerrlab.app"
+  pkceEnabled: true
+  skipConsent: true
+  callbackUrls:
+    - "https://silo.kerrlab.app:8443/api/v2/auth/oauth/callback"
+    - "https://silo.kerrlab.app/api/v2/auth/oauth/callback"
+  allowedUserGroups:
+    - groupName: "administrators"
+    - groupName: "privileged-users"
+    - groupName: "users"
+    - groupName: "app-silo-users"
+  secret:
+    enabled: true
+    name: silo-pocketid-oidc
+    keys:
+      clientID: OIDC_CLIENT_ID
+      clientSecret: OIDC_CLIENT_SECRET

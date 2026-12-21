@@ -1,0 +1,47 @@
+# pocket-id-operator Helm values (chart v1.2.0)
+operator:
+  replicas: 2
+  image:
+    repository: "ghcr.io/aclerici38/pocket-id-operator"
+    # renovate: datasource=docker depName=ghcr.io/aclerici38/pocket-id-operator
+    tag: "v1.2.0@sha256:6cab901f266bfe08de36e6df565bb23331015af5c9346b62992b3c8844918f74"
+    pullPolicy: "IfNotPresent"
+  timezone: "Europe/Chisinau"
+  # Disable CDN icon auto-fetching so the operator needs no internet egress
+  autoGenerateLogos: false
+  defaultLogoUrl: ""
+  defaultDarkLogoUrl: ""
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: pocket-id-operator
+                control-plane: controller-manager
+            topologyKey: kubernetes.io/hostname
+  resources:
+    requests:
+      cpu: "10m"
+      memory: "64Mi"
+    limits:
+      cpu: "250m"
+      memory: "128Mi"
+
+metrics:
+  enabled: true
+  port: 8080
+  serviceMonitor:
+    enabled: true
+    labels:
+      release: kube-prometheus-stack
+  prometheusRule:
+    enabled: true
+    labels:
+      app: kube-prometheus-stack
+      release: kube-prometheus-stack
+
+pocket-id-instance:
+  instance:
+    enabled: false

@@ -8,7 +8,7 @@
 LAN client ----> LB IP (pool edge-internal-pool) -> Envoy fleet "internal" -> HTTPRoute -> Service -> pod
 Cloudflare ----> LB IP (pool edge-dmz-pool) ------> Envoy fleet "dmz" -----> HTTPRoute -> Service -> pod
                                                      \-> CrowdSec ext-auth (every DMZ request)
-route labeled forward-auth --> SecurityPolicy ext-auth --> Authelia --> allow / redirect to auth.kerrlab.app
+route labeled auth-tier --> SecurityPolicy oidc (+ jwt) --> Pocket ID (id.kerrlab.app) --> allow / redirect
 ```
 
 ## Shared resources
@@ -26,8 +26,8 @@ route labeled forward-auth --> SecurityPolicy ext-auth --> Authelia --> allow / 
 | Client TLS / headers / real-IP per listener | `apps/system/networking/edge/client-traffic-policies.yaml` |
 | CrowdSec on the DMZ gateway | `apps/system/networking/edge/crowdsec-security-policy.yaml` |
 | Guard: route-level policies must merge, not replace | `apps/system/networking/edge/admission-policy.yaml` |
-| Forward-auth `SecurityPolicy` (base + per-namespace overlays) | `apps/system/networking/policies/forward-auth` |
-| Authelia rules and OIDC clients | `apps/system/security/authelia/templates/configuration.yaml` |
+| Envoy OIDC `SecurityPolicy` + `PocketIDOIDCClient` overlays | `apps/system/networking/policies/oidc-auth` |
+| Pocket ID RBAC groups and off-cluster OIDC clients | `apps/system/security/pocket-id/` |
 
 ## Listeners (`parentRefs` targets, namespace `edge`)
 
@@ -58,17 +58,16 @@ wildcard needs no certificate work.
 
 | Mode | How | Example |
 |---|---|---|
-| Forward-auth | Label the `HTTPRoute` with `edge.kerrlab.app/forward-auth: authelia`. The namespace must have the `authelia-forward-auth` `SecurityPolicy` overlay (today: iot, longhorn-system, media, tools). Access tier is decided by `access_control.rules` in the Authelia config | `apps/workloads/media/prowlarr/http-route-eg.yaml` |
-| Forward-auth in a new namespace | Add an overlay directory under `apps/system/networking/policies/forward-auth`, list it in that `kustomization.yaml`, and add the namespace to `reference-grant.yaml` there | `apps/system/networking/policies/forward-auth/media` |
-| Native OIDC | Register a client in the Authelia config, secret via `apps/system/security/authelia/oidc-secrets.yaml`, pod label `networking/oidc-client: "true"`. Procedure: AGENTS.md section 9 | `apps/workloads/home/mealie` |
+| Envoy OIDC (`auth-tier`) | Label the `HTTPRoute` with `edge.kerrlab.app/auth-tier: admin\|privileged\|users`, and add `https://<host>/oauth2/callback` to that namespace's `PocketIDOIDCClient` in `apps/system/networking/policies/oidc-auth/<ns>/oidc-client.yaml`. `SecurityPolicy` merges via `mergeType: StrategicMerge` (CrowdSec stays active on DMZ routes) | `apps/workloads/media/prowlarr/http-route-eg.yaml` |
+| Envoy OIDC in a new namespace | Add a namespace directory under `apps/system/networking/policies/oidc-auth`, list it in `kustomization.yaml`, and add the namespace to `oidc-auth/reference-grant.yaml` | `apps/system/networking/policies/oidc-auth/media` |
+| Native OIDC | Add a `PocketIDOIDCClient` (`oidc-client.yaml`) in the app's directory, reference its operator-generated Secret, and label the pod `networking/oidc-client: "true"`. Procedure: AGENTS.md section 9 | `apps/workloads/home/mealie` |
 | None / app-native | Plain route, no label | `apps/workloads/home/miniflux` |
 
 ## Pitfalls
 
-- A `SecurityPolicy` holds a single `extAuth`. The forward-auth policy **replaces** the
-  gateway's CrowdSec policy on DMZ routes that carry the label; that is intended.
-- Any other route-level Envoy policy must set `mergeType`, or the admission policy rejects it.
-- A forward-auth label in a namespace without the overlay is not enforced; an alert in
+- Every Envoy OIDC `SecurityPolicy` sets `mergeType: StrategicMerge`, so CrowdSec remains active on DMZ routes (unlike upload-exception policies, which restate the bouncer without body inspection).
+- Any route-level Envoy policy must set `mergeType`, or the admission policy rejects it (only `security/crowdsec-envoy-bouncer` upload exceptions may replace).
+- An `edge.kerrlab.app/auth-tier` label without a matching `pocketid-oidc-<tier>` `SecurityPolicy` in that namespace is not enforced; `EnvoyOidcAuthPolicyMissing` in
   `apps/system/observability/prometheus/envoy-gateway-alerts.yaml` catches it.
 - No `IngressRoute` objects exist in this repo (the `ingress-route*.yaml` files in
   `apps/bootstrap/argocd` contain `HTTPRoute`s). Do not introduce Traefik CRDs.

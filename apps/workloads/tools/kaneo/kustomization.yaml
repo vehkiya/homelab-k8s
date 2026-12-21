@@ -9,6 +9,7 @@ labels:
 resources:
   - configmap.yaml
   - external-secrets.yaml
+  - oidc-client.yaml
   - deployment.yaml
   - hpa.yaml
   - pdb.yaml

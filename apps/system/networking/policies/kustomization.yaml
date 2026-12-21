@@ -3,4 +3,4 @@ kind: Kustomization
 
 # Edge policies applied in workload namespaces; each subdirectory sets its own namespaces
 resources:
-  - forward-auth
+  - oidc-auth

@@ -16,9 +16,9 @@ config:
       create: false
     externalSecret:
       enabled: true
-      name: headlamp-oidc-credentials
+      name: headlamp-pocketid-oidc
       hasScopes: true
     useAccessToken: false
     usePKCE: true
     useCookie: true
-    issuerURL: "https://auth.kerrlab.app"
+    issuerURL: "https://id.kerrlab.app"

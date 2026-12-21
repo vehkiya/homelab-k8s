@@ -12,10 +12,10 @@ data:
   url: "https://argo.kerrlab.app"
   admin.enabled: "false"
   oidc.config: |
-    name: Authelia
-    issuer: https://auth.kerrlab.app
+    name: Pocket ID
+    issuer: https://id.kerrlab.app
     clientID: argocd
-    clientSecret: $oidc.authelia.clientSecret
+    clientSecret: $argocd-pocketid-oidc:oidc.pocketid.clientSecret
     enablePKCEAuthentication: true
     requestedScopes:
       - openid

@@ -1,0 +1,21 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: autobrr
+spec:
+  name: "Autobrr"
+  clientID: "autobrr"
+  launchUrl: "https://autobrr.kerrlab.app"
+  skipConsent: true
+  callbackUrls:
+    - "https://autobrr.kerrlab.app/api/auth/oidc/callback"
+  allowedUserGroups:
+    - groupName: "administrators"
+    - groupName: "privileged-users"
+    - groupName: "app-autobrr-users"
+  secret:
+    enabled: true
+    name: autobrr-pocketid-oidc
+    keys:
+      clientID: AUTOBRR__OIDC_CLIENT_ID
+      clientSecret: AUTOBRR__OIDC_CLIENT_SECRET

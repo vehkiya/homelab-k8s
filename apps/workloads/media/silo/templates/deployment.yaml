@@ -7,14 +7,14 @@ plugins:
       display_name:
         value: "Kerrlab SSO"
       connection:
-        issuer_url: "https://auth.kerrlab.app"
+        issuer_url: "https://id.kerrlab.app"
         client_id: "silo"
         client_secret:
           fromFile: "/run/secrets/silo/OIDC_CLIENT_SECRET"
         token_endpoint_auth_method: "client_secret_basic"
         request_groups_scope: true
       access:
-        # Admission is gated by Authelia's silo_policy (administrators, privileged-users,
+        # Admission is gated by Pocket ID's allowedUserGroups (administrators, privileged-users,
         # users, app-silo-users); leave allowed_groups unset so scoped guests are not rejected.
         admin_groups: |
           administrators

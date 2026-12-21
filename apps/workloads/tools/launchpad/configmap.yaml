@@ -6,7 +6,7 @@ metadata:
     app: launchpad
 data:
   PORT: "3000"
-  # Authelia forward-auth (authelia-forward-auth SecurityPolicy)
+  # Envoy Gateway native OIDC (pocketid-oidc-users SecurityPolicy emits Remote-* headers)
   AUTH_MODE: "forward-auth"
   AUTH_ADMIN_GROUPS: "administrators"
   # Identity headers are trusted from any peer only because the Cilium policies

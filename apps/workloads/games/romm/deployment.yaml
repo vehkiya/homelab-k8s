@@ -36,6 +36,8 @@ spec:
           envFrom:
             - secretRef:
                 name: romm-secret
+            - secretRef:
+                name: romm-pocketid-oidc
           env:
             - name: HASHEOUS_API_ENABLED
               value: "true"
@@ -52,11 +54,11 @@ spec:
             - name: OIDC_ENABLED
               value: "true"
             - name: OIDC_PROVIDER
-              value: "authelia"
+              value: "pocketid"
             - name: OIDC_REDIRECT_URI
               value: "https://romm.kerrlab.app/api/oauth/openid"
             - name: OIDC_SERVER_APPLICATION_URL
-              value: "https://auth.kerrlab.app"
+              value: "https://id.kerrlab.app"
             - name: DISABLE_SETUP_WIZARD
               value: "true"
             - name: OIDC_CLAIM_ROLES

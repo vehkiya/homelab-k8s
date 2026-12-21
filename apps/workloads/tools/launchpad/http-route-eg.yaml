@@ -4,7 +4,7 @@ kind: HTTPRoute
 metadata:
   name: launchpad-route-eg
   labels:
-    edge.kerrlab.app/forward-auth: authelia
+    edge.kerrlab.app/auth-tier: users
 spec:
   parentRefs:
     - name: internal-gateway

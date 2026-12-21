@@ -1,0 +1,28 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: envoy-media-privileged
+spec:
+  name: "Envoy Gateway (Media Privileged)"
+  clientID: "envoy-media-privileged"
+  pkceEnabled: true
+  skipConsent: true
+  callbackUrls:
+    - "https://bazarr.kerrlab.app/oauth2/callback"
+    - "https://download.kerrlab.app/oauth2/callback"
+    - "https://posterizarr.kerrlab.app/oauth2/callback"
+    - "https://prowlarr.kerrlab.app/oauth2/callback"
+    - "https://radarr.kerrlab.app/oauth2/callback"
+    - "https://sonarr.kerrlab.app/oauth2/callback"
+    - "https://unpackerr.kerrlab.app/oauth2/callback"
+    - "https://xseed.kerrlab.app/oauth2/callback"
+  logoutCallbackUrls:
+    - "https://kerrlab.app/"
+  allowedUserGroups:
+    - groupName: "administrators"
+    - groupName: "privileged-users"
+  secret:
+    enabled: true
+    name: envoy-media-privileged-oidc
+    keys:
+      clientSecret: client-secret

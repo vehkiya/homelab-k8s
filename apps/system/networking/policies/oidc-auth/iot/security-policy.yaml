@@ -1,0 +1,41 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: pocketid-oidc-privileged
+spec:
+  mergeType: StrategicMerge
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        edge.kerrlab.app/auth-tier: privileged
+  oidc:
+    provider:
+      issuer: "https://id.kerrlab.app"
+      authorizationEndpoint: "https://id.kerrlab.app/authorize"
+      tokenEndpoint: "https://id.kerrlab.app/api/oidc/token"
+      endSessionEndpoint: "https://id.kerrlab.app/api/oidc/end-session"
+      backendRefs:
+        - name: pocket-id
+          namespace: security
+          port: 1411
+      backendSettings:
+        loadBalancer:
+          type: LeastRequest
+          zoneAware:
+            preferLocal:
+              minEndpointsThreshold: 1
+    clientID: "envoy-iot-privileged"
+    clientSecret:
+      name: envoy-iot-privileged-oidc
+    scopes:
+      - openid
+      - profile
+      - email
+      - groups
+    cookieDomain: "kerrlab.app"
+    cookieNames:
+      suffix: "iot-privileged"
+    logoutPath: "/oauth2/logout"
+    postLogoutRedirect:
+      uri: "https://kerrlab.app/"

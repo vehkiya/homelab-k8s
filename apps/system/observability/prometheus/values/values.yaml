@@ -98,7 +98,7 @@ kubeProxy:
 
 # Expose Cilium policy validity and Argo CD tracking as metrics, for the alerts in cilium-alerts.yaml,
 # Argo CD Application health and sync results, for the alerts in argocd-alerts.yaml,
-# and forward-auth coverage of HTTPRoutes, for envoy-gateway-alerts.yaml
+# and OIDC auth-tier coverage of HTTPRoutes, for envoy-gateway-alerts.yaml
 kube-state-metrics:
   rbac:
     extraRules:
@@ -221,13 +221,13 @@ kube-state-metrics:
               namespace: [metadata, namespace]
             metrics:
               # Only emitted for routes carrying the label (kube-state-metrics skips the series otherwise)
-              - name: forward_auth
-                help: "HTTPRoute opted into Envoy Gateway forward-auth via edge.kerrlab.app/forward-auth"
+              - name: auth_tier
+                help: "HTTPRoute opted into Envoy Gateway OIDC auth via edge.kerrlab.app/auth-tier"
                 each:
                   type: Info
                   info:
                     labelsFromPath:
-                      forward_auth: [metadata, labels, "edge.kerrlab.app/forward-auth"]
+                      auth_tier: [metadata, labels, "edge.kerrlab.app/auth-tier"]
           - groupVersionKind:
               group: gateway.envoyproxy.io
               version: v1alpha1

@@ -3,7 +3,7 @@ kind: Kustomization
 
 namespace: media
 resources:
-  - secrets.yaml
+  - oidc-client.yaml
   - deployment.yaml
   - service.yaml
   - http-route-eg.yaml

@@ -30,8 +30,7 @@ data:
   # --- Salt Rim Frontend ---
   API_URL: "https://bar.kerrlab.app"
   # This matches the Ingress path for the backend
-  AUTHELIA_BASE_URL: "https://auth.kerrlab.app"
-  AUTHELIA_CLIENT_ID: "bar-assistant"
-  AUTHELIA_REDIRECT_URI: "https://bar.kerrlab.app/oauth/callback"
+  POCKETID_BASE_URL: "https://id.kerrlab.app"
+  POCKETID_REDIRECT_URI: "https://bar.kerrlab.app/oauth/callback"
   GEN_AI_PROVIDER: "gemini"
   GEN_AI_MODEL: "gemini-flash-lite-latest"

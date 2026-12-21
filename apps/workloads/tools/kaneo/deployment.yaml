@@ -51,6 +51,8 @@ spec:
                 name: kaneo-config
             - secretRef:
                 name: kaneo-secrets
+            - secretRef:
+                name: kaneo-pocketid-oidc
           resources:
             requests:
               cpu: "100m"

@@ -17,11 +17,11 @@ data:
   POSTGRES_DB: "mealie-db"
   OIDC_AUTH_ENABLED: "true"
   OIDC_SIGNUP_ENABLED: "true"
-  OIDC_CONFIGURATION_URL: 'https://auth.kerrlab.app/.well-known/openid-configuration'
+  OIDC_CONFIGURATION_URL: 'https://id.kerrlab.app/.well-known/openid-configuration'
   OIDC_AUTO_REDIRECT: 'true'
   OIDC_CLIENT_ID: "mealie"
   OIDC_ADMIN_GROUP: "administrators"
-  OIDC_PROVIDER_NAME: "Authelia"
+  OIDC_PROVIDER_NAME: "Kerrlab SSO"
   OIDC_REMEMBER_ME: "true"
   SMTP_HOST: "smtp.protonmail.ch"
   SMTP_PORT: "587"

@@ -1,18 +1,18 @@
 # Domain: Security & Identity
 
 Scope: `apps/system/security/`, the secret provider in `apps/bootstrap/external-secrets`,
-the forward-auth overlays in `apps/system/networking/policies`, and the
-cluster-wide policy baselines. There is no OAuth2-Proxy: Authelia covers both OIDC and
-forward-auth. Gateways and the CrowdSec gateway policy are in networking.md.
+the Envoy Gateway OIDC auth overlays in `apps/system/networking/policies`, and the
+cluster-wide policy baselines. Pocket ID v3 (managed declaratively via `pocket-id-operator`)
+covers both native OIDC clients and Envoy Gateway native OIDC route protection. Gateways and
+the CrowdSec gateway policy are in networking.md.
 
 ## Apps
 
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
-| authelia | `apps/system/security/authelia` | security | - | HTTPRoute, BTP, CNP, ExtSecret, SvcMon | OIDC provider + forward-auth at `auth.kerrlab.app`, runs as a DaemonSet. Config: `templates/configuration.yaml` (access rules, OIDC clients). Needs LLDAP (LDAPS), Postgres on the NAS, its own Dragonfly (`dragonfly.yaml`), SMTP. Secrets: OpenBao `security/authelia`, `security/authelia/oidc-clients` |
-| lldap | `apps/system/security/lldap` | security | - | HTTPRoute, CNP, ExtSecret | User/group directory. Needs Postgres on the NAS. Consumers over LDAPS: authelia, jellyfin |
+| pocket-id | `apps/system/security/pocket-id` | security | - | Helm, HTTPRoute, BTP, CNP, ExtSecret, SvcMon, PromRule | Native passkey-only OIDC provider and user/group directory at `id.kerrlab.app`, runs as a DaemonSet (`PreferSameNode`) adopted by `pocket-id-operator` (2 replicas) via `PocketIDInstance.spec.external`, with declarative `PocketIDUserGroup` CRDs and off-cluster `PocketIDOIDCClient`s (`openbao`, `arcane`). Blocks `/api/admin` on DMZ (`HTTPRouteFilter`). Needs Postgres on the NAS (`fileBackend: database`) and SMTP. Secrets: OpenBao `security/pocket-id` |
 | crowdsec | `apps/system/security/crowdsec` | security | - | Helm, HTTPRoute, CNP, ExtSecret, SvcMon, PromRule, CronJob | LAPI + agents, Envoy bouncer (`envoy-bouncer-*.yaml`, ext-auth backend of the DMZ gateway), blocklist mirror, UniFi bouncer/sync. Needs Postgres on the NAS. Consumers: `apps/system/networking/edge` (gateway policy) |
-| policies | `apps/system/networking/policies` | iot, longhorn-system, media, tools | - | SecPol | One `authelia-forward-auth` `SecurityPolicy` per namespace (`forward-auth/base`), plus `forward-auth/reference-grant.yaml` letting those namespaces call the `authelia` Service |
+| policies | `apps/system/networking/policies` | iot, longhorn-system, media, tools | - | SecPol | Per-namespace `pocketid-oidc-<tier>` `SecurityPolicy` (`mergeType: StrategicMerge`) + `PocketIDOIDCClient` (`oidc-auth/`), `PocketIDClaimMappingPolicy` (`envoy-remote-groups` in `tools` for plain-string `Remote-Groups`), and `ReferenceGrant` (`oidc-auth-to-pocket-id`) into `security` |
 | external-secrets | `apps/bootstrap/external-secrets` | external-secrets | - | Helm, CNP, SecretStore | Operator + `ClusterSecretStore` `openbao-store` (`openbao-cluster-secret-store.yaml`): OpenBao on the NAS, Kubernetes auth. Day-0 install by OpenTofu, then Argo. Every `ExternalSecret` in the repo depends on it |
 
 ## Zero-trust baselines
@@ -23,7 +23,7 @@ forward-auth. Gateways and the CrowdSec gateway policy are in networking.md.
 | Pod Security level per namespace | `apps/bootstrap/namespaces/namespaces.yaml` |
 | Envoy route policies must merge with gateway policies | `apps/system/networking/edge/admission-policy.yaml` |
 | CrowdSec on every DMZ request | `apps/system/networking/edge/crowdsec-security-policy.yaml` |
-| Authelia `default_policy: deny` and domain rules | `apps/system/security/authelia/templates/configuration.yaml` |
+| Pocket ID declarative RBAC groups (`administrators`, `privileged-users`, `users`, `guests`, `app-*-users`) | `apps/system/security/pocket-id/user-groups.yaml` |
 | Rejected-policy and auth-coverage alerts | `apps/system/observability/prometheus/cilium-alerts.yaml`, `apps/system/observability/prometheus/envoy-gateway-alerts.yaml` |
 
 Selector details: flows/cilium-network-policies.md.
@@ -34,18 +34,17 @@ Group taxonomy and the registration procedure are in AGENTS.md section 9. Edit p
 
 | Change | File |
 |---|---|
-| Forward-auth domain rules (order matters, specific before wildcard) | `apps/system/security/authelia/templates/configuration.yaml` -> `access_control.rules` |
-| OIDC client + authorization policy | same file -> `identity_providers.oidc.clients` |
-| OIDC client secret reference | `apps/system/security/authelia/oidc-secrets.yaml` |
-| Enable forward-auth in a new namespace | new overlay in `apps/system/networking/policies/forward-auth` + entry in its `reference-grant.yaml` |
+| RBAC group definitions (and `remote_groups` custom claim) | `apps/system/security/pocket-id/user-groups.yaml` |
+| Native OIDC client (in-cluster) | `oidc-client.yaml` (`PocketIDOIDCClient`) inside the workload's own directory |
+| Native OIDC client (off-cluster) | `apps/system/security/pocket-id/off-cluster-clients.yaml` |
+| Route-level Envoy OIDC tier (`edge.kerrlab.app/auth-tier`) | `apps/system/networking/policies/oidc-auth/<namespace>/` (add callback URL + namespace to `reference-grant.yaml`) |
 
 | Mechanism | Downstream apps |
 |---|---|
 | Native OIDC (pod label `networking/oidc-client: "true"`) | argocd, headlamp, bar-assistant, mealie, autobrr, romm, nodecast-tv, fluxer, kaneo, penpot, miru, silo; off-cluster: openbao, arcane |
-| Forward-auth, privileged tier (`administrators`, `privileged-users`) | prowlarr, qbittorrent, sonarr, radarr, bazarr, posterizarr, unpackerr, z2mqtt, go2rtc, matter-server |
-| Forward-auth, admin only | longhorn UI |
-| Forward-auth, catch-all `users` tier | whoami, launchpad (apex domain) |
-| LDAP bind directly against LLDAP | jellyfin |
+| Envoy OIDC, `privileged` tier (`administrators`, `privileged-users`) | prowlarr, qbittorrent, sonarr, radarr, bazarr, posterizarr, cross-seed, unpackerr, z2mqtt, go2rtc, matter-server |
+| Envoy OIDC, `admin` tier (`administrators`, re-auth) | longhorn UI, seaweedfs-admin |
+| Envoy OIDC, `users` tier (`administrators`, `privileged-users`, `users`) | whoami, launchpad (apex domain) |
 
 ## Secret provider consumers
 
@@ -55,7 +54,6 @@ Every app whose Contracts column lists `ExtSecret` depends on `ClusterSecretStor
 
 | OpenBao path | Consumers |
 |---|---|
-| `security/authelia/oidc-clients` | authelia (digests only; workloads read plaintext from their own path) |
 | `platform/s3/backup-filers` | longhorn, tofu-sync, kaneo, penpot, silo |
 | `platform/cloudflare`, `platform/zerossl` | cert-manager |
 | `automation/renovate` | renovate, koshin |

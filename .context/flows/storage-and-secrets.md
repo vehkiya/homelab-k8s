@@ -52,7 +52,7 @@ ExternalSecret in the app namespace  ->  Secret (creationPolicy: Owner)  ->  env
 | 2. Declare | `ExternalSecret` in the app directory (`secret.yaml`, `secrets.yaml` or `external-secrets.yaml`), `remoteRef.key` = the KV path, `property` = the field |
 | 3. Consume | Reference `target.name` from the workload |
 | Reference manifest | `apps/workloads/media/prowlarr/secret.yaml` |
-| OIDC client secrets | OpenBao `security/authelia/oidc-clients`; Authelia side in `apps/system/security/authelia/oidc-secrets.yaml` |
+| OIDC client secrets | Generated directly as Kubernetes `Secret`s by `pocket-id-operator` from each workload's `PocketIDOIDCClient` (`oidc-client.yaml`) — no OpenBao entry needed |
 
 Rules (AGENTS.md sections 1 and 5): no plain `Secret` manifests, no base64 data, no secret
 values in ConfigMaps or kustomize generators. The store is cluster-scoped, so a new namespace

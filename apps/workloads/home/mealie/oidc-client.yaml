@@ -1,0 +1,24 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: mealie
+spec:
+  name: "Mealie"
+  clientID: "mealie"
+  launchUrl: "https://recipes.kerrlab.app"
+  pkceEnabled: true
+  skipConsent: true
+  callbackUrls:
+    - "https://recipes.kerrlab.app/login"
+    - "https://recipes.kerrlab.app/login?direct=1"
+  allowedUserGroups:
+    - groupName: "administrators"
+    - groupName: "privileged-users"
+    - groupName: "users"
+    - groupName: "app-mealie-users"
+  secret:
+    enabled: true
+    name: mealie-pocketid-oidc
+    keys:
+      clientID: OIDC_CLIENT_ID
+      clientSecret: OIDC_CLIENT_SECRET

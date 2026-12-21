@@ -63,6 +63,8 @@ spec:
                 name: bar-assistant-config
             - secretRef:
                 name: bar-assistant-secrets
+            - secretRef:
+                name: bar-assistant-pocketid-oidc
           # Map MEILI_MASTER_KEY from Secret explicitly to MEILISEARCH_KEY env var
           env:
             - name: MEILISEARCH_KEY

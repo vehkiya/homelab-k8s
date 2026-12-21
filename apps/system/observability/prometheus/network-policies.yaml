@@ -295,14 +295,24 @@ spec:
         - ports:
             - port: "10250"
               protocol: TCP
-    # 16. Allow scraping of Authelia in security namespace
+    # 16. Allow scraping of Pocket ID and pocket-id-operator in security namespace
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: security
-            app: authelia
+            app.kubernetes.io/name: pocket-id
+            app.kubernetes.io/instance: pocket-id
       toPorts:
         - ports:
-            - port: "9959"
+            - port: "9464"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
+            app.kubernetes.io/name: pocket-id-operator
+            control-plane: controller-manager
+      toPorts:
+        - ports:
+            - port: "8080"
               protocol: TCP
     # 17. Allow scraping of the CrowdSec EDL blocklist mirror in security namespace
     - toEndpoints:

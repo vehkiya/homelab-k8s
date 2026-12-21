@@ -16,6 +16,7 @@ resources:
   - secret.yaml
   - http-route-eg.yaml
   - network-policy.yaml
+  - oidc-client.yaml
 
 configMapGenerator:
   - name: miru-telemetry-dashboard
