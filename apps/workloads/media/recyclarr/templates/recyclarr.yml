@@ -186,7 +186,6 @@ sonarr:
           - 4c67ff059210182b59cdd41697b8cb08 # Bilibili
           - 570b03b3145a25011bf073274a407259 # HIDIVE
           # Misc
-          - 418f50b10f1907201b6cfdf881f467b7 # Dual Audio
           - d7c747094a7c65f4c2de083c24899e8b # FreeLeech
           - 32b367365729d530ca1c124a0b180c64 # Bad Dual Audio
           - 3bc5f395426614e155e585a2f056cdf1 # Season Packs
