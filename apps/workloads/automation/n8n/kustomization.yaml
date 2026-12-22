@@ -22,9 +22,9 @@ resources:
   - redis-network-policy.yaml
 images:
   - name: ghcr.io/n8n-io/n8n
-    newTag: 3.7.4@sha256:4081c664e5529bf7c67ef82a95c843a3d2ab7e338f710e8ce6c69d4719e0105c
+    newTag: 3.8.0@sha256:5817a5cd561e7b49ccbb706e6cbc900b3dc61803a525d33cfff6b180e2d81609
   - name: ghcr.io/n8n-io/runners
-    newTag: 3.7.4@sha256:a77de73df46ee329a28f91cc59b6955e885a0b157314b98cb8ee17ea4df04137
+    newTag: 3.8.0@sha256:f271916a5da4af6ca75b0fdd18bfb35ec5054b629302af934150339f5e4edc03
   - name: docker.io/valkey/valkey
     newTag: 9.2.2@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d
 patches:
