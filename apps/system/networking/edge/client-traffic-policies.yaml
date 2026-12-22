@@ -180,9 +180,6 @@ spec:
         dnsNames:
           - type: Exact
             value: "cloudflare-aop.kerrlab.app"
-  # Required on the first :443 listener so EG exposes 443/UDP on Service/envoy-dmz
-  # for direct Silo HTTP/3; QUIC *.kerrlab.app enforces the same mTLS + SAN pin.
-  http3: {}
   timeout:
     tcp:
       tlsHandshakeTimeout: 10s
@@ -239,7 +236,7 @@ spec:
       idleTimeout: 5m
       streamIdleTimeout: 1h
 ---
-# Direct from the internet (UniFi port forward TCP+UDP 443, RO/MD geo-fenced), no proxy in front
+# Direct from the internet (UniFi port forward TCP 443, RO/MD geo-fenced), no proxy in front
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
@@ -280,7 +277,6 @@ spec:
     alpnProtocols:
       - h2
       - http/1.1
-  http3: {}
   # Open to the whole internet on the same proxies as dmz: bound parked connections
   connection:
     connectionLimit:
