@@ -1,4 +1,4 @@
-# CrowdSec on both DMZ listeners (dmz and plex): LAPI bans plus AppSec on the
+# CrowdSec on all DMZ listeners (dmz, plex and silo): LAPI bans plus AppSec on the
 # request body. Bodies over 1 MiB get 413 unless a route rule has an upload
 # exception (plan D3). Envoy OIDC policies merge via StrategicMerge so CrowdSec
 # stays active on authenticated DMZ routes.

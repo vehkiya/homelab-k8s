@@ -176,6 +176,10 @@ spec:
         - group: ""
           kind: Secret
           name: cloudflare-aop-ca-tls
+      subjectAltNames:
+        dnsNames:
+          - type: Exact
+            value: "cloudflare-aop.kerrlab.app"
   timeout:
     tcp:
       tlsHandshakeTimeout: 10s
