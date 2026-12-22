@@ -180,6 +180,9 @@ spec:
         dnsNames:
           - type: Exact
             value: "cloudflare-aop.kerrlab.app"
+  # Required on the first :443 listener so EG exposes 443/UDP on Service/envoy-dmz
+  # for direct Silo HTTP/3; QUIC *.kerrlab.app enforces the same mTLS + SAN pin.
+  http3: {}
   timeout:
     tcp:
       tlsHandshakeTimeout: 10s
