@@ -67,7 +67,6 @@ cluster:
   apiServer:
     image: registry.k8s.io/kube-apiserver:${kubernetes_version}
     extraArgs:
-      feature-gates: DynamicResourceAllocation=true
       # Pocket ID ID tokens issued to the Headlamp client
       oidc-issuer-url: https://id.kerrlab.app
       oidc-client-id: headlamp
@@ -106,7 +105,6 @@ cluster:
     image: registry.k8s.io/kube-scheduler:${kubernetes_version}
     extraArgs:
       bind-address: 0.0.0.0
-      feature-gates: DynamicResourceAllocation=true
 ---
 apiVersion: v1alpha1
 kind: HostnameConfig
