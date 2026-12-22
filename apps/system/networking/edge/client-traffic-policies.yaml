@@ -91,51 +91,8 @@ spec:
       requestReceivedTimeout: 60s
       streamIdleTimeout: 1h
 ---
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: ClientTrafficPolicy
-metadata:
-  name: internal-silo
-spec:
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: Gateway
-      name: internal-gateway
-      sectionName: silo
-  headers:
-    requestID: PreserveOrGenerate
-    withUnderscoresAction: DropHeader
-    earlyRequestHeaders:
-      remove:
-        - X-Forwarded-For
-        - X-Real-Ip
-        - X-Envoy-External-Address
-        - Remote-User
-        - Remote-Groups
-        - Remote-Name
-        - Remote-Email
-    # Returned to the client, as Traefik's request-id plugin does
-    lateResponseHeaders:
-      set:
-        - name: X-Request-Id
-          value: "%REQ(x-request-id)%"
-      addIfAbsent:
-        - name: Strict-Transport-Security
-          value: "max-age=31536000; includeSubDomains"
-        - name: X-Content-Type-Options
-          value: "nosniff"
-  path:
-    escapedSlashesAction: RejectRequest
-  tls:
-    minVersion: "1.3"
-  http3: {}
-  timeout:
-    tcp:
-      tlsHandshakeTimeout: 10s
-    http:
-      requestReceivedTimeout: 60s
-      streamIdleTimeout: 1h
----
-# Reachable only from Cloudflare (CNP), so CF-Connecting-IP is the visitor
+# Authenticated via Cloudflare Zone-Level Authenticated Origin Pulls (mTLS), so
+# CF-Connecting-IP is guaranteed to come from our Cloudflare zone.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
@@ -148,6 +105,9 @@ spec:
       sectionName: dmz
   clientIPDetection:
     xForwardedFor:
+      # Stop Envoy from appending Cloudflare's edge IP to X-Forwarded-For so
+      # backends behind internal/DMZ gateways see only the real visitor IP.
+      disableXForwardedForAppend: true
       trustedCIDRs:
         - 173.245.48.0/20
         - 103.21.244.0/22
@@ -204,7 +164,22 @@ spec:
     escapedSlashesAction: RejectRequest
   tls:
     minVersion: "1.3"
-  http3: {}
+    # Keep h2 ALPN alongside the direct silo.kerrlab.app :443 listener (GEP-3567);
+    # silo uses its own non-wildcard leaf cert and resolves to a different IP.
+    alpnProtocols:
+      - h2
+      - http/1.1
+    # Require Cloudflare's zone-level AOP client certificate signed by our private CA.
+    clientValidation:
+      mode: RequireAndVerify
+      caCertificateRefs:
+        - group: ""
+          kind: Secret
+          name: cloudflare-aop-ca-tls
+      subjectAltNames:
+        dnsNames:
+          - type: Exact
+            value: "cloudflare-aop.kerrlab.app"
   timeout:
     tcp:
       tlsHandshakeTimeout: 10s
@@ -261,7 +236,7 @@ spec:
       idleTimeout: 5m
       streamIdleTimeout: 1h
 ---
-# Direct from the internet (UniFi port forward TCP+UDP 8443), no proxy in front
+# Direct from the internet (UniFi port forward TCP+UDP 443, RO/MD geo-fenced), no proxy in front
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
@@ -298,6 +273,10 @@ spec:
     escapedSlashesAction: RejectRequest
   tls:
     minVersion: "1.3"
+    # Keep h2 ALPN alongside *.kerrlab.app :443 (GEP-3567); dedicated leaf cert prevents coalescing.
+    alpnProtocols:
+      - h2
+      - http/1.1
   http3: {}
   # Open to the whole internet on the same proxies as dmz: bound parked connections
   connection:

@@ -50,10 +50,9 @@ Envoy gateways live in namespace `edge` (`apps/system/networking/edge/gateways.y
 | `internal-gateway` | `websecure` | wildcard hosts, LAN | any namespace |
 | `internal-gateway` | `websecure-apex` | apex domain | `tools` |
 | `internal-gateway` | `plex` | plex host on its own port | `media` |
-| `internal-gateway` | `silo` | silo host on its own port (`8443`) | `media` |
-| `external-gateway` | `dmz` | wildcard hosts, public | any namespace |
+| `external-gateway` | `dmz` | wildcard hosts, public (Cloudflare mTLS) | any namespace |
 | `external-gateway` | `plex` | plex host on its own port | `media` |
-| `external-gateway` | `silo` | silo host on its own port (`8443`) | `media` |
+| `external-gateway` | `silo` | silo host directly on `:443` (SNI-split) | `media` |
 
 ## Dependency order
 
