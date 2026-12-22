@@ -33,3 +33,22 @@ spec:
     algorithm: ECDSA
     size: 384
     rotationPolicy: Always
+---
+# Dedicated leaf certificate for direct Silo on external-gateway :443 so browsers
+# never attempt HTTP/2 connection coalescing across *.kerrlab.app hosts.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: silo-kerrlab-app-tls
+spec:
+  secretName: silo-kerrlab-app-tls
+  issuerRef:
+    name: zerossl-prod
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+    - "silo.kerrlab.app"
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always

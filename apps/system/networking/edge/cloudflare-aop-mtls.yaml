@@ -1,0 +1,57 @@
+# Private PKI for Cloudflare Zone-Level Authenticated Origin Pulls (mTLS).
+# Envoy external-dmz validates Cloudflare's client cert against cloudflare-aop-ca-tls (ca.crt).
+# Upload cloudflare-aop-client-tls (tls.crt + tls.key) to Cloudflare Zone-level AOP.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: cloudflare-aop-selfsigned
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cloudflare-aop-ca
+spec:
+  isCA: true
+  commonName: "kerrlab-cloudflare-aop-ca"
+  secretName: cloudflare-aop-ca-tls
+  duration: 87600h # 10 years
+  renewBefore: 8760h # 1 year
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+  issuerRef:
+    name: cloudflare-aop-selfsigned
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: cloudflare-aop-ca
+spec:
+  ca:
+    secretName: cloudflare-aop-ca-tls
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cloudflare-aop-client
+spec:
+  commonName: "cloudflare-aop.kerrlab.app"
+  dnsNames:
+    - "cloudflare-aop.kerrlab.app"
+  usages:
+    - digital signature
+    - client auth
+  secretName: cloudflare-aop-client-tls
+  duration: 43800h # 5 years
+  renewBefore: 720h # 30 days
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: cloudflare-aop-ca
+    kind: Issuer
+    group: cert-manager.io

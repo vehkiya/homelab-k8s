@@ -9,7 +9,6 @@ spec:
   pkceEnabled: true
   skipConsent: true
   callbackUrls:
-    - "https://silo.kerrlab.app:8443/api/v2/auth/oauth/callback"
     - "https://silo.kerrlab.app/api/v2/auth/oauth/callback"
   allowedUserGroups:
     - groupName: "administrators"

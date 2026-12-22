@@ -6,6 +6,7 @@ resources:
   - gatewayclass.yaml
   - envoyproxies.yaml
   - certificates.yaml
+  - cloudflare-aop-mtls.yaml
   - gateways.yaml
   - http-redirect.yaml
   - client-traffic-policies.yaml

@@ -140,7 +140,7 @@ spec:
             - name: SILO_AUDIOBOOKSHELF_ENABLED
               value: "false"
             - name: SILO_PUBLIC_URL
-              value: "https://silo.kerrlab.app:8443"
+              value: "https://silo.kerrlab.app"
             - name: SILO_JELLYFIN_PUBLIC_URL
               value: "https://silo-jf.kerrlab.app"
             - name: SILO_LOCAL_URL
