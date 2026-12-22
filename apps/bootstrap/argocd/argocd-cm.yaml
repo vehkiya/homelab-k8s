@@ -68,7 +68,7 @@ data:
       ignoreDifferences: |
         jsonPointers:
         - /status
-  kustomize.buildOptions: "--enable-helm --helm-kube-version 1.37.0"
+  kustomize.buildOptions: "--enable-helm --helm-kube-version 1.38.0"
 
   # Enables application status badge feature
   statusbadge.enabled: "true"

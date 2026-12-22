@@ -113,6 +113,17 @@ contents: |
   nconnect=16
   nodiratime=True
   noatime=True
+---
+apiVersion: v1alpha1
+kind: DiskSMARTConfig
+interval: 30m0s
+---
+apiVersion: v1alpha1
+kind: FilesystemTrimConfig
+interval: 168h0m0s
+chunkSize: 1GiB
+chunkDelay: 250ms
+minLength: 1MiB
 EOT
 
   nut_client_document = var.enable_nut_client ? (<<-EOT

@@ -92,7 +92,7 @@ spec:
                 claimName: talos-backup-nfs-pvc
             - name: talosctl-bin
               image:
-                reference: ghcr.io/siderolabs/talosctl:v1.14.6@sha256:82c9a9985fc7292a222e680414c65955ac0566db588b84d88f620b05d16b1d5b
+                reference: ghcr.io/siderolabs/talosctl:v1.15.0-rc.0@sha256:db74e452fbd6a5793a3d118f6f97a27a5b61003260729909355d247e74b6a302
                 pullPolicy: IfNotPresent
             - name: talos-secrets
               secret:
