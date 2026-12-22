@@ -32,6 +32,6 @@ images:
   - name: natsio/nats-server-config-reloader
     newTag: 0.25.0@sha256:24bacde6b844f8875f93424ed153d33b3d9e9367fcccc14b683eb71fab3a4d8c
   - name: docker.io/valkey/valkey
-    newTag: 9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
+    newTag: 9.2.2@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d
   - name: docker.io/curlimages/curl
     newTag: 8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
