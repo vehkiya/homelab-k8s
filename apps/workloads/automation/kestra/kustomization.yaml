@@ -20,4 +20,4 @@ configMapGenerator:
 
 images:
   - name: kestra/kestra
-    newTag: v2.1.1@sha256:9fe265c81132ddf6b46024118912fde9f97643756aa17bc42a638af7123f92bb
+    newTag: v2.1.2@sha256:f0ff7fd41efe39550f4b1c28fa39a01f3e98538ef9be1fa7b9c7d9e00ace889a
