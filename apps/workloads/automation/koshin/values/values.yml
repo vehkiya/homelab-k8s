@@ -177,10 +177,11 @@ valkey:
   resources:
     requests:
       cpu: 50m
-      memory: 32Mi
+      memory: 64Mi
+    # Headroom above maxmemory (64mb) for BGREWRITEAOF fork copy-on-write and replication buffers
     limits:
       cpu: 250m
-      memory: 128Mi
+      memory: 256Mi
   initResources: &valkey-init
     requests:
       cpu: 10m
