@@ -142,6 +142,9 @@ spec:
         - matchLabels:
             app.kubernetes.io/name: grafana
             app.kubernetes.io/instance: kube-prometheus-stack
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app: kuroha-core
       toPorts:
         - ports:
             - port: "9090"
@@ -386,6 +389,15 @@ spec:
         - ports:
             - port: "9091"
               protocol: TCP
+    # 25. Allow scraping of kuroha-core in ai namespace
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app: kuroha-core
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
 
 ---
 apiVersion: cilium.io/v2
@@ -418,6 +430,9 @@ spec:
     - fromEndpoints:
         - matchLabels:
             app.kubernetes.io/name: grafana
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app: kuroha-core
       toPorts:
         - ports:
             - port: "9093"

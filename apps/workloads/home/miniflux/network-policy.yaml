@@ -6,6 +6,15 @@ spec:
   endpointSelector:
     matchLabels:
       app: miniflux
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app: kuroha-core
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
   egress:
     # ------------------------------------------------------------------
     # 1. Postgres

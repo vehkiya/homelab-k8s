@@ -58,6 +58,6 @@ Every app whose Contracts column lists `ExtSecret` depends on `ClusterSecretStor
 | `platform/cloudflare`, `platform/zerossl` | cert-manager |
 | `automation/renovate` | renovate, koshin |
 | `media/kometa` | kometa, imagemaid |
-| `telegram/bots`, `telegram/channels` | prometheus, agentic-ticket-proxy, media-webhook-notifier |
+| `telegram/bots`, `telegram/channels` | prometheus, agentic-ticket-proxy, kuroha, media-webhook-notifier |
 
 Wiring details: flows/storage-and-secrets.md.

@@ -10,6 +10,8 @@ spec:
         revision: HEAD
         directories:
           - path: apps/workloads/ai/*
+          - exclude: true
+            path: apps/workloads/ai/agentic-ticket-proxy
   template:
     metadata:
       name: "{{path.basename}}"

@@ -6,6 +6,15 @@ spec:
   endpointSelector:
     matchLabels:
       app: mealie
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app: kuroha-core
+      toPorts:
+        - ports:
+            - port: "9000"
+              protocol: TCP
   egress:
     # ------------------------------------------------------------------
     # 1. EXTERNAL HOSTS (PostgreSQL on NAS)

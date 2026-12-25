@@ -1,0 +1,90 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kuroha-k8s-mcp-config
+  namespace: ai
+  labels:
+    app: kuroha-k8s-mcp
+data:
+  config.toml: |
+    port = "8080"
+    read_only = true
+    disable_destructive = true
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kuroha-k8s-mcp
+  namespace: ai
+  labels:
+    app: kuroha-k8s-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kuroha-k8s-mcp
+  template:
+    metadata:
+      labels:
+        app: kuroha-k8s-mcp
+    spec:
+      serviceAccountName: kuroha-k8s-mcp
+      automountServiceAccountToken: true
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kubernetes-mcp-server
+          image: ghcr.io/containers/kubernetes-mcp-server
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--config"
+            - "/etc/kubernetes-mcp-server/config.toml"
+          ports:
+            - name: mcp
+              containerPort: 8080
+              protocol: TCP
+          resources:
+            requests:
+              cpu: "20m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: mcp
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: mcp
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: config
+              mountPath: /etc/kubernetes-mcp-server
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: kuroha-k8s-mcp-config
+        - name: tmp
+          emptyDir:
+            sizeLimit: 32Mi
