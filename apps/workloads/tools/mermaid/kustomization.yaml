@@ -11,4 +11,4 @@ resources:
   - network-policy.yaml
 images:
   - name: ghcr.io/mermaid-js/mermaid-live-editor
-    newTag: latest@sha256:08669df51ff13fb14d46510e90c69eee6c8368bbd3459d76b74dd852b7ae2514
+    newTag: latest@sha256:42a0cfba7abc2775b4fee9023634f89515058c950dbf51d9e6342d79a51d3026
