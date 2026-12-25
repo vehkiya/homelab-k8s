@@ -17,6 +17,7 @@ data:
     issuer: https://id.kerrlab.app
     clientID: argocd
     clientSecret: $argocd-pocketid-oidc:oidc.pocketid.clientSecret
+    cliClientID: argocd-cli
     enablePKCEAuthentication: true
     requestedScopes:
       - openid
