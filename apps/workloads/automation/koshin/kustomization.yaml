@@ -27,7 +27,7 @@ images:
   - name: ghcr.io/hononeko/koshin-worker
     newTag: 0.22.6@sha256:b087d579778d82852ff45d7dd4c9cc078bab22e379212cac1239f96e817492d8
   - name: ghcr.io/renovatebot/renovate
-    newTag: 45.30.2-full@sha256:aa5d98128adc6e69631fd01810d2ecfa74068641be33117b45da38b8d57a64b0
+    newTag: 45.52.0-full@sha256:bbe488d59f48c4ee333a1abf3a6126097671f31c66e03f09baab343ca3e583b9
   - name: nats
     newTag: 2.15.4-alpine@sha256:fa092d225d8f01cf6a2e8dd0cb51f2dc9457a4cabc47996c18eb1c0bd79aa523
   - name: natsio/nats-server-config-reloader
