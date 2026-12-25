@@ -73,6 +73,7 @@ New minecraft overlay or game server = new element in `apps/gitops/app-of-apps/w
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
 | agentic-ticket-proxy | `apps/workloads/ai/agentic-ticket-proxy` | ai | - | CNP, ExtSecret, PVC | Outbound ticket/PR orchestrator. PG, OpenBao `automation/agentic-ticket-proxy`, calls kaneo + GitHub + Telegram |
+| kuroha | `apps/workloads/ai/kuroha` | ai | - | CNP, ExtSecret, PVC, SvcMon | Private Telegram-to-Antigravity ACP homelab agent (`kuroha-core` + zero-secret `kuroha-acp` + `--read-only` `kuroha-k8s-mcp`). PG, OpenBao `ai/kuroha`, calls home-assistant, mealie, bar-assistant, miniflux, kaneo, n8n, ntfy, prometheus, alertmanager, argocd, GitHub, Cloudflare, Telegram |
 | launchpad | `apps/workloads/tools/launchpad` | tools | - | HTTPRoute, BTP, CNP, PVC | Dashboard on the apex domain (own gateway listener). EOIDC (`users`, `Remote-*` headers), own Valkey, reads the kube-apiserver |
 | whoami | `apps/workloads/tools/whoami` | tools | - | HTTPRoute, BTP, KEDA-HTTP, CNP | Edge test target (EOIDC `users`, DMZ, rate limit) |
 | it-tools | `apps/workloads/tools/it-tools` | tools | - | HTTPRoute, KEDA-HTTP, CNP | Stateless, scale-to-zero. Golden stateless template |

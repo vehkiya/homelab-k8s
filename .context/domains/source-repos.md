@@ -31,6 +31,7 @@ release tag. Renovate then opens the bump PR here (`renovate.json`). Pin stable 
 | `k8s-backup-tools` | `hononeko/homelab-utils-docker` | Dockerfile | public | Backup/sync sidecars: `apps/workloads/media/plex`, `apps/workloads/media/jellyfin` |
 | `media-webhook-notifier` | `hononeko/media-webhook-notifier` | Kotlin | public | `apps/workloads/automation/media-webhook-notifier` |
 | `agentic-ticket-proxy` | `hononeko/agentic-ticket-proxy` | Kotlin | private | `apps/workloads/ai/agentic-ticket-proxy` |
+| `kuroha`, `kuroha-acp` | `hononeko/kuroha` | Kotlin | private | `apps/workloads/ai/kuroha` |
 | `charts/koshin`, `koshin-worker`, `koshin-proxy` | `hononeko/koshin` (app + Helm chart) | Kotlin | public | `apps/workloads/automation/koshin` (chart vendored under `charts/`) |
 | `thread-udp-proxy` | `hononeko/thread-udp-proxy` | Go | public | Sidecar in `apps/workloads/iot/otbr` |
 | `qbit-gluetun-sync` | `hononeko/qbit-gluetun-sync` | Go | public | Sidecar in `apps/workloads/media/qbittorrent` (VPN port forward) |

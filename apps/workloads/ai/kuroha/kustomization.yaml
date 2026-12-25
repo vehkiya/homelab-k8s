@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Top-level `namespace:` is intentionally omitted because `core-rbac.yaml` declares
+# namespace-scoped RoleBindings across workload namespaces (media, home, iot, tools, automation, games, ai).
+# Every ai-scoped resource declares `metadata.namespace: ai` explicitly.
+labels:
+  - pairs:
+      app.kubernetes.io/name: kuroha
+      app.kubernetes.io/part-of: homelab-ai
+
+resources:
+  - core-deployment.yaml
+  - core-service.yaml
+  - core-rbac.yaml
+  - acp-deployment.yaml
+  - acp-service.yaml
+  - k8s-mcp-deployment.yaml
+  - k8s-mcp-service.yaml
+  - k8s-mcp-rbac.yaml
+  - secrets.yaml
+  - network-policy.yaml
+  - servicemonitor.yaml
+  - persistence
+
+images:
+  - name: ghcr.io/hononeko/kuroha
+    newTag: 0.1.0-rc.5@sha256:430ce1ef9bc8f6f987919477b7b57a175b5fe7e4cf495b9f9179b982260f9c90
+  - name: ghcr.io/hononeko/kuroha-acp
+    newTag: 0.1.0-rc.5@sha256:6d9ac73c830488759f5f980ecc5c5903dd8b7e131e74fec5425e2869b670e3d6
+  - name: ghcr.io/containers/kubernetes-mcp-server
+    newTag: v0.2.0@sha256:2435ffc744a763df4df29369b222ff4dac98a23ac10493ecf464b7ececd483e0
+  - name: alpine/git
+    newTag: 2.52.0@sha256:4a0e72d49596a1f5d3701aeedafdadc5c0da4062be4657c7bdc4017387f591cc

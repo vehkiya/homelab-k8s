@@ -7,11 +7,14 @@ spec:
     matchLabels:
       app: kaneo
   ingress:
-    # 1. Allow agentic-ticket-proxy in ai namespace
+    # 1. Allow agentic-ticket-proxy and kuroha-core in ai namespace
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
             app: agentic-ticket-proxy
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app: kuroha-core
       toPorts:
         - ports:
             - port: "5173"

@@ -1,0 +1,212 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kuroha-core-policy
+  namespace: ai
+spec:
+  endpointSelector:
+    matchLabels:
+      app: kuroha-core
+  ingress:
+    # 1. MCP calls from kuroha-acp only
+    - fromEndpoints:
+        - matchLabels:
+            app: kuroha-acp
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    # 2. Prometheus metrics scrape
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # 1. ACP daemon in namespace ai
+    - toEndpoints:
+        - matchLabels:
+            app: kuroha-acp
+      toPorts:
+        - ports:
+            - port: "9000"
+              protocol: TCP
+            - port: "8080"
+              protocol: TCP
+    # 2. Isolated read-only Kubernetes MCP server in namespace ai
+    - toEndpoints:
+        - matchLabels:
+            app: kuroha-k8s-mcp
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # 3. Kubernetes API server (narrow /scale & workload-ns pod delete only via RBAC)
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    # 4. PostgreSQL on Fortress NAS
+    - toCIDR:
+        - "10.10.1.218/32"
+      toPorts:
+        - ports:
+            - port: "15432"
+              protocol: TCP
+    # 5. In-cluster target services (explicit label-selected endpoints)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: iot
+            app: home-assistant
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: home
+            app: mealie
+      toPorts:
+        - ports:
+            - port: "9000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: home
+            app: bar-assistant
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: home
+            app: miniflux
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            app: kaneo
+      toPorts:
+        - ports:
+            - port: "5173"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: automation
+            app.kubernetes.io/name: n8n
+      toPorts:
+        - ports:
+            - port: "5678"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: automation
+            app.kubernetes.io/name: ntfy
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: alertmanager
+      toPorts:
+        - ports:
+            - port: "9093"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            app.kubernetes.io/name: argocd-server
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # 6. Outbound HTTPS (Telegram Bot API, GitHub API, Cloudflare API)
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+# Strict network isolation for kuroha-acp:
+# Can ONLY speak to kuroha-core:8081 (MCP gateway) and HTTPS world (Antigravity API / repo-sync).
+# ZERO access to NAS PostgreSQL, kube-apiserver, kuroha-k8s-mcp, or any homelab workload.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kuroha-acp-policy
+  namespace: ai
+spec:
+  endpointSelector:
+    matchLabels:
+      app: kuroha-acp
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: kuroha-core
+      toPorts:
+        - ports:
+            - port: "9000"
+              protocol: TCP
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app: kuroha-core
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+# Strictly isolated read-only Kubernetes MCP server:
+# Ingress ONLY from kuroha-core; egress ONLY to kube-apiserver.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kuroha-k8s-mcp-policy
+  namespace: ai
+spec:
+  endpointSelector:
+    matchLabels:
+      app: kuroha-k8s-mcp
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: kuroha-core
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP

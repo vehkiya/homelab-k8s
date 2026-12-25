@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kuroha-acp
+  namespace: ai
+  labels:
+    app: kuroha-acp
+spec:
+  type: ClusterIP
+  selector:
+    app: kuroha-acp
+  ports:
+    - name: health
+      port: 8080
+      targetPort: health
+      protocol: TCP
+    - name: acp-rpc
+      port: 9000
+      targetPort: acp-rpc
+      protocol: TCP

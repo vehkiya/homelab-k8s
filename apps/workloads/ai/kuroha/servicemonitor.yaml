@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kuroha-core
+  namespace: ai
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: kuroha-core
+  endpoints:
+    - port: http-api
+      interval: 30s
+      scrapeTimeout: 10s
+      path: /metrics

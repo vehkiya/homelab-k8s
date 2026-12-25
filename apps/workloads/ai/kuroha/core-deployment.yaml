@@ -1,0 +1,148 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kuroha-core
+  namespace: ai
+  labels:
+    app: kuroha-core
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: kuroha-core
+  template:
+    metadata:
+      labels:
+        app: kuroha-core
+    spec:
+      serviceAccountName: kuroha-core
+      automountServiceAccountToken: true
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: core
+          image: ghcr.io/hononeko/kuroha
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http-api
+              containerPort: 8080
+              protocol: TCP
+            - name: mcp-gateway
+              containerPort: 8081
+              protocol: TCP
+          env:
+            - name: TZ
+              value: "Europe/Chisinau"
+            - name: AUTH_MODE
+              value: "oauth"
+            - name: TELEGRAM_OWNER_USER_ID
+              value: "369764187"
+            - name: DATABASE_URL
+              value: "jdbc:postgresql://fortress.kerrlab.app:15432/kuroha"
+            - name: HTTP_PORT
+              value: "8080"
+            - name: MCP_GATEWAY_PORT
+              value: "8081"
+            - name: MCP_GATEWAY_BASE_URL
+              value: "http://kuroha-core.ai.svc.cluster.local:8081"
+            - name: ACP_DAEMON_HOST
+              value: "kuroha-acp.ai.svc.cluster.local"
+            - name: ACP_DAEMON_PORT
+              value: "9000"
+            - name: ACP_DAEMON_HTTP_URL
+              value: "http://kuroha-acp.ai.svc.cluster.local:8080"
+            - name: ACP_WORKSPACE_DIR
+              value: "/var/lib/kuroha/workspace"
+            - name: MAX_WARM_SESSIONS
+              value: "3"
+            - name: SESSION_IDLE_TTL_MINUTES
+              value: "30"
+            - name: PERMISSION_TIMEOUT_SECONDS
+              value: "600"
+            - name: K8S_OPS_ALLOWED_NAMESPACES
+              value: "media,home,iot,tools,automation,games,ai"
+            - name: GITHUB_ALLOWED_OWNERS
+              value: "hononeko,vehkiya"
+            - name: K8S_MCP_URL
+              value: "http://kuroha-k8s-mcp.ai.svc.cluster.local:8080/mcp"
+            - name: HOME_ASSISTANT_MCP_URL
+              value: "http://home-assistant.iot.svc.cluster.local:8123/api/mcp"
+            - name: N8N_MCP_URL
+              value: "http://n8n-main.automation.svc.cluster.local:5678/mcp-server/http"
+            - name: KANEO_BASE_URL
+              value: "http://kaneo.tools.svc.cluster.local:5173"
+            - name: KANEO_USE_NATIVE_MCP
+              value: "false"
+            - name: PROMETHEUS_BASE_URL
+              value: "http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090"
+            - name: ALERTMANAGER_BASE_URL
+              value: "http://kube-prometheus-stack-alertmanager.observability.svc.cluster.local:9093"
+            - name: ARGOCD_BASE_URL
+              value: "http://argocd-server.argocd.svc.cluster.local:80"
+            - name: MEALIE_BASE_URL
+              value: "http://mealie-service.home.svc.cluster.local:9000"
+            - name: MEALIE_BACKUP_DIR
+              value: "/tmp/mealie-backups"
+            - name: BAR_ASSISTANT_BASE_URL
+              value: "http://bar-assistant.home.svc.cluster.local:8080"
+            - name: BAR_ASSISTANT_BAR_ID
+              value: "1"
+            - name: MINIFLUX_BASE_URL
+              value: "http://miniflux-service.home.svc.cluster.local:8080"
+            - name: NTFY_BASE_URL
+              value: "http://ntfy.automation.svc.cluster.local:80"
+          envFrom:
+            - secretRef:
+                name: kuroha-core-secrets
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http-api
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 24
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http-api
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http-api
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

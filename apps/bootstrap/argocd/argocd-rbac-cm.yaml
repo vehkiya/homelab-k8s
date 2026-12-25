@@ -9,4 +9,9 @@ data:
   policy.default: ""
   policy.csv: |
     g, administrators, role:admin
+    p, role:kuroha, applications, get, */*, allow
+    p, role:kuroha, applications, sync, */*, allow
+    p, role:kuroha, projects, get, *, allow
+    p, role:kuroha, clusters, get, *, allow
+    g, kuroha, role:kuroha
   scopes: "[groups]"

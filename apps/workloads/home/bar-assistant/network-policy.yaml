@@ -7,10 +7,13 @@ spec:
     matchLabels:
       app: bar-assistant
   ingress:
-    # Allow access from Salt Rim frontend (in case it proxies)
+    # Allow access from Salt Rim frontend (in case it proxies) and kuroha-core
     - fromEndpoints:
         - matchLabels:
             app: salt-rim
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app: kuroha-core
       toPorts:
         - ports:
             - port: "8080"

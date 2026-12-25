@@ -25,7 +25,7 @@ spec:
         - ports:
             - port: "http"
               protocol: "TCP"
-    # === Allow access from Media Webhooks (qBittorrent, Sonarr, Radarr) ===
+    # === Allow access from Media Webhooks (qBittorrent, Sonarr, Radarr) & kuroha-core ===
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: media
@@ -36,6 +36,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: media
             app: radarr
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app: kuroha-core
       toPorts:
         - ports:
             - port: "5678"

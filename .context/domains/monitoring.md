@@ -50,6 +50,7 @@ into its `kustomization.yaml`; app-specific rules stay in the app's directory.
 | MQTT exporter (Zigbee) | PodMonitor | `apps/workloads/iot/mqtt/exporter.yaml` |
 | OTBR agent (Thread) | PodMonitor | `apps/workloads/iot/otbr/podmonitor.yaml` |
 | Silo | ServiceMonitor | `apps/workloads/media/silo/servicemonitor.yaml` |
+| Kuroha | ServiceMonitor | `apps/workloads/ai/kuroha/servicemonitor.yaml` |
 
 Helm-managed components (for example cilium, external-secrets, crowdsec, miru) enable their
 monitors through chart values in their own directories.

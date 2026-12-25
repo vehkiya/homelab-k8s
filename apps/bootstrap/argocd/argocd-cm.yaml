@@ -11,6 +11,7 @@ metadata:
 data:
   url: "https://argo.kerrlab.app"
   admin.enabled: "false"
+  accounts.kuroha: "apiKey"
   oidc.config: |
     name: Kerrlab SSO
     issuer: https://id.kerrlab.app

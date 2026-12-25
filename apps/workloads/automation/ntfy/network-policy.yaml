@@ -46,6 +46,9 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: media
             k8s:app: prowlarr
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            app: kuroha-core
       toPorts:
         - ports:
             - port: "80"
