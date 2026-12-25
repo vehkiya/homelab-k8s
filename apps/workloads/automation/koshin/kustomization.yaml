@@ -20,6 +20,18 @@ resources:
   - http-route-eg.yaml
   - rate-limit-eg.yaml
 
+patches:
+  # Auto-expire finished sweeper Jobs after 24h so old failures don't keep KubeJobFailed firing indefinitely
+  - patch: |-
+      apiVersion: batch/v1
+      kind: CronJob
+      metadata:
+        name: koshin-sweeper
+      spec:
+        jobTemplate:
+          spec:
+            ttlSecondsAfterFinished: 86400
+
 images:
   - name: ghcr.io/hononeko/koshin-proxy
     newTag: 0.22.5@sha256:f816ec5761ec19972bcde211fd81f0318df82acd693eafe307a6e053d8a1f355
