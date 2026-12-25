@@ -11,7 +11,6 @@ spec:
   skipConsent: true
   callbackUrls:
     - "https://argo.kerrlab.app/auth/callback"
-    - "http://localhost:8085/auth/callback"
   allowedUserGroups:
     - groupName: "administrators"
   secret:
@@ -22,3 +21,21 @@ spec:
     keys:
       clientID: oidc.pocketid.clientID
       clientSecret: oidc.pocketid.clientSecret
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: argocd-cli
+spec:
+  name: "Argo CD CLI"
+  clientID: "argocd-cli"
+  isPublic: true
+  pkceEnabled: true
+  requiresReauthentication: true
+  skipConsent: true
+  callbackUrls:
+    - "http://localhost:8085/auth/callback"
+  allowedUserGroups:
+    - groupName: "administrators"
+  secret:
+    enabled: false
