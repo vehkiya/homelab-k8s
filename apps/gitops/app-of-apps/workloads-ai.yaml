@@ -26,9 +26,6 @@ spec:
         server: https://kubernetes.default.svc
         namespace: "ai"
       syncPolicy:
-        automated:
-          prune: true
-          selfHeal: true
         syncOptions:
           - ServerSideApply=true
   syncPolicy:
