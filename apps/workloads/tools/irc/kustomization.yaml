@@ -10,4 +10,4 @@ resources:
   - persistence
 images:
   - name: ghcr.io/thelounge/thelounge
-    newTag: 4.5.2@sha256:16eaa53fd6bfc648d99f5c38ae391bd5404079e876856ef9793e4397630b27c2
+    newTag: 4.5.2@sha256:2c5ac74ceb2b200c833e0b606f3585bd34267db84e2cd5d14dbe8b1fe9c8175d
