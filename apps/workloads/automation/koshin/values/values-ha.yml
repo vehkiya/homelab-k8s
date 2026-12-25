@@ -1,5 +1,6 @@
-# The chart's values-ha.yaml from koshin 0.21.0, verbatim: Kustomize can't read a values file from inside the chart, so
-# re-copy charts/koshin/values-ha.yaml from the release tag when bumping the chart. values.yml is layered on top.
+# The chart's values-ha.yaml from hononeko/koshin (synced with the HA hardening release): Kustomize can't read a values
+# file from inside the chart, so re-copy charts/koshin/values-ha.yaml from the release tag when bumping the chart.
+# values.yml is layered on top.
 #
 # The `ha` profile: survives losing one node. Install with `-f values-ha.yaml`, after creating the Sentinel password:
 #
@@ -51,6 +52,17 @@ valkey:
     maxmemory-policy noeviction
     appendonly yes
     appendfsync everysec
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    # Headroom above maxmemory (64mb) for BGREWRITEAOF fork copy-on-write and replication buffers
+    limits:
+      memory: 256Mi
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
   podDisruptionBudget:
     enabled: true
     maxUnavailable: 1
@@ -58,6 +70,10 @@ valkey:
     enabled: true
     existingSecret: "{{ .Release.Name }}-valkey-sentinel"
     passwordKey: sentinel
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
     podDisruptionBudget:
       enabled: true
       maxUnavailable: 1

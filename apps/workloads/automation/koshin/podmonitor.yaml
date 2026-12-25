@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: koshin
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: koshin
+      app.kubernetes.io/instance: koshin
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values:
+          - proxy
+          - worker
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s

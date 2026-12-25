@@ -398,6 +398,20 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # 26. Allow scraping of koshin proxy and worker in automation namespace
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: automation
+            app.kubernetes.io/name: koshin
+            app.kubernetes.io/component: proxy
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: automation
+            app.kubernetes.io/name: koshin
+            app.kubernetes.io/component: worker
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
 
 ---
 apiVersion: cilium.io/v2

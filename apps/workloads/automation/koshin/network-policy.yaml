@@ -30,6 +30,15 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Prometheus metrics scraping (/metrics)
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
@@ -81,6 +90,16 @@ spec:
     matchLabels:
       app.kubernetes.io/name: koshin
       app.kubernetes.io/component: worker
+  ingress:
+    # Prometheus metrics scraping (/metrics)
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:

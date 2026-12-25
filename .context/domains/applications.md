@@ -90,6 +90,6 @@ New minecraft overlay or game server = new element in `apps/gitops/app-of-apps/w
 | n8n | `apps/workloads/automation/n8n` | automation | - | Helm, HTTPRoute, BTP, CNP, ExtSecret | PG, own Redis, DMZ webhooks. Calls home-assistant, sonarr, radarr, qbittorrent, ntfy |
 | ntfy | `apps/workloads/automation/ntfy` | automation | - | HTTPRoute, SecPol, BTP, CNP, ExtSecret, PVC | Push notifications, DMZ. Publishers must be listed in its `network-policy.yaml` (media apps, home-assistant, n8n) |
 | renovate | `apps/workloads/automation/renovate` | automation | - | HTTPRoute, BTP, CNP, ExtSecret | Renovate server + Redis; GitHub webhooks on DMZ. Rules in `renovate.json` |
-| koshin | `apps/workloads/automation/koshin` | automation | - | Helm, HTTPRoute, BTP, CNP, ExtSecret | Shares host and OpenBao path with renovate. Chart-managed Valkey + NATS |
+| koshin | `apps/workloads/automation/koshin` | automation | - | Helm, HTTPRoute, BTP, CNP, ExtSecret, PodMon | Shares host and OpenBao path with renovate. Chart-managed Valkey + NATS |
 | kestra | `apps/workloads/automation/kestra` | automation | - | HTTPRoute, CNP, ExtSecret | Excluded from the ApplicationSet: not deployed |
 | fluxer | `apps/workloads/comms/fluxer` | comms | 1,2 | HTTPRoute, SecPol, BTP, CNP, ExtSecret | Chat platform, many components ordered by sync-wave. OIDC, PG, S3, shared meilisearch, LiveKit media ports, DMZ |
