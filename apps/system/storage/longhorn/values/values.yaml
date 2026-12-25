@@ -3,13 +3,20 @@ persistence:
 ingress:
   enabled: false
 
+csi:
+  # Require CSI controller replicas (attacher, provisioner, resizer, snapshotter) to spread
+  # across nodes so they cannot all pile onto the first node ready after a reboot.
+  podAntiAffinityPreset: hard
+
 defaultSettings:
   # Increase default replica count for high availability across cluster nodes
   defaultReplicaCount: 3
   # Priority class for system-managed Longhorn components
   priorityClass: "longhorn-critical"
-  # Lower guaranteed instance manager CPU to prevent OutOfcpu on dense nodes
-  guaranteedInstanceManagerCPU: 5
+  # Disable guaranteed instance manager CPU requests: longhorn-manager creates instance-manager
+  # pods with spec.nodeName set directly (bypassing kube-scheduler and priority preemption), so
+  # any non-zero CPU request can deadlock a full node with OutOfcpu on reboot.
+  guaranteedInstanceManagerCPU: 0
   # Do not automatically create disks on all nodes. 
   # This allows us to control which nodes provide storage via labels.
   createDefaultDiskLabeledNodes: true
@@ -46,7 +53,31 @@ longhornDriverDeployer:
       cpu: "100m"
       memory: "128Mi"
 
+longhornGlobalManager:
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution: null
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - longhorn-global-manager
+          topologyKey: kubernetes.io/hostname
+
 longhornUI:
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution: null
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - longhorn-ui
+          topologyKey: kubernetes.io/hostname
   resources:
     requests:
       cpu: "10m"
