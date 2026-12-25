@@ -41,7 +41,7 @@ Not managed in this repo. Apps reach them by `toCIDR` 10.10.1.218/32 in their ow
 
 | Service | Port | Consumers |
 |---|---|---|
-| PostgreSQL | 15432 | pocket-id, crowdsec, n8n, fluxer, bar-assistant, mealie, miniflux, home-assistant (recorder), autobrr, bazarr, prowlarr, radarr, sonarr, seerr, kaneo, keeper, miru, silo, penpot, agentic-ticket-proxy, kuroha, kestra (undeployed) |
+| PostgreSQL | 15432 | pocket-id, crowdsec, n8n, fluxer, bar-assistant, mealie, miniflux, home-assistant (recorder), autobrr, bazarr, prowlarr, radarr, sonarr, seerr, kaneo, keeper, miru, silo, penpot, kuroha, agentic-ticket-proxy (undeployed), kestra (undeployed) |
 | MariaDB | 3306 | romm |
 | S3 (SeaweedFS) | 8333 | longhorn backups, tofu-sync, fluxer, kaneo, penpot, silo |
 | SeaweedFS Admin UI (`weed admin`) | 12535 | envoy-gateway (`internal-gateway` via `seaweed.kerrlab.app`) |
