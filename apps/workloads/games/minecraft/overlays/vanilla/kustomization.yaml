@@ -20,7 +20,7 @@ labels:
 
 images:
   - name: ghcr.io/itzg/minecraft-server
-    newTag: stable-java25-graalvm@sha256:0fdf14169db94835ca87a6616c8449260c9cfb15c599ccf9cca6082251b995fa
+    newTag: stable-java25-graalvm@sha256:01e3717a8bc6a3422fd975d50c3326b8fae112fe97518710f3d5982c2a99c966
 
 patches:
   # === Override config ===
