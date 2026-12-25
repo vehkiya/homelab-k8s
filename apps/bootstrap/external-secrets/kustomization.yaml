@@ -18,7 +18,7 @@ resources:
   - network-policy.yaml
 images:
   - name: dhi.io/external-secrets
-    newTag: 2.15.0@sha256:83ee571975db2f427935df6ec380d5d9eb98f04fa782e9ab6d40b25d41536375
+    newTag: 2.15.0@sha256:0b01e32fddf7581280dc72d8823fd8426bdbb6bbc97660d71d4b4663b26dfc7a
 
 configMapGenerator:
   - name: external-secrets-dashboard
