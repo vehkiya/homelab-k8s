@@ -2406,6 +2406,23 @@ class TatamiKioskDashboard extends HTMLElement {
     return out;
   }
 
+  _visibleLights(room) {
+    return (room?.lights || []).filter((l) => !l.hideWhenUnavailable || !isUnavailable(this._state(l.entity)));
+  }
+
+  _callByDomain(service, entities) {
+    const byDomain = new Map();
+    for (const eid of entities || []) {
+      if (!eid) continue;
+      const dom = eid.split('.')[0];
+      if (!byDomain.has(dom)) byDomain.set(dom, []);
+      byDomain.get(dom).push(eid);
+    }
+    for (const [dom, ids] of byDomain.entries()) {
+      this._call(dom, service, { entity_id: ids });
+    }
+  }
+
   _litLights(entities) {
     return (entities || []).filter((eid) => this._state(eid)?.state === 'on');
   }
@@ -2670,7 +2687,7 @@ class TatamiKioskDashboard extends HTMLElement {
   _renderRoomMat(room) {
     const tempSt = this._state(room.temp);
     const tempText = !isUnavailable(tempSt) ? `${fmtNum(tempSt.state, 1)}°` : '';
-    const lights = room.lights || [];
+    const lights = this._visibleLights(room);
     const litLights = lights.filter((l) => this._state(l.entity)?.state === 'on');
     const isLit = litLights.length > 0;
     const contacts = room.contacts || [];
@@ -2770,7 +2787,7 @@ class TatamiKioskDashboard extends HTMLElement {
           ? `<button class="mat-toggle ${isLit ? 'lit' : ''}" data-room-toggle="${esc(room.id)}" aria-label="Toggle ${esc(room.name)} lights">
                ${this._svg(room.id === 'hallway' ? 'light' : 'power', 13)}
                <span class="mono">${
-                 room.id === 'hallway'
+                 room.id === 'hallway' && lights.length <= 1
                    ? isLit
                      ? 'LIGHT ON'
                      : 'LIGHT OFF'
@@ -3074,7 +3091,7 @@ class TatamiKioskDashboard extends HTMLElement {
       if (!room) return '';
       const tempSt = this._state(room.temp);
       const humSt = this._state(room.humidity);
-      const lights = room.lights || [];
+      const lights = this._visibleLights(room);
       const litCount = lights.filter((l) => this._state(l.entity)?.state === 'on').length;
 
       const lightRows = lights
@@ -3455,13 +3472,15 @@ class TatamiKioskDashboard extends HTMLElement {
 
   _toggleRoomLights(roomId) {
     const room = (this._config.rooms || []).find((r) => r.id === roomId);
-    if (!room?.lights?.length) return;
-    const entities = room.lights.map((l) => l.entity);
+    const visible = this._visibleLights(room);
+    if (!visible.length) return;
+    const entities = visible.map((l) => l.entity);
     const lit = this._litLights(entities);
     if (lit.length > 0) {
-      this._call('light', 'turn_off', { entity_id: lit });
+      this._callByDomain('turn_off', lit);
     } else {
-      this._call('light', 'turn_on', { entity_id: [entities[0]] });
+      const first = entities[0];
+      this._call(first.split('.')[0], 'turn_on', { entity_id: [first] });
     }
   }
 
@@ -3482,6 +3501,12 @@ class TatamiKioskDashboard extends HTMLElement {
     if (!a) return;
     if (Array.isArray(a.calls)) {
       for (const c of a.calls) {
+        if (c.service === 'turn_off' && Array.isArray(c.data?.entity_id)) {
+          const avail = c.data.entity_id.filter((eid) => !isUnavailable(this._state(eid)));
+          if (!avail.length) continue;
+          this._call(c.domain, c.service, { ...c.data, entity_id: avail }, c.target || null);
+          continue;
+        }
         this._call(c.domain, c.service, c.data || {}, c.target || null);
       }
     } else if (a.domain && a.service) {
@@ -3600,7 +3625,7 @@ class TatamiKioskDashboard extends HTMLElement {
       if (target.closest('[data-action-all-off]')) {
         const lit = this._litLights(this._allLights());
         if (lit.length) {
-          this._call('light', 'turn_off', { entity_id: lit });
+          this._callByDomain('turn_off', lit);
           this._flashFeedback('all-off');
         }
         return;
@@ -3643,7 +3668,7 @@ class TatamiKioskDashboard extends HTMLElement {
       const switchRow = target.closest('[data-dimmer-kind="switch"]');
       if (switchRow) {
         const eid = switchRow.getAttribute('data-dimmer-entity');
-        this._call('light', 'toggle', { entity_id: eid });
+        if (eid) this._call(eid.split('.')[0], 'toggle', { entity_id: eid });
       }
     });
 

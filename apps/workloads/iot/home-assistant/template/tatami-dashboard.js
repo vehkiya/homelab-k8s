@@ -1591,8 +1591,18 @@ class TatamiHomeDashboard extends HTMLElement {
     return n;
   }
 
+  _isLightVisible(l) {
+    if (!l?.hideWhenUnavailable) return true;
+    const st = this._state(l.entity);
+    return Boolean(st && st.state !== 'unavailable' && st.state !== 'unknown');
+  }
+
+  _visibleLights(room) {
+    return (room?.lights || []).filter((l) => this._isLightVisible(l));
+  }
+
   _roomFlags(room) {
-    const lightEntities = (room.lights || []).map((l) => l.entity);
+    const lightEntities = this._visibleLights(room).map((l) => l.entity);
     const hasLight = lightEntities.some((eid) => this._state(eid)?.state === 'on');
     const climState = room.climate?.entity ? this._state(room.climate.entity)?.state : null;
     const hasClimate = climState && !['off', 'unavailable', 'unknown'].includes(climState);
@@ -2333,14 +2343,15 @@ class TatamiHomeDashboard extends HTMLElement {
     beforeCam.push(this._renderHeroHtml(room));
 
     // Lights & Fan
-    const hasLights = (room.lights || []).length > 0;
+    const visibleLights = this._visibleLights(room);
+    const hasLights = visibleLights.length > 0;
     const hasFan = Boolean(room.fan);
     if (hasLights || hasFan) {
-      const roomControlIds = (room.lights || []).map((l) => l.entity);
+      const roomControlIds = visibleLights.map((l) => l.entity);
       if (hasFan && room.fan.entity) roomControlIds.push(room.fan.entity);
       const anyRoomActive = this._countLitLights(roomControlIds) > 0;
       const roomTimerIds = [];
-      for (const l of room.lights || []) {
+      for (const l of visibleLights) {
         if (l.timer) roomTimerIds.push(l.timer);
       }
       if (hasFan && room.fan.timer) roomTimerIds.push(room.fan.timer);
@@ -2353,7 +2364,7 @@ class TatamiHomeDashboard extends HTMLElement {
                   ${anyRoomActive ? '' : 'style="opacity:0.55"'}>ALL OFF</button>
         </div>
         <div class="control-stack">
-          ${(room.lights || []).map((l) => this._renderLightRow(l)).join('')}
+          ${visibleLights.map((l) => this._renderLightRow(l)).join('')}
           ${hasFan ? this._renderFanRow(room.fan) : ''}
         </div>`);
     }
@@ -2890,6 +2901,8 @@ class TatamiHomeDashboard extends HTMLElement {
         const list = (offAllBtn.getAttribute('data-turn-off-all') || '').split(',').filter(Boolean);
         const byDomain = new Map();
         for (const eid of list) {
+          const st = this._state(eid)?.state;
+          if (!st || st === 'unavailable' || st === 'unknown') continue;
           const dom = eid.split('.')[0];
           if (!byDomain.has(dom)) byDomain.set(dom, []);
           byDomain.get(dom).push(eid);
@@ -3051,7 +3064,7 @@ class TatamiHomeDashboard extends HTMLElement {
       const switchRow = target.closest('[data-light-kind="switch"]');
       if (switchRow && !switchRow.classList.contains('is-unavail') && !target.closest('button')) {
         const entity = switchRow.getAttribute('data-light-entity');
-        if (entity) this._call('light', 'toggle', {}, { entity_id: entity });
+        if (entity) this._call(entity.split('.')[0], 'toggle', {}, { entity_id: entity });
         return;
       }
 
