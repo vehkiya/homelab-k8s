@@ -1,0 +1,24 @@
+# Reject HTTP/2 and HTTP/3 connection coalescing for silo.kerrlab.app on the
+# shared *.kerrlab.app websecure listener with 421 Misdirected Request instead of
+# 404 (Gateway API listener precedence omits silo.kerrlab.app from websecure's
+# route table). Browsers transparently retry on a new connection with SNI
+# silo.kerrlab.app, landing on the isolated HTTP/2-only silo listener.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: internal-websecure-silo-coalesce-guard
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: internal-gateway
+      sectionName: websecure
+  lua:
+    - type: Inline
+      inline: |
+        function envoy_on_request(request_handle)
+          local authority = request_handle:headers():get(":authority")
+          if authority == "silo.kerrlab.app" or authority == "silo.kerrlab.app:443" then
+            request_handle:respond({[":status"] = "421"}, "Misdirected Request")
+          end
+        end
