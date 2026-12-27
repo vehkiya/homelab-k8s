@@ -48,9 +48,6 @@ spec:
             serviceName: plex-ui
             namespace: media
         - k8sService:
-            serviceName: jellyfin-ui
-            namespace: media
-        - k8sService:
             serviceName: sonarr-tv-ui
             namespace: media
         - k8sService:
@@ -58,9 +55,6 @@ spec:
             namespace: media
         - k8sService:
             serviceName: radarr-ui
-            namespace: media
-        - k8sService:
-            serviceName: tautulli-ui
             namespace: media
         - k8sService:
             serviceName: miru

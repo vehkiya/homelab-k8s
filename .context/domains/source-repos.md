@@ -27,8 +27,8 @@ release tag. Renovate then opens the bump PR here (`renovate.json`). Pin stable 
 
 | Artifact (`ghcr.io/hononeko/...`) | Source repo | Lang | Visibility | Consumers in this repo |
 |---|---|---|---|---|
-| `k8s-config-tools` | `hononeko/homelab-utils-docker` | Dockerfile | public | Config-render initContainers (gomplate): `apps/workloads/media/sonarr`, `apps/workloads/media/radarr`, `apps/workloads/media/prowlarr`, `apps/workloads/media/jellyfin`, `apps/workloads/media/kometa`, `apps/workloads/media/posterizarr`, `apps/workloads/iot/home-assistant`, `apps/workloads/iot/go2rtc`, `apps/workloads/games/minecraft/base`, `apps/workloads/automation/media-webhook-notifier`, `apps/system/security/crowdsec` |
-| `k8s-backup-tools` | `hononeko/homelab-utils-docker` | Dockerfile | public | Backup/sync sidecars: `apps/workloads/media/plex`, `apps/workloads/media/jellyfin` |
+| `k8s-config-tools` | `hononeko/homelab-utils-docker` | Dockerfile | public | Config-render initContainers (gomplate): `apps/workloads/media/sonarr`, `apps/workloads/media/radarr`, `apps/workloads/media/prowlarr`, `apps/workloads/media/kometa`, `apps/workloads/media/posterizarr`, `apps/workloads/iot/home-assistant`, `apps/workloads/iot/go2rtc`, `apps/workloads/games/minecraft/base`, `apps/workloads/automation/media-webhook-notifier`, `apps/system/security/crowdsec` |
+| `k8s-backup-tools` | `hononeko/homelab-utils-docker` | Dockerfile | public | Backup/sync sidecars: `apps/workloads/media/plex` |
 | `media-webhook-notifier` | `hononeko/media-webhook-notifier` | Kotlin | public | `apps/workloads/automation/media-webhook-notifier` |
 | `agentic-ticket-proxy` | `hononeko/agentic-ticket-proxy` | Kotlin | private | `apps/workloads/ai/agentic-ticket-proxy` |
 | `kuroha`, `kuroha-acp` | `hononeko/kuroha` | Kotlin | private | `apps/workloads/ai/kuroha` |

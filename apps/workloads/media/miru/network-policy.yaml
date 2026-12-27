@@ -49,13 +49,6 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            app: jellyfin
-      toPorts:
-        - ports:
-            - port: "8096"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
             app: silo
       toPorts:
         - ports:

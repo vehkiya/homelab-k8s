@@ -27,7 +27,7 @@ Synology iSCSI volumes, and the worker label `node.longhorn.io/create-default-di
 
 | StorageClass | Provisioner | Mode | Reclaim | Defined in | Used by |
 |---|---|---|---|---|---|
-| `longhorn-retain` | Longhorn | RWO | Retain | `apps/system/storage/longhorn/storageclass-retain.yaml` | Default choice for app config/state: *arr stack, plex, jellyfin, silo, meilisearch, ntfy, mqtt, otbr, game data |
+| `longhorn-retain` | Longhorn | RWO | Retain | `apps/system/storage/longhorn/storageclass-retain.yaml` | Default choice for app config/state: *arr stack, plex, silo, meilisearch, ntfy, mqtt, otbr, game data |
 | `longhorn` | Longhorn | RWO | chart default | chart default (`apps/system/storage/longhorn/values`) | Helm-templated volumes: prometheus stack, n8n, fluxer |
 | `longhorn-single-replica` | Longhorn | RWO | Delete | `apps/system/storage/longhorn/storageclass-single-replica.yaml` | One replica, no S3 backup, for data the app replicates itself: koshin Valkey |
 | `synostorage-nfs` | Synology CSI | RWX | Retain | `apps/system/storage/synology-csi/nfs-storage-class.yml` | Static PV/PVC pairs on NAS exports: media library, backups, home-assistant, mealie, z2mqtt, matter-server, wedding-share, romm |
