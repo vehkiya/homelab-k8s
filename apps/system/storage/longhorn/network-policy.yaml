@@ -3,63 +3,56 @@ kind: CiliumNetworkPolicy
 metadata:
   name: longhorn-policy
 spec:
-  endpointSelector: { }
+  description: "Longhorn system baseline: intra-namespace storage traffic, kube-apiserver webhooks, NAS S3 backup target. UI ingress comes from global expose-web-ui CCNP."
+  endpointSelector: {}
   # ----=== Ingress ===----
   ingress:
-    # === Allow internal communication within the namespace ===
+    # Internal communication within longhorn-system (UI -> manager, CSI, instance-managers, replicas)
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: longhorn-system
+    # Admission, conversion, and recovery webhooks from kube-apiserver
     - fromEntities:
-        - "host" # Allows the Kubelet on the node
-        - "cluster"
-        - "health"
-  # ----=== Egress ===----
-  egress:
-    # === Allow access to the Kubernetes API server ===
-    - toEntities:
-        - "kube-apiserver"
-    - toCIDR:
-        - 10.96.0.1/32 # K8s API ClusterIP
+        - kube-apiserver
       toPorts:
         - ports:
-            - port: "443"
-              protocol: "TCP"
-    # === Allow internal communication within the namespace ===
+            - port: "9501"
+              protocol: TCP
+            - port: "9502"
+              protocol: TCP
+            - port: "9503"
+              protocol: TCP
+  # ----=== Egress ===----
+  egress:
+    # Kubernetes API server
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    # Internal communication within longhorn-system
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: longhorn-system
-    # === Allow access to the host for Kubelet ===
+    # Host node access (CSI / kubelet / iscsid)
     - toEntities:
-        - "host"
+        - host
+    # Outbound HTTPS (version checks, remote S3 backup targets if configured)
     - toEntities:
         - world
       toPorts:
         - ports:
-            - port: "443" # S3 / AWS
+            - port: "443"
               protocol: TCP
             - port: "80"
               protocol: TCP
-            - port: "2049" # NFS
-              protocol: TCP
-    # === Allow access to NAS ===
+    # NAS SeaweedFS S3 backup target (10.10.1.218)
     - toCIDR:
-        - 10.10.1.218/32
+        - "10.10.1.218/32"
       toPorts:
         - ports:
             - port: "8333"
-              protocol: TCP
-            - port: "9333"
-              protocol: TCP
-            - port: "8888"
-              protocol: TCP
-            - port: "8080"
-              protocol: TCP
-            - port: "19333"
-              protocol: TCP
-            - port: "18888"
-              protocol: TCP
-            - port: "18080"
               protocol: TCP
             - port: "443"
               protocol: TCP

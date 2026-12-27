@@ -16,12 +16,11 @@ spec:
       toPorts:
         - ports:
             - port: "3000"
-              protocol: "TCP"
+              protocol: TCP
 
   # ----=== Egress ===----
   egress:
-    # === Allow access to external and host network ===
+    # Outbound internet for IPTV playlists/streams (various HTTP/HTTPS stream ports);
+    # OIDC hairpin to id.kerrlab.app comes from the global networking/oidc-client CCNP.
     - toEntities:
-        - "world"
-        - "host"
-        - "remote-node"
+        - world

@@ -19,4 +19,20 @@ resources:
 
 patches:
   - path: patch-longhorn-ui-deployment.yaml
-  - path: patch-longhorn-frontend-service.yaml
+  - target:
+      kind: Deployment
+      name: longhorn-ui
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/ports/0/name
+        value: web-ui
+  - target:
+      kind: Service
+      name: longhorn-frontend
+    patch: |-
+      - op: replace
+        path: /spec/ports/0/name
+        value: web-ui
+      - op: replace
+        path: /spec/ports/0/targetPort
+        value: web-ui

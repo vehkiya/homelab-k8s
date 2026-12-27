@@ -8,44 +8,56 @@ spec:
       app: go2rtc
   # ----=== Ingress ===----
   ingress:
-    # === Allow access from Home Assistant ===
+    # Allow access from Home Assistant
     - fromEndpoints:
         - matchLabels:
             app: home-assistant
       toPorts:
         - ports:
-            - port: "1984" # 1984
+            - port: "1984"
               protocol: TCP
-    # === Allow access from local networks (Direct LB Access) ===
+    # Allow access from local networks (Direct LB Access)
     - fromCIDR:
-        - 192.168.1.0/24
-        - 192.168.4.0/24
-        - 10.10.1.0/24
+        - "192.168.1.0/24"
+        - "192.168.4.0/24"
+        - "10.10.1.0/24"
       toPorts:
         - ports:
-            - port: "webrtc" # 8555 TCP/UDP
+            - port: "webrtc"
               protocol: TCP
-            - port: "webrtc" # 8555 TCP/UDP
+            - port: "webrtc"
               protocol: UDP
-            - port: "rtsp"   # 8554 TCP
+            - port: "rtsp"
               protocol: TCP
 
   # ----=== Egress ===----
   egress:
-    # === To Home Assistant ===
-    - toServices:
-        - k8sService:
-            serviceName: home-assistant
-            namespace: iot
+    # To Home Assistant
+    - toEndpoints:
+        - matchLabels:
+            app: home-assistant
       toPorts:
         - ports:
             - port: "8123"
               protocol: TCP
-    # === Camera Ingestion (RTSP/HTTP to LAN) ===
+    # Camera ingestion on the IoT VLAN (RTSP/HomeKit/Aqara)
     - toCIDR:
-        - 192.168.0.0/16
-        - 10.0.0.0/8
-    # === STUN/ICE (UDP to World) ===
-    # Required for WebRTC NAT traversal negotiation
+        - "192.168.4.0/24"
+    # LAN WebRTC media peers
+    - toCIDR:
+        - "192.168.1.0/24"
+      toPorts:
+        - ports:
+            - port: "1024"
+              endPort: 65535
+              protocol: UDP
+    # STUN/ICE (UDP) and HTTPS to World
     - toEntities:
-        - "world"
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "1"
+              endPort: 65535
+              protocol: UDP

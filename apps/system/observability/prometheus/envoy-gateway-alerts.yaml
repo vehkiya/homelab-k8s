@@ -162,7 +162,7 @@ spec:
         # At 0 endpoints the policy is rejected instead (alert 9 and CrowdSecEnvoyBouncerDown)
         - alert: CrowdSecEnvoyChecksFailingOpen
           expr: sum(rate(envoy_http_ext_authz_failure_mode_allowed{namespace="envoy-gateway-system", pod=~"envoy-dmz-.*"}[5m])) > 0
-          for: 5m
+          for: 1m
           labels:
             severity: critical
             category: Security

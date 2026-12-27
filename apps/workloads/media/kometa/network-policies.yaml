@@ -8,18 +8,7 @@ spec:
       app: kometa
   # ----=== Egress ===----
   egress:
-    # === Allow DNS ===
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s-app: coredns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: "UDP"
-            - port: "53"
-              protocol: "TCP"
-    # === Allow access to services ===
+    # === Allow access to media and notification services ===
     - toServices:
         - k8sService:
             serviceName: radarr-ui
@@ -40,16 +29,12 @@ spec:
             serviceName: miru
             namespace: media
         - k8sService:
-            serviceName: longhorn-backend
-            namespace: longhorn-system
-        - k8sService:
             serviceName: ntfy
             namespace: automation
-    # === Allow access to external for metadata ===
+    # === Allow access to external metadata APIs ===
     - toEntities:
-        - "world"
+        - world
       toPorts:
-        # Only allow HTTP/S for indexers
         - ports:
             - port: "443"
               protocol: TCP

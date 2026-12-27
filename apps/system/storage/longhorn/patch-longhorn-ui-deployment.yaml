@@ -8,10 +8,3 @@ spec:
     metadata:
       labels:
         networking/expose-web-ui: "true"
-    spec:
-      containers:
-        - name: longhorn-ui
-          ports:
-            - name: web-ui
-              containerPort: 8000
-              protocol: TCP

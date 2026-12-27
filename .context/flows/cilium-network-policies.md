@@ -32,7 +32,7 @@ Set these on the **pod template**; the global CCNPs do the rest.
 | Flow | Direction / selector | Ports |
 |---|---|---|
 | Ingress proxy -> pod | Global CCNP via labels above. Internal fleet identity: `k8s:io.kubernetes.pod.namespace: envoy-gateway-system` + `gateway.envoyproxy.io/owning-gateway-namespace: edge` + `gateway.envoyproxy.io/owning-gateway-name: internal-gateway` (DMZ: `external-gateway`) | named `web-ui` / `http-api` |
-| Scale-to-zero app | App CNP ingress from `k8s:io.kubernetes.pod.namespace: networking` + `app.kubernetes.io/component: interceptor` (the proxy never talks to the pod directly) | the app's container port |
+| Scale-to-zero app | App CNP ingress from `k8s:io.kubernetes.pod.namespace: networking` + `app.kubernetes.io/component: interceptor`, plus an egress entry in `apps/system/networking/keda/network-policy.yaml` (`keda-http-interceptor-policy`) | the app's container port |
 | Pod -> CoreDNS | Global: `k8s:io.kubernetes.pod.namespace: kube-system` + `k8s-app: coredns` | 53 UDP/TCP |
 | Pod -> Pocket ID (OIDC) | Global via `networking/oidc-client`; targets the internal Envoy fleet and its LoadBalancer IP, not the Pocket ID pod | 443 (10443 on the proxy pods) |
 | Proxy -> Pocket ID (Envoy OIDC) | Nothing per app: Pocket ID carries `expose-web-ui` and `expose-dmz` (and `oidc-auth-to-pocket-id` `ReferenceGrant`) | `web-ui` (`1411`) |

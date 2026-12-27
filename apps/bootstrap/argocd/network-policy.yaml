@@ -1,43 +1,53 @@
-# Policy 1: Default policy for the namespace
-# Allows all intra-namespace communication, DNS, and K8s API access.
+# Policy 1: Intra-namespace communication for all Argo CD components (including Redis HA).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: argocd-default-policy
 spec:
-  endpointSelector: { } # Apply to all pods in the namespace
-  # ----=== Ingress ===----
+  endpointSelector: {}
   ingress:
-    # Allow all communication from within the namespace
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: argocd
-  # ----=== Egress ===----
   egress:
-    # Allow all communication to within the namespace
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: argocd
-    # Allow access to the Kubernetes API server for controllers
+---
+# Policy 2: Kubernetes API access restricted to Argo CD controllers and API server (not Redis/repo-server).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argocd-k8s-api-policy
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values:
+          - argocd-application-controller
+          - argocd-applicationset-controller
+          - argocd-notifications-controller
+          - argocd-server
+          - argocd-dex-server
+  egress:
     - toEntities:
-        - "kube-apiserver"
-        - "host"          # Needed if API is on the same node
-        - "remote-node"   # Needed if API is on another node
-    - toCIDR:
-        - "10.10.1.250/32" # Your VIP (Since Argo is configured to use this URL)
-        - "10.10.1.101/32" # Node 1
-        - "10.10.1.102/32" # Node 2
-        - "10.10.1.103/32" # Node 3
-        - "10.10.1.201/32" # Worker 1
+        - kube-apiserver
       toPorts:
         - ports:
-            - port: "443"
-              protocol: TCP
             - port: "6443"
               protocol: TCP
-
+    - toCIDR:
+        - "10.10.1.250/32" # Control-plane VIP
+        - "10.10.1.101/32" # lab-1
+        - "10.10.1.102/32" # lab-2
+        - "10.10.1.103/32" # lab-3
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
 ---
-# Policy 2: Allow external ingress to the ArgoCD server and egress to external clusters
+# Policy 3: Argo CD server ingress (internal Envoy + kuroha-core) and HTTPS egress.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -46,7 +56,6 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: argocd-server
-  # ----=== Ingress ===----
   ingress:
     - fromEndpoints:
         - matchLabels:
@@ -60,28 +69,15 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
-  # ----=== Egress ===----
   egress:
-    # Allow access to external clusters (including local cluster via external VIP)
     - toEntities:
-        - "world"
-        - "host"          # Needed if API is on the same node
-        - "remote-node"   # Needed if API is on another node
-    - toCIDR:
-        - "10.10.1.250/32" # Your VIP (Since Argo is configured to use this URL)
-        - "10.10.1.101/32" # Node 1
-        - "10.10.1.102/32" # Node 2
-        - "10.10.1.103/32" # Node 3
-        - "10.10.1.201/32" # Worker 1
+        - world
       toPorts:
         - ports:
             - port: "443"
               protocol: TCP
-            - port: "6443"
-              protocol: TCP
-
 ---
-# Policy 3: Allow repo-server to access external Git repositories
+# Policy 4: Allow repo-server to access external Git and Helm/OCI repositories.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -90,18 +86,12 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: argocd-repo-server
-  # ----=== Egress ===----
   egress:
-    # Allow access to Git repositories over HTTPS and SSH
     - toEntities:
-        - "world"
+        - world
       toPorts:
-        - ports:
-            - port: "6443"
-              protocol: TCP
         - ports:
             - port: "443"
               protocol: TCP
-        - ports:
             - port: "22"
               protocol: TCP

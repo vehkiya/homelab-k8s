@@ -1,4 +1,4 @@
-# Envoy Gateway copy of plex-ui-route (migration); the Traefik route stays until cutover
+# Internal LAN route for Plex (DMZ traffic uses external-http-route-eg.yaml)
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -11,30 +11,10 @@ spec:
     - name: internal-gateway
       namespace: edge
       sectionName: plex
-    - name: external-gateway
-      namespace: edge
-      sectionName: plex
   hostnames:
     - "plex.kerrlab.app"
   rules:
-    # 1. Direct media streaming paths (transcoded video and direct file chunks)
-    - name: media
-      matches:
-        - path:
-            type: PathPrefix
-            value: /video
-        - path:
-            type: PathPrefix
-            value: /library/parts
-        - path:
-            type: PathPrefix
-            value: /media
-      backendRefs:
-        - name: plex-ui
-          port: 32400
-    # 2. General Web UI, API, and metadata (rate-limited in rate-limit-eg.yaml)
-    - name: ui
-      matches:
+    - matches:
         - path:
             type: PathPrefix
             value: /
