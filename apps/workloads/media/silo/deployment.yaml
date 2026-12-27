@@ -171,6 +171,9 @@ spec:
               value: "0.0.0.0:9091"
             - name: POSTGRES_TUNE
               value: "off"
+            # Upstream image bundles postgresql-client-18 while the NAS runs PostgreSQL 19.
+            - name: SILO_SKIP_BACKUP_BEFORE_MIGRATE
+              value: "true"
             - name: REDIS_URL
               value: "redis://silo-valkey:6379"
             - name: SILO_SEARCH_PROVIDER

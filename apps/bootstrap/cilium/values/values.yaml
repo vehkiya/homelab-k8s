@@ -26,6 +26,8 @@ k8s:
 
 autoDirectNodeRoutes: true
 routingMode: native
+# Required for loadBalancer.dsrDispatch: geneve (pod-to-pod still uses native routing)
+tunnelProtocol: geneve
 endpointRoutes:
   enabled: true
 
@@ -42,9 +44,26 @@ bpf:
   distributedLRU:
     enabled: true
 
-enableIPv4BIGTCP: true
-enableIPv6BIGTCP: true
+# BIG TCP is incompatible with Cilium transparent encryption (WireGuard).
+enableIPv4BIGTCP: false
+enableIPv6BIGTCP: false
 bpfClockProbe: true
+
+encryption:
+  enabled: true
+  type: wireguard
+  # Deprecated in Cilium 1.21 and skips control-plane nodes (3 of 4 nodes here),
+  # so pod-to-pod encryption is the right scope.
+  nodeEncryption: false
+  # Enforce pod-to-pod encryption on both egress (IPv4 pod CIDR) and ingress
+  # (drops any unencrypted cross-node pod-to-pod traffic outside cilium_wg0).
+  strictMode:
+    egress:
+      enabled: true
+      cidr: "10.244.0.0/16"
+      allowRemoteNodeIdentities: false
+    ingress:
+      enabled: true
 
 ipMasqAgent:
   enabled: true
@@ -136,7 +155,9 @@ loadBalancer:
   acceleration: disabled
   experimental: true
   mode: dsr
-  dsrDispatch: opt
+  # geneve dispatch works with routingMode: native and WireGuard encryption
+  # (opt dispatch uses custom IP options that bypass/conflict with WireGuard).
+  dsrDispatch: geneve
   algorithm: maglev
   # Honor Service trafficDistribution (PreferSameNode on coredns, pocket-id, spegel and envoy-gateway).
   # Without it Cilium ignores the field and spreads requests across all nodes.

@@ -9,7 +9,7 @@ flows/cilium-network-policies.md.
 
 | App | Path | Namespace | Wave | Contracts | Upstream Dependencies & Notes |
 |---|---|---|---|---|---|
-| cilium | `apps/bootstrap/cilium` | kube-system | - | Helm, CCNP | CNI in eBPF native-routing mode (no tunnel, no kube-proxy), dual-stack IPv4/IPv6, LoadBalancer IPAM, BGP + L2 announcements. Its own Gateway API and ingress controller are disabled. Day-0 install by OpenTofu, then Argo. Settings: `values/values.yaml` |
+| cilium | `apps/bootstrap/cilium` | kube-system | - | Helm, CCNP | CNI in eBPF native-routing mode (no kube-proxy, WireGuard pod-to-pod encryption with `strictMode`, Geneve DSR dispatch), dual-stack IPv4/IPv6, LoadBalancer IPAM, BGP + L2 announcements. Its own Gateway API and ingress controller are disabled. Day-0 install by OpenTofu, then Argo. Settings: `values/values.yaml` |
 | coredns | `apps/bootstrap/coredns` | kube-system | - | Helm, CNP | Cluster DNS plus an in-cluster zone for the lab domain; upstream forwarders in `values`. Its `network-policy.yaml` must list every upstream resolver |
 | gateway-api | `apps/system/networking/gateway-api` | cluster-scoped | - | - | Gateway API CRDs (remote resource). CRD provider for every `HTTPRoute`/`Gateway` |
 | envoy-gateway | `apps/system/networking/envoy-gateway` | envoy-gateway-system | - | Helm, CNP, SvcMon, PodMon | Controller (`extensionApis.enableBackend: true`) + Envoy CRDs (`Backend`, `SecurityPolicy`, `BackendTrafficPolicy`, `ClientTrafficPolicy`, `EnvoyProxy`). `proxy-network-policy.yaml` is the proxy fleets' own allow-list: backends not covered by the global `web-ui`/`http-api` policies must be added there |
