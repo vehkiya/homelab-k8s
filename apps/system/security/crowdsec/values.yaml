@@ -186,10 +186,6 @@ agent:
       program: envoy
       poll_without_inotify: true
     - namespace: media
-      podName: jellyfin-*
-      program: jellyfin
-      poll_without_inotify: true
-    - namespace: media
       podName: plex-*
       program: plex
       poll_without_inotify: true
@@ -205,7 +201,6 @@ agent:
         crowdsecurity/whitelist-good-actors
         crowdsecurity/base-http-scenarios
         crowdsecurity/http-dos
-        LePresidente/jellyfin
         crowdsecurity/plex
     - name: SCENARIOS
       value: "crowdsecurity/ban-defcon-drop_range"

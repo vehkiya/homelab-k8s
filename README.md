@@ -35,7 +35,7 @@ The cluster hosts a diverse ecosystem of applications, organized by domain:
 
 - **Streaming:** Plex Media Server (with Intel QuickSync hardware transcoding).
 - **Automation:** Radarr, Sonarr, Bazarr, Prowlarr, and Seerr.
-- **Management:** Kometa (Plex Meta Manager), Tautulli, and Posterizarr.
+- **Management:** Kometa (Plex Meta Manager) and Posterizarr.
 - **Downloaders:** qBittorrent, Autobrr, and Unpackerr.
 
 ### 🏠 Home & IoT

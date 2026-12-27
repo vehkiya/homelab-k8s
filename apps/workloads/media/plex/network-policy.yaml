@@ -43,8 +43,6 @@ spec:
         - matchLabels:
             app: seerr
         - matchLabels:
-            app: tautulli
-        - matchLabels:
             app: bazarr
         - matchLabels:
             app: posterizarr
