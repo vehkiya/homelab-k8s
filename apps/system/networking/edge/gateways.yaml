@@ -57,6 +57,20 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: media
+    - name: silo
+      protocol: HTTPS
+      port: 443
+      hostname: "silo.kerrlab.app"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: silo-kerrlab-app-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: media
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway

@@ -12,10 +12,18 @@ machine:
           - ${node_ip}/24
           - ${ipv6}/64
         routes:
+          # UniFi gateway L3 VLAN interfaces stay at 1500 MTU; pin routed and gateway
+          # peer traffic (DNS, BGP) to 1500 while bond0 runs 9000 jumbo frames on L2.
           - network: 0.0.0.0/0
             gateway: 10.10.1.1
+            mtu: 1500
+          - network: 10.10.1.1/32
+            mtu: 1500
           - network: ::/0
             gateway: fe80::1e0b:8bff:fe10:cb2b
+            mtu: 1500
+          - network: fd00:10:244::1/128
+            mtu: 1500
         bond:
           mode: active-backup
           interfaces: []
@@ -30,7 +38,7 @@ machine:
             routes: []
             dhcp: false
             mtu: 1500
-        mtu: 1500
+        mtu: 9000
         dhcp: false
         vip:
           ip: ${cluster_vip}

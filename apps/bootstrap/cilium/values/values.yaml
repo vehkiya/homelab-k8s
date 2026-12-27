@@ -226,5 +226,8 @@ pmtuDiscovery:
   # the client.
   enabled: true
 
-MTU: 1500
+# Match bond0 jumbo frame MTU (9000). Explicit rather than 0 (auto-detect) so
+# Cilium doesn't inherit 1500 from bond0.2 (IoT VLAN). Cilium subtracts 95B of
+# dual-stack WireGuard overhead automatically, setting cilium_wg0 / RouteMTU to 8905.
+MTU: 9000
 

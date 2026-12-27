@@ -34,8 +34,8 @@ spec:
     size: 384
     rotationPolicy: Always
 ---
-# Dedicated leaf certificate for direct Silo on external-gateway :443 so browsers
-# never attempt HTTP/2 connection coalescing across *.kerrlab.app hosts.
+# Dedicated leaf certificate for Silo on internal-gateway and external-gateway :443
+# so browsers keep Silo media streams isolated from *.kerrlab.app connections.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
