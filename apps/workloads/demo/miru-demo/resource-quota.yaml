@@ -8,5 +8,5 @@ spec:
     pods: "4"
     requests.cpu: "600m"
     requests.memory: "1536Mi"
-    limits.cpu: "3"
+    limits.cpu: "4500m"
     limits.memory: "3Gi"

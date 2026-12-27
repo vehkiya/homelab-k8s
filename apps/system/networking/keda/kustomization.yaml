@@ -55,6 +55,8 @@ helmCharts:
             cpu: 100m
             memory: 128Mi
       interceptor:
+        readinessTimeout: 60s
+        tcpConnectTimeout: 2s
         replicas:
           min: 4
         topologySpreadConstraints:
