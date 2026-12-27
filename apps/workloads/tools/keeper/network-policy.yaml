@@ -23,29 +23,30 @@ spec:
         - ports:
             - port: "6379"
               protocol: TCP
-    # 3. Outbound internet access
-    # (Google Calendar, Outlook, CalDAV, ICS, webhooks)
+    # 3. Outbound internet access (Google Calendar, Outlook, CalDAV, ICS, webhooks)
     - toEntities:
-        - "world"
+        - world
       toPorts:
         - ports:
             - port: "80"
               protocol: TCP
             - port: "443"
               protocol: TCP
-    # 4. Connection to local network
-    # (for local CalDAV / Nextcloud / Radicale servers)
+    # 4. Internal Envoy hairpin (https://keeper.kerrlab.app / MCP self-calls)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-namespace: edge
+            gateway.envoyproxy.io/owning-gateway-name: internal-gateway
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
     - toCIDR:
-        - "10.10.1.0/24"
+        - "10.10.1.17/32"
       toPorts:
         - ports:
-            - port: "80"
-              protocol: TCP
             - port: "443"
-              protocol: TCP
-            - port: "8080"
-              protocol: TCP
-            - port: "5232"
               protocol: TCP
 ---
 apiVersion: cilium.io/v2

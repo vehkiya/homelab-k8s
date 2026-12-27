@@ -7,9 +7,8 @@ spec:
     matchLabels:
       app: renovate-server
   egress:
-    # Allow access to the Kubernetes API server and Internet (GitHub)
+    # Allow access to the Internet (GitHub, package registries)
     - toEntities:
-        - "kube-apiserver"
         - "world"
       toPorts:
         - ports:

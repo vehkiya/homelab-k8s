@@ -1,33 +1,116 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: keda-policy
+  name: keda-operator-policy
 spec:
+  description: "KEDA core operator, metrics apiserver, and admission webhooks."
   endpointSelector:
-    matchExpressions:
-      - key: app.kubernetes.io/part-of
-        operator: In
-        values:
-          - keda-operator
-          - keda-add-ons-http
-
-  # ----=== Ingress ===----
+    matchLabels:
+      app.kubernetes.io/part-of: keda-operator
   ingress:
-    # === Allow intra-namespace communication ===
+    # Intra-namespace (KEDA core + HTTP add-on scaler/operator)
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: networking
-
-    # === Allow webhook and metrics access from the Kube API server ===
+    # Metrics apiserver (6443) and admission webhooks (9443) from kube-apiserver
     - fromEntities:
-        - "kube-apiserver"
-
-    # === Allow Prometheus monitoring (from observability namespace) ===
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "9443"
+              protocol: TCP
+    # Prometheus metrics scraping
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
-
-    # === Allow HTTP Interceptor to receive traffic from both Envoy fleets ===
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "9666"
+              protocol: TCP
+  egress:
+    # Intra-namespace (external scaler gRPC :9090, metrics apiserver, webhooks)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+    # Kubernetes API server
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: keda-http-addon-control-plane-policy
+spec:
+  description: "KEDA HTTP add-on operator and external scaler."
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: keda-add-ons-http
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values:
+          - operator
+          - scaler
+  ingress:
+    # KEDA operator polling external-scaler gRPC (:9090) and internal HTTP add-on comms
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+    # Prometheus metrics scraping
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "2223"
+              protocol: TCP
+            - port: "8443"
+              protocol: TCP
+  egress:
+    # Poll interceptor admin queue metrics (:9090)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+            app.kubernetes.io/part-of: keda-add-ons-http
+            app.kubernetes.io/component: interceptor
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+    # Kubernetes API server (watch HTTPScaledObjects / Services / Endpoints)
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: keda-http-interceptor-policy
+spec:
+  description: "DMZ-facing KEDA HTTP interceptor: accepts traffic from Envoy fleets and scaler; proxies only to registered HTTPScaledObject backends."
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: keda-add-ons-http
+      app.kubernetes.io/component: interceptor
+  ingress:
+    # Proxy traffic from both Envoy fleets
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: envoy-gateway-system
@@ -41,29 +124,95 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
-
-  # ----=== Egress ===----
-  egress:
-    # === Allow intra-namespace communication ===
-    - toEndpoints:
+    # Admin queue metrics from KEDA HTTP add-on scaler / operator
+    - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: networking
-
-    # === Allow access to the Kubernetes API server ===
+            app.kubernetes.io/part-of: keda-add-ons-http
+          matchExpressions:
+            - key: app.kubernetes.io/component
+              operator: In
+              values:
+                - operator
+                - scaler
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+  egress:
+    # Kubernetes API server (routing table & direct pod routing EndpointSlice informer)
     - toEntities:
-        - "kube-apiserver"
-
-    # === Allow HTTP Interceptor to proxy to workloads in the cluster ===
-    # === and KEDA Operator to reach internal metric sources ===
-    - toEntities:
-        - "cluster"
-
-    # === Allow access to the world for external scalers (AWS, Datadog, etc) ===
-    - toEntities:
-        - "world"
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    # Registered HTTPScaledObject backends (explicit allow-list instead of cluster wildcard)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: games
+            app: romm
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: home
+            app: wedding-share
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: media
+            app: nodecast-tv
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            app: bentopdf
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            app: mermaid
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            app: excalidraw
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            app: it-tools
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            app: whoami
       toPorts:
         - ports:
             - port: "80"
               protocol: TCP
-            - port: "443"
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            app: iconify
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            app: speedtest
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            app: thelounge
+      toPorts:
+        - ports:
+            - port: "9000"
               protocol: TCP

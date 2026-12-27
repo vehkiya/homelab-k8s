@@ -98,16 +98,18 @@ spec:
         - ports:
             - port: "6379"
               protocol: TCP
-    # 3. Connection to S3, Pocket ID, and internal gateway on LAN
+    # 3. Connection to NAS SeaweedFS S3 (8333) and internal Envoy VIP (443) for OIDC / hairpin
     - toCIDR:
-        - "10.10.1.0/24"
+        - "10.10.1.218/32"
       toPorts:
         - ports:
-            - port: "80"
-              protocol: TCP
-            - port: "443"
-              protocol: TCP
             - port: "8333"
+              protocol: TCP
+    - toCIDR:
+        - "10.10.1.17/32"
+      toPorts:
+        - ports:
+            - port: "443"
               protocol: TCP
     # Hairpin to the internal Envoy fleet
     - toEndpoints:
@@ -187,14 +189,25 @@ spec:
             - port: "6060"
               protocol: TCP
     - toCIDR:
-        - "10.10.1.0/24"
+        - "10.10.1.218/32"
       toPorts:
         - ports:
-            - port: "80"
+            - port: "8333"
               protocol: TCP
+    - toCIDR:
+        - "10.10.1.17/32"
+      toPorts:
+        - ports:
             - port: "443"
               protocol: TCP
-            - port: "8333"
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-namespace: edge
+            gateway.envoyproxy.io/owning-gateway-name: internal-gateway
+      toPorts:
+        - ports:
+            - port: "10443"
               protocol: TCP
     - toEntities:
         - "world"

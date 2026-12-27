@@ -33,7 +33,6 @@ spec:
       - profile
       - email
       - groups
-    cookieDomain: "kerrlab.app"
     cookieNames:
       suffix: "iot-privileged"
     logoutPath: "/oauth2/logout"

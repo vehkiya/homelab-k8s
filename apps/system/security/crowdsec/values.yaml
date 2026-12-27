@@ -273,5 +273,5 @@ appsec:
       cpu: 25m
       memory: 64Mi
     limits:
-      cpu: 250m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 512Mi

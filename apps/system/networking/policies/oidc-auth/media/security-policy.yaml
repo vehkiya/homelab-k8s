@@ -33,7 +33,6 @@ spec:
       - profile
       - email
       - groups
-    cookieDomain: "kerrlab.app"
     cookieNames:
       suffix: "media-privileged"
     logoutPath: "/oauth2/logout"
@@ -44,6 +43,8 @@ spec:
     providers:
       - name: pocket-id
         issuer: "https://id.kerrlab.app"
+        audiences:
+          - "envoy-media-privileged"
         remoteJWKS:
           uri: "https://id.kerrlab.app/.well-known/jwks.json"
           backendRefs:

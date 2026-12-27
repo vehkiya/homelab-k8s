@@ -1,6 +1,8 @@
-# DMZ exposure scoped strictly to the search & health endpoints Bar Assistant's Salt Rim UI needs.
-# Admin, key management, task, dump, document mutation, and other shared indexes (Silo, Fluxer)
-# are rejected at the gateway; internal LAN access remains unrestricted via http-route-eg.yaml.
+# DMZ exposure scoped to the search & health endpoints Bar Assistant's Salt Rim UI needs.
+# Admin, key management, task, dump, and document mutation endpoints are rejected at the gateway.
+# Note: /multi-search accepts indexUid in the JSON body, so cross-index isolation from Silo/Fluxer
+# relies on Bar Assistant's scoped search/tenant tokens rather than gateway path matching.
+# Internal LAN access remains unrestricted via http-route-eg.yaml.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

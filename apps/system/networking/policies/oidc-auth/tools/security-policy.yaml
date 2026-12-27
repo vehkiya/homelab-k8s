@@ -33,7 +33,6 @@ spec:
       - profile
       - email
       - groups
-    cookieDomain: "kerrlab.app"
     cookieNames:
       suffix: "tools-admin"
     logoutPath: "/oauth2/logout"
@@ -75,7 +74,6 @@ spec:
       - profile
       - email
       - groups
-    cookieDomain: "kerrlab.app"
     cookieNames:
       suffix: "tools-users"
     logoutPath: "/oauth2/logout"
@@ -86,6 +84,8 @@ spec:
     providers:
       - name: pocket-id
         issuer: "https://id.kerrlab.app"
+        audiences:
+          - "envoy-tools-users"
         remoteJWKS:
           uri: "https://id.kerrlab.app/.well-known/jwks.json"
           backendRefs:

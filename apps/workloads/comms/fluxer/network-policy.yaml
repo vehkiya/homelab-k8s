@@ -1,12 +1,23 @@
+# Fluxer component-scoped CiliumNetworkPolicies.
+# Unfurl (URL preview fetcher) is isolated to NATS, Redis, and public internet only
+# so user-supplied URLs cannot pivot to internal Envoy, NAS Postgres/S3, or Meilisearch.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: fluxer-policy
+  name: fluxer-dmz-edge-policy
 spec:
-  endpointSelector: {}
-
+  description: "DMZ and internal HTTP edge proxies for Fluxer (api, app-proxy, gateway, media-proxy, static-proxy)."
+  endpointSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - api
+          - app-proxy
+          - gateway
+          - media-proxy
+          - static-proxy
   ingress:
-    # Allow all traffic from both Envoy fleets
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: envoy-gateway-system
@@ -16,11 +27,332 @@ spec:
             k8s:io.kubernetes.pod.namespace: envoy-gateway-system
             gateway.envoyproxy.io/owning-gateway-namespace: edge
             gateway.envoyproxy.io/owning-gateway-name: internal-gateway
-    # Allow all internal traffic within the comms namespace
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fluxer-admin-policy
+spec:
+  description: "Fluxer admin UI: internal Envoy only (never DMZ), intra-namespace backend access."
+  endpointSelector:
+    matchLabels:
+      app: admin
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-namespace: edge
+            gateway.envoyproxy.io/owning-gateway-name: internal-gateway
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: api
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: nats
+      toPorts:
+        - ports:
+            - port: "4222"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: redis-fluxer
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    # Hairpin HTTPS for OAuth callback / discovery against internal Envoy
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-namespace: edge
+            gateway.envoyproxy.io/owning-gateway-name: internal-gateway
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
+    - toCIDR:
+        - "10.10.1.17/32"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fluxer-app-proxy-policy
+spec:
+  description: "Fluxer app-proxy: fetches discovery from internal Envoy / api."
+  endpointSelector:
+    matchLabels:
+      app: app-proxy
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: api
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # DISCOVERY_UPSTREAM_URL (https://fluxer.kerrlab.app/api/.well-known/fluxer)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-namespace: edge
+            gateway.envoyproxy.io/owning-gateway-name: internal-gateway
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
+    - toCIDR:
+        - "10.10.1.17/32"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fluxer-core-policy
+spec:
+  description: "Fluxer core services (api, worker, gateway, and domain microservices): Postgres, S3, Meilisearch, NATS, Redis, LiveKit, SMTP/HTTPS."
+  endpointSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - api
+          - worker
+          - gateway
+          - snowflakes
+          - snowflakes-shard
+          - users
+          - users-shard
+          - messages
+          - messages-shard
+  ingress:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: comms
-    # Allow external and internal WebRTC media traffic to LiveKit
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # Intra-namespace service calls (api, gateway, media-proxy, livekit, nats, redis)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: nats
+      toPorts:
+        - ports:
+            - port: "4222"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: redis-fluxer
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+          matchExpressions:
+            - key: app
+              operator: In
+              values:
+                - api
+                - gateway
+                - media-proxy
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: livekit
+      toPorts:
+        - ports:
+            - port: "7880"
+              protocol: TCP
+    # Meilisearch
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: data-services
+            app.kubernetes.io/name: meilisearch
+      toPorts:
+        - ports:
+            - port: "7700"
+              protocol: TCP
+    # NAS PostgreSQL and SeaweedFS S3
+    - toCIDR:
+        - "10.10.1.218/32"
+      toPorts:
+        - ports:
+            - port: "15432"
+              protocol: TCP
+            - port: "8333"
+              protocol: TCP
+    # Outbound HTTPS (push/webhooks) and SMTP (465/587)
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "587"
+              protocol: TCP
+            - port: "465"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fluxer-media-proxy-policy
+spec:
+  description: "Fluxer media-proxy: S3 storage on NAS, NATS/Redis/api in comms, and public HTTPS for remote media."
+  endpointSelector:
+    matchLabels:
+      app: media-proxy
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: nats
+      toPorts:
+        - ports:
+            - port: "4222"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: redis-fluxer
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: api
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toCIDR:
+        - "10.10.1.218/32"
+      toPorts:
+        - ports:
+            - port: "8333"
+              protocol: TCP
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "80"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fluxer-unfurl-policy
+spec:
+  description: "Fluxer unfurl URL preview service: isolated to NATS, Redis, and public internet only (blocks SSRF to internal Envoy, NAS, and Meilisearch)."
+  endpointSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - unfurl
+          - unfurl-shard
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: nats
+      toPorts:
+        - ports:
+            - port: "4222"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+            app: redis-fluxer
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "80"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fluxer-livekit-policy
+spec:
+  description: "Fluxer LiveKit SFU: Envoy signaling on 7880, WebRTC media on 7881/7882, webhook to api, STUN/TURN out."
+  endpointSelector:
+    matchLabels:
+      app: livekit
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-namespace: edge
+            gateway.envoyproxy.io/owning-gateway-name: external-gateway
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
+            gateway.envoyproxy.io/owning-gateway-namespace: edge
+            gateway.envoyproxy.io/owning-gateway-name: internal-gateway
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+          matchExpressions:
+            - key: app
+              operator: In
+              values:
+                - api
+                - worker
+      toPorts:
+        - ports:
+            - port: "7880"
+              protocol: TCP
     - fromEntities:
         - world
         - host
@@ -31,70 +363,77 @@ spec:
               protocol: TCP
             - port: "7882"
               protocol: UDP
-
   egress:
-    # Allow all internal traffic within the comms namespace (Redis, NATS, etc.)
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: comms
-
-    # Allow access to Meilisearch
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: data-services
-            app.kubernetes.io/name: meilisearch
+            app: api
       toPorts:
         - ports:
-            - port: "7700"
+            - port: "8080"
               protocol: TCP
-
-    # Allow access to PostgreSQL and SeaweedFS (S3) on fortress
-    - toCIDR:
-        - "10.10.1.218/32"
-      toPorts:
-        - ports:
-            - port: "15432"
-              protocol: TCP
-            - port: "8333"
-              protocol: TCP
-    # Allow egress to internal Envoy Gateway VIP (10.10.1.17) for loopback HTTP/HTTPS resolution
-    - toCIDR:
-        - "10.10.1.17/32"
-      toPorts:
-        - ports:
-            - port: "80"
-              protocol: TCP
-            - port: "443"
-              protocol: TCP
-
-    # Allow external requests (for Unfurl microservice fetching URL previews, STUN/TURN queries, etc.)
     - toEntities:
         - world
       toPorts:
         - ports:
-            - port: "443"
-              protocol: TCP
-            - port: "80"
-              protocol: TCP
-            - port: "587"
-              protocol: TCP
-            - port: "465"
-              protocol: TCP
             - port: "3478"
               protocol: UDP
             - port: "3478"
               protocol: TCP
             - port: "19302"
               protocol: UDP
-    # Allow egress to the internal Envoy fleet (for loopback HTTP/HTTPS)
-    - toEndpoints:
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fluxer-datastores-policy
+spec:
+  description: "Fluxer NATS and Redis/Dragonfly: accept connections only from comms pods on their respective ports."
+  endpointSelector:
+    matchLabels:
+      app: nats
+  ingress:
+    - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: envoy-gateway-system
-            gateway.envoyproxy.io/owning-gateway-namespace: edge
-            gateway.envoyproxy.io/owning-gateway-name: internal-gateway
+            k8s:io.kubernetes.pod.namespace: comms
       toPorts:
         - ports:
-            - port: "10080"
+            - port: "4222"
               protocol: TCP
-            - port: "10443"
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fluxer-redis-policy
+spec:
+  description: "Fluxer Redis/Dragonfly: accept connections only from comms pods on 6379."
+  endpointSelector:
+    matchLabels:
+      app: redis-fluxer
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: fluxer-seaweedfs-init-policy
+spec:
+  description: "Fluxer seaweedfs-init sync Job: creates S3 buckets on NAS SeaweedFS only."
+  endpointSelector:
+    matchLabels:
+      job-name: seaweedfs-init
+  egress:
+    - toCIDR:
+        - "10.10.1.218/32"
+      toPorts:
+        - ports:
+            - port: "8333"
               protocol: TCP

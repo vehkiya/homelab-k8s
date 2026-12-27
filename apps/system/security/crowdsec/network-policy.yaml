@@ -1,43 +1,26 @@
-apiVersion: "cilium.io/v2"
+apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: crowdsec-policy
+  name: crowdsec-lapi-policy
   namespace: security
 spec:
+  description: "CrowdSec LAPI: serves agents and bouncers on 8080, connects to NAS PostgreSQL and CrowdSec CAPI/Hub."
   endpointSelector:
     matchLabels:
       k8s-app: crowdsec
+      type: lapi
   ingress:
-    # 1. Allow agents and bouncers to talk to LAPI port 8080
     - fromEndpoints:
-        # Allow LAPI/Agent pods in 'security' namespace
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: security
             k8s-app: crowdsec
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: "TCP"
-            - port: "7422"
-              protocol: "TCP"
-    # 2. Allow kubelet health probes
-    - fromEntities:
-        - "host"
-        - "health"
-    # 3. Allow CrowdSec bouncers/components in security namespace to reach LAPI / Agent / AppSec
-    - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: security
             app.kubernetes.io/part-of: crowdsec
       toPorts:
         - ports:
             - port: "8080"
-              protocol: "TCP"
-            - port: "6060"
-              protocol: "TCP"
-            - port: "7422"
-              protocol: "TCP"
-    # 4. Allow Prometheus scraping from observability namespace
+              protocol: TCP
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
@@ -45,67 +28,143 @@ spec:
       toPorts:
         - ports:
             - port: "6060"
-              protocol: "TCP"
-
+              protocol: TCP
   egress:
-    # 1. Allow egress to external PostgreSQL database
+    # NAS PostgreSQL database
     - toCIDR:
         - "10.10.1.218/32"
       toPorts:
         - ports:
             - port: "15432"
-              protocol: "TCP"
-
-
-    # 3. Allow egress to CAPI (public internet) and K8s API server
+              protocol: TCP
+    # CrowdSec CAPI / Hub
     - toEntities:
-        - "world"
+        - world
       toPorts:
         - ports:
             - port: "443"
-              protocol: "TCP"
-    - toEntities:
-        - "kube-apiserver"
-      toPorts:
-        - ports:
-            - port: "6443"
-              protocol: "TCP"
-
-    # 4. Allow LAPI/Agent pods to talk to each other on LAPI port 8080
+              protocol: TCP
+    # LAPI self / peer calls (local cscli / startup checks via crowdsec-service)
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: security
             k8s-app: crowdsec
+            type: lapi
       toPorts:
         - ports:
             - port: "8080"
-              protocol: "TCP"
+              protocol: TCP
 ---
-apiVersion: "cilium.io/v2"
+apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: crowdsec-security-namespace-egress
+  name: crowdsec-appsec-policy
   namespace: security
 spec:
+  description: "CrowdSec AppSec WAF: accepts inspection requests from envoy-bouncer only; talks only to LAPI and CrowdSec Hub."
   endpointSelector:
     matchLabels:
       k8s-app: crowdsec
+      type: appsec
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
+            app.kubernetes.io/name: crowdsec-envoy-bouncer
+      toPorts:
+        - ports:
+            - port: "7422"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "6060"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: security
             k8s-app: crowdsec
+            type: lapi
       toPorts:
         - ports:
             - port: "8080"
-              protocol: "TCP"
-            - port: "6060"
-              protocol: "TCP"
-            - port: "7422"
-              protocol: "TCP"
-
+              protocol: TCP
+    # Startup Hub collection install (appsec-virtual-patching, appsec-generic-rules)
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
 ---
-apiVersion: "cilium.io/v2"
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: crowdsec-agent-policy
+  namespace: security
+spec:
+  description: "CrowdSec Agent DaemonSet: metrics to Prometheus, alerts to LAPI, startup Hub collection installs."
+  endpointSelector:
+    matchLabels:
+      k8s-app: crowdsec
+      type: agent
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "6060"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
+            k8s-app: crowdsec
+            type: lapi
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # Startup Hub collection / scenario / postoverflow installs
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: crowdsec-capi-register-job-policy
+  namespace: security
+spec:
+  description: "CrowdSec CAPI registration Job: registers with CAPI and stores credentials Secret in Kubernetes."
+  endpointSelector:
+    matchLabels:
+      k8s-app: crowdsec
+      type: capi-register-job
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: crowdsec-unifi-bouncer-policy
@@ -115,24 +174,25 @@ spec:
     matchLabels:
       app.kubernetes.io/name: crowdsec-unifi-bouncer
   egress:
-    # 1. Allow egress to UniFi gateway API
+    # UniFi gateway API
     - toCIDR:
         - "10.10.1.1/32"
       toPorts:
         - ports:
             - port: "443"
-              protocol: "TCP"
-    # 2. Allow egress to CrowdSec LAPI
+              protocol: TCP
+    # CrowdSec LAPI
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: security
             k8s-app: crowdsec
+            type: lapi
       toPorts:
         - ports:
             - port: "8080"
-              protocol: "TCP"
+              protocol: TCP
 ---
-apiVersion: "cilium.io/v2"
+apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: crowdsec-unifi-sync-policy
@@ -142,15 +202,15 @@ spec:
     matchLabels:
       app.kubernetes.io/name: crowdsec-unifi-sync
   egress:
-    # 1. Allow egress to UniFi gateway API
+    # UniFi gateway API
     - toCIDR:
         - "10.10.1.1/32"
       toPorts:
         - ports:
             - port: "443"
-              protocol: "TCP"
+              protocol: TCP
 ---
-apiVersion: "cilium.io/v2"
+apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: crowdsec-blocklist-mirror-policy
@@ -160,7 +220,7 @@ spec:
     matchLabels:
       app.kubernetes.io/name: crowdsec-blocklist-mirror
   ingress:
-    # 1. Allow Prometheus scraping /metrics (Envoy ingress comes from the global http-api policy)
+    # Prometheus scraping /metrics (Envoy ingress comes from the global http-api policy)
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
@@ -168,17 +228,18 @@ spec:
       toPorts:
         - ports:
             - port: "8080"
-              protocol: "TCP"
+              protocol: TCP
   egress:
-    # 1. Allow egress to CrowdSec LAPI
+    # CrowdSec LAPI
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: security
             k8s-app: crowdsec
+            type: lapi
       toPorts:
         - ports:
             - port: "8080"
-              protocol: "TCP"
+              protocol: TCP
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -190,7 +251,7 @@ spec:
     matchLabels:
       app.kubernetes.io/name: crowdsec-envoy-bouncer
   ingress:
-    # 1. ext_authz from the DMZ Envoy fleet
+    # ext_authz from the DMZ Envoy fleet
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: envoy-gateway-system
@@ -200,7 +261,7 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
-    # 2. Prometheus scraping /metrics
+    # Prometheus scraping /metrics
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: observability
@@ -210,14 +271,23 @@ spec:
             - port: "9090"
               protocol: TCP
   egress:
-    # 1. LAPI decision stream and AppSec inspection
+    # LAPI decision stream
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: security
             k8s-app: crowdsec
+            type: lapi
       toPorts:
         - ports:
             - port: "8080"
               protocol: TCP
+    # AppSec WAF inspection
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: security
+            k8s-app: crowdsec
+            type: appsec
+      toPorts:
+        - ports:
             - port: "7422"
               protocol: TCP

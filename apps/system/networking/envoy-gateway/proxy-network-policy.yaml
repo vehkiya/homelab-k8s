@@ -4,13 +4,14 @@ kind: CiliumNetworkPolicy
 metadata:
   name: cnp-envoy-internal
 spec:
-  description: "Internal proxy fleet: LAN and in-cluster clients in; xDS and backends out."
+  description: "Internal proxy fleet: LAN and in-cluster clients in; xDS and explicit internal backends out."
   endpointSelector:
     matchLabels:
       app.kubernetes.io/component: proxy
       gateway.envoyproxy.io/owning-gateway-namespace: edge
       gateway.envoyproxy.io/owning-gateway-name: internal-gateway
   ingress:
+    # Note: 192.168.4.0/24 (IoT VLAN) is included for media players reaching Plex/Silo/S3.
     - fromCIDR:
         - "10.10.1.0/24"
         - "192.168.1.0/24"
@@ -59,8 +60,67 @@ spec:
         - ports:
             - port: "18000"
               protocol: TCP
-    - toEntities:
-        - cluster
+    # Backends opting in via global web-ui / http-api labels (includes Pocket ID :1411 and Longhorn UI :8000).
+    # The namespace expression is required: without it a CNP selects its own namespace only.
+    - toEndpoints:
+        - matchLabels:
+            networking/expose-web-ui: "true"
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+      toPorts:
+        - ports:
+            - port: "web-ui"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            networking/expose-http-api: "true"
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+      toPorts:
+        - ports:
+            - port: "http-api"
+              protocol: TCP
+    # Scale-to-zero internal routes via KEDA HTTP interceptor
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+            app.kubernetes.io/component: interceptor
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # Helm-rendered or multi-component internal backends without expose-web-ui/http-api port names
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: argocd
+            app.kubernetes.io/name: argocd-server
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: automation
+            app.kubernetes.io/name: n8n
+      toPorts:
+        - ports:
+            - port: "5678"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: comms
+          matchExpressions:
+            - key: app
+              operator: In
+              values: [admin, api, app-proxy, gateway, livekit, media-proxy, static-proxy]
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "7880"
+              protocol: TCP
     # SeaweedFS on NAS (Fortress): S3 public artwork reads (:8333 via s3.kerrlab.app)
     # and SeaweedFS Admin Web UI (:12535 via seaweed.kerrlab.app, internal-only)
     - toCIDR:
@@ -158,6 +218,7 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: automation
             app.kubernetes.io/name: n8n
+            app.kubernetes.io/component: webhook-processor
       toPorts:
         - ports:
             - port: "5678"
