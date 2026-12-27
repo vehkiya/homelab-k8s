@@ -69,6 +69,6 @@ configMapGenerator:
 
 images:
   - name: ghcr.io/hononeko/miru-demo
-    newTag: edge@sha256:ebe060c1284fd3c1b151c356f0d6bee4053d26985ca3f1ae8892921afbefa639
+    newTag: edge@sha256:ffd87dc4edfb067018da1ff995894108655b20a59d9539f9d2cf9b78c1415259
   - name: ghcr.io/hononeko/miru-demo-mocks
-    newTag: edge@sha256:9b006d602b9be80b3bb8a04c8806eca1d9dec8b64c6d06a488b3cbb459963ea0
+    newTag: edge@sha256:ca2b83d11577a4e6f6361c99fee22e419d524b4937c1d74bc7800eb2f4288073

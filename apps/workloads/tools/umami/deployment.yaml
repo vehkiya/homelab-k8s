@@ -31,7 +31,7 @@ spec:
         # rewrite public/script.js for COLLECT_API_ENDPOINT with a read-only rootfs.
         - name: init-public
           image: ghcr.io/umami-software/umami
-          command: ["sh", "-c", "cp -a /app/public/. /public/"]
+          command: ["sh", "-c", "cp -r /app/public/. /public/"]
           securityContext:
             runAsNonRoot: true
             allowPrivilegeEscalation: false

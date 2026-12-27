@@ -173,9 +173,8 @@ spec:
               value: "https://cloudflareinsights.com"
             - name: DEMO_ANALYTICS_SCRIPT_SRC
               value: "/_a/s.js"
-            # Set to the Umami Website UUID once demo.miru.hononeko.app is created in https://umami.kerrlab.app
             - name: DEMO_ANALYTICS_WEBSITE_ID
-              value: ""
+              value: "2d7dbb0f-8127-4fa2-9d87-bc2afddf44c6"
             - name: DEMO_ANALYTICS_DOMAINS
               value: "demo.miru.hononeko.app"
           ports:
