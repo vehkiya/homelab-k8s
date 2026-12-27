@@ -1,0 +1,44 @@
+# Section-level rate limit and short upstream timeout for first-party Umami analytics
+# endpoints (`analytics` rule on miru-demo-external-route-eg).
+# Caps public PostgreSQL write amplification well below the 240 req/min SPA asset burst
+# limit and avoids holding connections for the 30s KEDA cold-start timeout.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: miru-demo-analytics-traffic-policy
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: miru-demo-external-route-eg
+      sectionName: analytics
+  mergeType: StrategicMerge
+  retry:
+    numRetries: 1
+    retryOn:
+      triggers:
+        - connect-failure
+        - refused-stream
+        - reset-before-request
+    perRetry:
+      timeout: 5s
+      backOff:
+        baseInterval: 100ms
+        maxInterval: 500ms
+  rateLimit:
+    local:
+      rules:
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: 0.0.0.0/0
+          limit:
+            requests: 30
+            unit: Minute
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: ::/0
+          limit:
+            requests: 30
+            unit: Minute

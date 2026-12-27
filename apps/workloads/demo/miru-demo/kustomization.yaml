@@ -11,6 +11,7 @@ resources:
   - service.yaml
   - external-http-route-eg.yaml
   - rate-limit-eg.yaml
+  - analytics-traffic-policy-eg.yaml
   - waking-interstitial-eg.yaml
   - httpscaledobject.yaml
   - network-policy.yaml

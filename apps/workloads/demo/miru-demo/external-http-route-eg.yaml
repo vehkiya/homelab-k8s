@@ -10,6 +10,37 @@ spec:
   hostnames:
     - "demo.miru.hononeko.app"
   rules:
+    # First-party Umami analytics endpoints: routed directly to Umami (namespace tools)
+    # so beacons bypass adblockers and never wake or pin the KEDA scale-to-zero demo pod.
+    # Strip demo cookies/auth headers on ingress and wildcard CORS headers on egress
+    # because demo.miru.hononeko.app calls /_a/* strictly same-origin.
+    - name: analytics
+      matches:
+        - method: GET
+          path:
+            type: Exact
+            value: /_a/s.js
+        - method: POST
+          path:
+            type: Exact
+            value: /_a/collect
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            remove:
+              - Cookie
+              - Authorization
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            remove:
+              - Access-Control-Allow-Origin
+              - Access-Control-Allow-Headers
+              - Access-Control-Allow-Methods
+              - Access-Control-Max-Age
+      backendRefs:
+        - name: umami-service
+          namespace: tools
+          port: 3000
     # API, SSE, and static assets: keep the route-level 30s perRetry.timeout so
     # background fetches never receive the HTML waking interstitial.
     - name: api-and-assets
@@ -35,6 +66,9 @@ spec:
         - path:
             type: Exact
             value: /demo-overlay.js
+        - path:
+            type: Exact
+            value: /demo-analytics-config.json
         - path:
             type: Exact
             value: /healthz

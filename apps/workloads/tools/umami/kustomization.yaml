@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tools
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: umami
+
+resources:
+  - secrets.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - http-route-eg.yaml
+  - reference-grant.yaml
+  - network-policy.yaml
+
+images:
+  - name: ghcr.io/umami-software/umami
+    newTag: 3.5.1@sha256:3a7d6bc4a873db874c0674fd38cddb2507d416dc7beccacd19e2d196d02222a0

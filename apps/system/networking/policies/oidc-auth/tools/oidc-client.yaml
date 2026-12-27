@@ -11,6 +11,7 @@ spec:
   skipConsent: true
   callbackUrls:
     - "https://seaweed.kerrlab.app/oauth2/callback"
+    - "https://umami.kerrlab.app/oauth2/callback"
   logoutCallbackUrls:
     - "https://kerrlab.app/"
   allowedUserGroups:

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: umami-config
+data:
+  TRACKER_SCRIPT_NAME: "/_a/s.js"
+  COLLECT_API_ENDPOINT: "/_a/collect"
+  CLIENT_IP_HEADER: "x-forwarded-for"
+  TRUSTED_PROXIES: "loopback,linklocal,private"
+  SKIP_LOCATION_HEADERS: "1"
+  DISABLE_TELEMETRY: "1"
+  DISABLE_UPDATES: "1"
+  PRISMA_DISABLE_TELEMETRY: "1"
+  HOME: "/tmp"
+  TZ: "Europe/Chisinau"

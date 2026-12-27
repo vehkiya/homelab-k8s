@@ -167,6 +167,17 @@ spec:
               value: "4"
             - name: DEMO_MAX_SSE_GLOBAL
               value: "100"
+            - name: DEMO_CSP_EXTRA_SCRIPT_SRC
+              value: "https://static.cloudflareinsights.com"
+            - name: DEMO_CSP_EXTRA_CONNECT_SRC
+              value: "https://cloudflareinsights.com"
+            - name: DEMO_ANALYTICS_SCRIPT_SRC
+              value: "/_a/s.js"
+            # Set to the Umami Website UUID once demo.miru.hononeko.app is created in https://umami.kerrlab.app
+            - name: DEMO_ANALYTICS_WEBSITE_ID
+              value: ""
+            - name: DEMO_ANALYTICS_DOMAINS
+              value: "demo.miru.hononeko.app"
           ports:
             - name: web-ui
               containerPort: 8080
