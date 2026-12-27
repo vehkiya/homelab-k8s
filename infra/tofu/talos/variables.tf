@@ -19,7 +19,7 @@ variable "cluster_endpoint" {
 variable "talos_version" {
   description = "Talos OS version"
   type        = string
-  default     = "v1.15.0-rc.0"
+  default     = "v1.15.0"
 }
 
 variable "kubernetes_version" {

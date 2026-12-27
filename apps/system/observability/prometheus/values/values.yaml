@@ -25,9 +25,10 @@ prometheus:
       volumeClaimTemplate:
         metadata:
           labels:
-            # Exclude Prometheus TSDB from daily-s3-backup while keeping daily-snapshot-cleanup
+            # Exclude Prometheus TSDB from daily-s3-backup while keeping snapshot cleanup and weekly trim
             recurring-job.longhorn.io/source: "enabled"
             recurring-job.longhorn.io/daily-snapshot-cleanup: "enabled"
+            recurring-job.longhorn.io/weekly-filesystem-trim: "enabled"
         spec:
           storageClassName: longhorn
           accessModes: [ "ReadWriteOnce" ]
