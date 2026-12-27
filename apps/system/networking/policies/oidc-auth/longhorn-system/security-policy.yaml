@@ -33,6 +33,8 @@ spec:
       - profile
       - email
       - groups
+    cookieConfig:
+      sameSite: Lax
     cookieNames:
       suffix: "longhorn-admin"
     logoutPath: "/oauth2/logout"

@@ -33,6 +33,8 @@ spec:
       - profile
       - email
       - groups
+    cookieConfig:
+      sameSite: Lax
     cookieNames:
       suffix: "tools-admin"
     logoutPath: "/oauth2/logout"
@@ -74,6 +76,8 @@ spec:
       - profile
       - email
       - groups
+    cookieConfig:
+      sameSite: Lax
     cookieNames:
       suffix: "tools-users"
     logoutPath: "/oauth2/logout"
