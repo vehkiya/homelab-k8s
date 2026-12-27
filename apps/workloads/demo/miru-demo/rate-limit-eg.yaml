@@ -1,4 +1,4 @@
-# Per-IP local rate limit at the Envoy DMZ edge before CrowdSec ext_authz and KEDA.
+# Per-IP local rate limit and cold-start per-try timeout at the Envoy DMZ edge.
 # 240 req/min matches the demo proxy window: absorbs ~40-request initial page bursts
 # via Envoy's token bucket while blocking sustained floods before they reach CrowdSec/KEDA.
 apiVersion: gateway.envoyproxy.io/v1alpha1
@@ -10,8 +10,22 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: miru-demo-external-route-eg
-  # Keeps the gateway's 0s SSE request timeout and error pages
+  # Keeps the gateway's 0s SSE request timeout, loadBalancer, and error pages
   mergeType: StrategicMerge
+  # Restate full retry block with 30s perRetry.timeout (vs gateway-defaults' 5s) so Envoy
+  # does not abort KEDA 0 -> 1 cold starts (~6s warm, ~12s uncached pull) with 504 UT.
+  retry:
+    numRetries: 2
+    retryOn:
+      triggers:
+        - connect-failure
+        - refused-stream
+        - reset-before-request
+    perRetry:
+      timeout: 30s
+      backOff:
+        baseInterval: 100ms
+        maxInterval: 1s
   rateLimit:
     local:
       rules:
