@@ -11,6 +11,7 @@ resources:
   - service.yaml
   - external-http-route-eg.yaml
   - rate-limit-eg.yaml
+  - waking-interstitial-eg.yaml
   - httpscaledobject.yaml
   - network-policy.yaml
 
@@ -59,6 +60,11 @@ configMapGenerator:
       - MEDIA_SERVER_DISPATCHARR_SLUG=livetv-dispatcharr
       - MEDIA_SERVER_DISPATCHARR_URL=http://127.0.0.1:9191
       - MEDIA_SERVER_DISPATCHARR_TOKEN=mock-dispatcharr-apikey
+  - name: miru-demo-waking-page
+    options:
+      disableNameSuffixHash: true
+    files:
+      - response.body=waking-page.html
 
 images:
   - name: ghcr.io/hononeko/miru-demo
