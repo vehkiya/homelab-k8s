@@ -3,8 +3,6 @@ kind: PersistentVolumeClaim
 metadata:
   labels:
     app: silo
-    recurring-job.longhorn.io/source: "enabled"
-    recurring-job.longhorn.io/daily-s3-backup: "enabled"
   name: silo-config-longhorn-pvc
 spec:
   accessModes:

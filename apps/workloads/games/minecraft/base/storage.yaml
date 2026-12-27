@@ -4,9 +4,6 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
   name: minecraft-data-pvc
-  labels:
-    recurring-job.longhorn.io/source: "enabled"
-    recurring-job.longhorn.io/daily-s3-backup: "enabled"
 spec:
   accessModes:
     - ReadWriteOnce
