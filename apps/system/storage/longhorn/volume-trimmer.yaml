@@ -26,13 +26,17 @@ spec:
             - /bin/sh
             - -c
             - |
+              # Talos images omit util-linux-tools (host fstrim), so Longhorn's built-in
+              # filesystem-trim RecurringJob fails with nsenter exit 127. Trim only active
+              # /dev/longhorn/* CSI mounts after a startup delay so boot mounts settle first.
+              sleep 600
               while true; do
-                echo "[$(date)] Starting weekly Longhorn volume trim..."
-                for d in $(find /host-plugins/ -name "globalmount" 2>/dev/null); do
-                  echo "Trimming: $d"
-                  fstrim -v "$d" 2>&1 || true
+                echo "[$(date -u)] Starting weekly Longhorn volume trim..."
+                awk '$1 ~ /^\/dev\/longhorn\// && $2 ~ /^\/host-plugins\// {print $2}' /proc/mounts | while read -r mnt; do
+                  echo "Trimming: $mnt"
+                  fstrim -v "$mnt" 2>&1 || true
                 done
-                echo "[$(date)] Trim cycle complete. Sleeping 7 days..."
+                echo "[$(date -u)] Trim cycle complete. Sleeping 7 days..."
                 sleep 604800
               done
           resources:

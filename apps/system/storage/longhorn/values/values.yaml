@@ -17,23 +17,30 @@ defaultSettings:
   # pods with spec.nodeName set directly (bypassing kube-scheduler and priority preemption), so
   # any non-zero CPU request can deadlock a full node with OutOfcpu on reboot.
   guaranteedInstanceManagerCPU: 0
-  # Do not automatically create disks on all nodes. 
+  # Do not automatically create disks on all nodes.
   # This allows us to control which nodes provide storage via labels.
   createDefaultDiskLabeledNodes: true
-  # Ensure control planes aren't used by default unless necessary.
-  # We will keep this false for now because we need lab-2 and lab-3.
-  disableSchedulingOnControlPlane: false
+  # Keep data locality disabled so high pod density on worker-1 does not skew replica placement
+  defaultDataLocality: "disabled"
+  # Automatically rebalance replicas when nodes/zones recover or capacity shifts
+  replicaAutoBalance: "best-effort"
+  # Automatically clean up orphaned replica directories and stale instances
+  orphanResourceAutoDeletion: "replica-data;instance"
+  # No over-provisioning on shared Talos /var NVMe partitions (container images share the disk)
+  storageOverProvisioningPercentage: 100
   # Set to 15% for smaller disks
   storageMinimalAvailablePercentage: 15
   # Limit CPU impact on N100s during rebuilding
   concurrentReplicaRebuildPerNodeLimit: 1
-  # Default Backup Target
+  # Automated snapshot cleanup & space reclamation
+  autoCleanupRecurringJobBackupSnapshot: true
+  autoCleanupSystemGeneratedSnapshot: true
+  removeSnapshotsDuringFilesystemTrim: true
+  autoDeletePodWhenVolumeDetachedUnexpectedly: true
+
+defaultBackupStore:
   backupTarget: "s3://longhorn-backups@us-east-1/"
   backupTargetCredentialSecret: "s3-backup-secret"
-  # Automated snapshot cleanup & space reclamation
-  autoCleanupSnapshots: true
-  autoCleanupSystemGeneratedSnapshot: true
-  autoDeletePodWhenVolumeDetachedUnexpectedly: true
 
 longhornManager:
   resources:

@@ -6,8 +6,8 @@ Inventory of classes, shared volumes and NAS databases: domains/storage-and-data
 
 | Need | Use | Access | Pattern | Reference |
 |---|---|---|---|---|
-| App config / state, single pod | `longhorn-retain` | RWO | Dynamic PVC in a `persistence` subdirectory | `apps/workloads/media/prowlarr/persistence` |
-| Same, and worth an off-site copy | `longhorn-retain` + backup labels | RWO | PVC labels below | `apps/workloads/media/plex/persistence/longhorn-config-pvc.yaml` |
+| App config / state, single pod | `longhorn-retain` | RWO | Dynamic PVC in a `persistence` subdirectory (auto-enrolled in Longhorn `default` group: `daily-s3-backup` + `daily-snapshot-cleanup`) | `apps/workloads/media/prowlarr/persistence` |
+| Same, excluding S3 backup (e.g., TSDB) | `longhorn` or `longhorn-retain` + explicit job labels | RWO | Label PVC `recurring-job.longhorn.io/source: "enabled"` + `recurring-job.longhorn.io/daily-snapshot-cleanup: "enabled"` | `apps/system/observability/prometheus/values/values.yaml` |
 | Bulk data, shared between pods or readable from the NAS | `synostorage-nfs` | RWX | Static `PersistentVolume` (NFS export path) + PVC bound by `pv-name` selector | `apps/workloads/home/mealie/persistence/nfs-storage.yaml` |
 | The media library or fonts | existing `media-pvc` / `fonts-pvc` | RWX | Mount the shared claim (namespace `media` only) | `apps/system/storage/shared-resources/volumes` |
 | Volume templated by a Helm chart | `longhorn` | RWO | Chart values | `apps/system/observability/prometheus/values/values.yaml` |
@@ -30,8 +30,8 @@ Guidance:
 |---|---|
 | `argocd.argoproj.io/sync-options: Prune=false,Delete=false` on every PV/PVC, set through `commonAnnotations` in the `persistence` kustomization | `apps/workloads/media/prowlarr/persistence/kustomization.yaml` |
 | Reclaim policy `Retain` on every class used for app data | `apps/system/storage/longhorn/storageclass-retain.yaml` |
-| Off-site backup opt-in: PVC labels `recurring-job.longhorn.io/source: "enabled"` and `recurring-job.longhorn.io/daily-s3-backup: "enabled"` | job definitions in `apps/system/storage/longhorn/backup-job.yaml` |
-| Both RecurringJobs also belong to Longhorn's `default` group; read the file before assuming a volume is or is not backed up | same file |
+| Default Longhorn recurring jobs (`daily-s3-backup` + `daily-snapshot-cleanup`) apply automatically via group `default` to any PVC without explicit `recurring-job.longhorn.io/source: "enabled"` labels | job definitions in `apps/system/storage/longhorn/backup-job.yaml` |
+| Opting a volume *out* of S3 backup while keeping snapshot cleanup: set `recurring-job.longhorn.io/source: "enabled"` and `recurring-job.longhorn.io/daily-snapshot-cleanup: "enabled"` (or use `recurringJobSelector` on the StorageClass, as `longhorn-single-replica` does) | `apps/system/observability/prometheus/values/values.yaml` |
 | App-level backups to NFS via CronJob (games, plex) | `apps/workloads/games/minecraft/base`, `apps/workloads/media/plex` |
 
 Removing a volume is always manual: Argo will not prune it.

@@ -4,8 +4,6 @@ metadata:
   name: atp-cli-credentials-pvc
   labels:
     app: agentic-ticket-proxy
-    recurring-job.longhorn.io/source: "enabled"
-    recurring-job.longhorn.io/daily-s3-backup: "enabled"
 spec:
   accessModes:
     - ReadWriteOnce

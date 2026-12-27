@@ -4,8 +4,6 @@ metadata:
   name: kuroha-state-pvc
   labels:
     app: kuroha-acp
-    recurring-job.longhorn.io/source: "enabled"
-    recurring-job.longhorn.io/daily-s3-backup: "enabled"
 spec:
   accessModes:
     - ReadWriteOnce
