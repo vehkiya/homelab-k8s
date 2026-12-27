@@ -33,6 +33,8 @@ spec:
       - profile
       - email
       - groups
+    cookieConfig:
+      sameSite: Lax
     cookieNames:
       suffix: "media-privileged"
     logoutPath: "/oauth2/logout"
