@@ -14,7 +14,8 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: argocd
 ---
-# Policy 2: Kubernetes API access restricted to Argo CD controllers and API server (not Redis/repo-server).
+# Policy 2: Kubernetes API access restricted to Argo CD controllers, API server,
+# and redis-ha-haproxy (whose secret-init runs `argocd admin redis-initial-password`).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -30,6 +31,7 @@ spec:
           - argocd-notifications-controller
           - argocd-server
           - argocd-dex-server
+          - argocd-redis-ha-haproxy
   egress:
     - toEntities:
         - kube-apiserver
