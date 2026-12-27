@@ -10,6 +10,57 @@ spec:
   hostnames:
     - "demo.miru.hononeko.app"
   rules:
+    # API, SSE, and static assets: keep the route-level 30s perRetry.timeout so
+    # background fetches never receive the HTML waking interstitial.
+    - name: api-and-assets
+      matches:
+        - path:
+            type: PathPrefix
+            value: /api
+        - path:
+            type: PathPrefix
+            value: /_app
+        - path:
+            type: Exact
+            value: /favicon.ico
+        - path:
+            type: Exact
+            value: /manifest.webmanifest
+        - path:
+            type: Exact
+            value: /service-worker.js
+        - path:
+            type: Exact
+            value: /demo-overlay.css
+        - path:
+            type: Exact
+            value: /demo-overlay.js
+        - path:
+            type: Exact
+            value: /healthz
+        - path:
+            type: Exact
+            value: /readyz
+        - path:
+            type: Exact
+            value: /proxy-healthz
+      backendRefs:
+        - name: keda-add-ons-http-interceptor-proxy
+          namespace: networking
+          port: 8080
+    # Browser HTML navigations: short 2s perRetry.timeout + branded waking interstitial
+    # via waking-interstitial-eg.yaml while KEDA finishes scaling 0 -> 1.
+    - name: pages
+      matches:
+        - method: GET
+          path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: keda-add-ons-http-interceptor-proxy
+          namespace: networking
+          port: 8080
+    # Fallback for non-GET requests on non-API paths
     - matches:
         - path:
             type: PathPrefix
