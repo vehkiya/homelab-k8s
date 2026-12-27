@@ -293,6 +293,14 @@
       ]
     },
     {
+      "description": "Keep Miru demo overlay and mock/seed images updated together in lockstep",
+      "groupName": "miru-demo",
+      "matchPackageNames": [
+        "ghcr.io/hononeko/miru-demo",
+        "ghcr.io/hononeko/miru-demo-mocks"
+      ]
+    },
+    {
       "description": "Automerge Renovate bot maintenance updates once CI passes",
       "groupName": "renovate",
       "matchPackageNames": [

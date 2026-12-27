@@ -1,0 +1,31 @@
+# Per-IP local rate limit at the Envoy DMZ edge before CrowdSec ext_authz and KEDA.
+# 240 req/min matches the demo proxy window: absorbs ~40-request initial page bursts
+# via Envoy's token bucket while blocking sustained floods before they reach CrowdSec/KEDA.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: miru-demo-external-route-rate-limit
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: miru-demo-external-route-eg
+  # Keeps the gateway's 0s SSE request timeout and error pages
+  mergeType: StrategicMerge
+  rateLimit:
+    local:
+      rules:
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: 0.0.0.0/0
+          limit:
+            requests: 240
+            unit: Minute
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: ::/0
+          limit:
+            requests: 240
+            unit: Minute

@@ -39,6 +39,7 @@ release tag. Renovate then opens the bump PR here (`renovate.json`). Pin stable 
 | `cs-edl-bouncer` | `hononeko/cs-edl-bouncer` | Go | public | Blocklist mirror and UniFi sync in `apps/system/security/crowdsec` |
 | `homelab-launchpad` | `hononeko/homelab-launchpad` | TypeScript | public | `apps/workloads/tools/launchpad` |
 | `charts/miru`, `miru` | `hononeko/miru` (app + Helm chart) | Kotlin | public | `apps/workloads/media/miru` |
+| `miru-demo`, `miru-demo-mocks` | `hononeko/miru-demo` | JavaScript | public | `apps/workloads/demo/miru-demo` |
 
 ## Repackaged Upstream Artifacts (not in-house)
 

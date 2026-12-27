@@ -55,3 +55,26 @@ spec:
     name: cloudflare-aop-ca
     kind: Issuer
     group: cert-manager.io
+---
+# Upload cloudflare-aop-hononeko-client-tls (tls.crt + tls.key) to Cloudflare AOP on hononeko.app.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cloudflare-aop-hononeko-client
+spec:
+  commonName: "cloudflare-aop.hononeko.app"
+  dnsNames:
+    - "cloudflare-aop.hononeko.app"
+  usages:
+    - digital signature
+    - client auth
+  secretName: cloudflare-aop-hononeko-client-tls
+  duration: 43800h # 5 years
+  renewBefore: 720h # 30 days
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: cloudflare-aop-ca
+    kind: Issuer
+    group: cert-manager.io

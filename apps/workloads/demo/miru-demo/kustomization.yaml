@@ -1,0 +1,67 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: miru-demo
+
+resources:
+  - resource-quota.yaml
+  - deployment.yaml
+  - service.yaml
+  - external-http-route-eg.yaml
+  - rate-limit-eg.yaml
+  - httpscaledobject.yaml
+  - network-policy.yaml
+
+configMapGenerator:
+  - name: miru-demo-config
+    literals:
+      - MIRU_HOST=0.0.0.0
+      - MIRU_PORT=18080
+      - MIRU_TRUST_PROXY_HEADERS=true
+      - AUTH_MODE=none
+      - DB_ENGINE=sqlite
+      - SQLITE_PATH=/data/miru.db
+      - ENABLE_MUSIC=true
+      - ENABLE_LIVE_TV=true
+      - MEDIA_SERVERS_POLL_INTERVAL_SECONDS=5
+      - MIN_PLAY_DURATION_SECONDS=2147483647
+      - TELEMETRY_ENABLED=false
+      - UPDATE_CHECK_ENABLED=false
+      - BACKUP_AUTO_ENABLED=false
+      - ARTWORK_CACHE_DISK_MAX_MB=0
+      # Fixed public demo key matching the CI-seeded read-only SQLite image (not a real secret).
+      - MIRU_ENCRYPTION_KEY=miru-demo-public-encryption-key-0123456789abcdef
+      - MEDIA_SERVER_PLEX_TYPE=plex
+      - MEDIA_SERVER_PLEX_NAME=Home Plex
+      - MEDIA_SERVER_PLEX_SLUG=home-plex
+      - MEDIA_SERVER_PLEX_URL=http://127.0.0.1:32400
+      - MEDIA_SERVER_PLEX_TOKEN=mock-plex-token
+      - MEDIA_SERVER_JELLYFIN_TYPE=jellyfin
+      - MEDIA_SERVER_JELLYFIN_NAME=Studio Jellyfin
+      - MEDIA_SERVER_JELLYFIN_SLUG=studio-jellyfin
+      - MEDIA_SERVER_JELLYFIN_URL=http://127.0.0.1:8096
+      - MEDIA_SERVER_JELLYFIN_TOKEN=mock-jellyfin-apikey
+      - MEDIA_SERVER_SILO_TYPE=silo
+      - MEDIA_SERVER_SILO_NAME=Cinema Silo
+      - MEDIA_SERVER_SILO_SLUG=cinema-silo
+      - MEDIA_SERVER_SILO_URL=http://127.0.0.1:8090
+      - MEDIA_SERVER_SILO_TOKEN=mock-silo-apikey
+      - MEDIA_SERVER_NAVIDROME_TYPE=navidrome
+      - MEDIA_SERVER_NAVIDROME_NAME=Hi-Res Navidrome
+      - MEDIA_SERVER_NAVIDROME_SLUG=hires-navidrome
+      - MEDIA_SERVER_NAVIDROME_URL=http://127.0.0.1:4533
+      - MEDIA_SERVER_NAVIDROME_USERNAME=elena
+      - MEDIA_SERVER_NAVIDROME_PASSWORD=mock-dev-password
+      - MEDIA_SERVER_DISPATCHARR_TYPE=dispatcharr
+      - MEDIA_SERVER_DISPATCHARR_NAME=Live TV Dispatcharr
+      - MEDIA_SERVER_DISPATCHARR_SLUG=livetv-dispatcharr
+      - MEDIA_SERVER_DISPATCHARR_URL=http://127.0.0.1:9191
+      - MEDIA_SERVER_DISPATCHARR_TOKEN=mock-dispatcharr-apikey
+
+images:
+  - name: ghcr.io/hononeko/miru-demo
+    newTag: edge@sha256:d043d3bddca20e76d406663f7da23222a4fa8f02bed1f886e03fca213ad885fb
+  - name: ghcr.io/hononeko/miru-demo-mocks
+    newTag: edge@sha256:6269648f61c1beb89f13144b4ec889308d768a28b7eb90e53da4eb85ba5f5163

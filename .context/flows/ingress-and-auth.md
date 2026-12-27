@@ -39,6 +39,7 @@ route labeled auth-tier --> SecurityPolicy oidc (+ jwt) --> Pocket ID (id.kerrla
 | `external-gateway` | `dmz` | `*.kerrlab.app` (Cloudflare mTLS) | any namespace |
 | `external-gateway` | `plex` | plex host, dedicated port | namespace `media` only |
 | `external-gateway` | `silo` | `silo.kerrlab.app` directly on `:443` | namespace `media` only |
+| `external-gateway` | `miru-demo` | `demo.miru.hononeko.app` (Cloudflare AOP mTLS) | namespace `demo` only |
 
 TLS terminates at the gateway; routes never reference certificates. A new hostname under the
 wildcard needs no certificate work.

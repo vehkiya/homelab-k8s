@@ -38,6 +38,7 @@ Git-directory generators: a new directory under the glob becomes an Application 
 | `workloads-ai.yaml` | `apps/workloads/ai/*`, excludes agentic-ticket-proxy | `ai` | auto |
 | `workloads-automation.yaml` | `apps/workloads/automation/*`, excludes kestra | `automation` | auto |
 | `workloads-comms.yaml` | `apps/workloads/comms/*` | `comms` | auto |
+| `workloads-demo.yaml` | `apps/workloads/demo/*` | `demo` | auto |
 | `workloads-home.yaml` | `apps/workloads/home/*` | `home` | auto |
 | `workloads-iot.yaml` | `apps/workloads/iot/*` | `iot` | auto |
 | `workloads-media.yaml` | `apps/workloads/media/*` | `media` | auto |

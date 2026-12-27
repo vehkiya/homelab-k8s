@@ -109,3 +109,17 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: media
+    - name: miru-demo
+      protocol: HTTPS
+      port: 443
+      hostname: "demo.miru.hononeko.app"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: demo-miru-hononeko-app-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: demo
