@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: umami-config
+data:
+  TRACKER_SCRIPT_NAME: "/_a/s.js"
+  COLLECT_API_ENDPOINT: "/_a/collect"
+  TRUSTED_PROXIES: "loopback,linklocal,private"
+  DISABLE_TELEMETRY: "1"
+  DISABLE_UPDATES: "1"
+  TZ: "Europe/Chisinau"

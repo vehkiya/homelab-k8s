@@ -43,7 +43,7 @@ Group taxonomy and the registration procedure are in AGENTS.md section 9. Edit p
 |---|---|
 | Native OIDC (pod label `networking/oidc-client: "true"`) | argocd, headlamp, bar-assistant, mealie, autobrr, romm, nodecast-tv, fluxer, kaneo, penpot, miru, silo; off-cluster: openbao, arcane |
 | Envoy OIDC, `privileged` tier (`administrators`, `privileged-users`) | prowlarr, qbittorrent, sonarr, radarr, bazarr, posterizarr, cross-seed, unpackerr, z2mqtt, go2rtc, matter-server |
-| Envoy OIDC, `admin` tier (`administrators`, re-auth) | longhorn UI, seaweedfs-admin |
+| Envoy OIDC, `admin` tier (`administrators`, re-auth) | longhorn UI, seaweedfs-admin, umami |
 | Envoy OIDC, `users` tier (`administrators`, `privileged-users`, `users`) | whoami, launchpad (apex domain) |
 
 ## Secret provider consumers

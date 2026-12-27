@@ -1,0 +1,16 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: umami-policy
+spec:
+  description: "Umami web analytics: egress only to NAS PostgreSQL (:15432); ingress via global Envoy web-ui/dmz policies."
+  endpointSelector:
+    matchLabels:
+      app: umami
+  egress:
+    - toCIDR:
+        - "10.10.1.218/32"
+      toPorts:
+        - ports:
+            - port: "15432"
+              protocol: TCP
