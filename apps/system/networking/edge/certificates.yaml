@@ -52,3 +52,21 @@ spec:
     algorithm: ECDSA
     size: 384
     rotationPolicy: Always
+---
+# Dedicated leaf certificate for the public Miru demo site on external-gateway :443
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: demo-miru-hononeko-app-tls
+spec:
+  secretName: demo-miru-hononeko-app-tls
+  issuerRef:
+    name: zerossl-prod
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+    - "demo.miru.hononeko.app"
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always

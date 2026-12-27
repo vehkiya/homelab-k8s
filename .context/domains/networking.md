@@ -53,6 +53,7 @@ Envoy gateways live in namespace `edge` (`apps/system/networking/edge/gateways.y
 | `external-gateway` | `dmz` | wildcard hosts, public (Cloudflare mTLS) | any namespace |
 | `external-gateway` | `plex` | plex host on its own port | `media` |
 | `external-gateway` | `silo` | silo host directly on `:443` (SNI-split) | `media` |
+| `external-gateway` | `miru-demo` | `demo.miru.hononeko.app` on `:443` (Cloudflare AOP mTLS) | `demo` |
 
 ## Dependency order
 

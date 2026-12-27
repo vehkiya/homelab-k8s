@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: miru-demo
+spec:
+  selector:
+    app: miru-demo
+  ports:
+    - name: web-ui
+      port: 8080
+      targetPort: web-ui

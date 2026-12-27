@@ -1,0 +1,18 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: miru-demo-policy
+spec:
+  description: "Self-contained public Miru demo: ingress only from KEDA HTTP interceptor on :8080; zero cluster or internet egress."
+  endpointSelector:
+    matchLabels:
+      app: miru-demo
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+            app.kubernetes.io/component: interceptor
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: "TCP"

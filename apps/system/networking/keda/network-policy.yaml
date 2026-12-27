@@ -150,6 +150,14 @@ spec:
     # Registered HTTPScaledObject backends (explicit allow-list instead of cluster wildcard)
     - toEndpoints:
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: demo
+            app: miru-demo
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             k8s:io.kubernetes.pod.namespace: games
             app: romm
       toPorts:

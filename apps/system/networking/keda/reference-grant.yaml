@@ -17,6 +17,9 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       namespace: games
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: demo
   to:
     - group: ""
       kind: Service

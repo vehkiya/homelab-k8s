@@ -1,0 +1,204 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: miru-demo
+spec:
+  # Replicas intentionally omitted so ArgoCD selfHeal does not fight KEDA scale-to-zero (0..3).
+  selector:
+    matchLabels:
+      app: miru-demo
+  template:
+    metadata:
+      labels:
+        app: miru-demo
+    spec:
+      priorityClassName: demo-low
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Copies the CI-baked golden SQLite DB into ephemeral emptyDir storage (~10ms).
+        - name: init-demo-db
+          image: ghcr.io/hononeko/miru-demo-mocks
+          command: ["bun", "/app/seed/init-runtime-db.mjs"]
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: DEMO_SEED_DB_PATH
+              value: "/app/seed-data/miru.db"
+            - name: DEMO_RUNTIME_DB_PATH
+              value: "/data/miru.db"
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "48Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      containers:
+        # 1. Loopback-only 5-server mock media suite (unreachable outside this pod)
+        - name: mocks
+          image: ghcr.io/hononeko/miru-demo-mocks
+          command: ["bun", "/app/mocks/start.mjs"]
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: MOCK_BIND_HOST
+              value: "127.0.0.1"
+            - name: MOCK_AUTO_SIMULATE
+              value: "true"
+          livenessProbe:
+            exec:
+              command:
+                - bun
+                - -e
+                - "const r = await fetch('http://127.0.0.1:19000/healthz'); process.exit(r.ok ? 0 : 1);"
+            initialDelaySeconds: 5
+            periodSeconds: 20
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "192Mi"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+
+        # 2. Unmodified Miru runtime + thin demo banner static overlay.
+        # Binds 0.0.0.0:18080 for kubelet probes on Distroless; Cilium blocks all non-kubelet ingress to :18080.
+        - name: miru
+          image: ghcr.io/hononeko/miru-demo
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop:
+                - ALL
+          envFrom:
+            - configMapRef:
+                name: miru-demo-config
+          ports:
+            - name: miru-internal
+              containerPort: 18080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: miru-internal
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: miru-internal
+            initialDelaySeconds: 3
+            periodSeconds: 2
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+
+        # 3. Fail-closed read-only Demo Edge Proxy — the ONLY Service-exposed port on this pod
+        - name: proxy
+          image: ghcr.io/hononeko/miru-demo-mocks
+          command: ["bun", "/app/proxy/server.mjs"]
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: DEMO_PROXY_BIND_HOST
+              value: "0.0.0.0"
+            - name: DEMO_PROXY_PORT
+              value: "8080"
+            - name: DEMO_UPSTREAM_URL
+              value: "http://127.0.0.1:18080"
+            - name: DEMO_TRUST_PROXY_HEADERS
+              value: "true"
+            - name: DEMO_RATE_LIMIT_MAX_REQUESTS
+              value: "240"
+            - name: DEMO_RATE_LIMIT_WINDOW_MS
+              value: "60000"
+            - name: DEMO_MAX_SSE_PER_IP
+              value: "4"
+            - name: DEMO_MAX_SSE_GLOBAL
+              value: "100"
+          ports:
+            - name: web-ui
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /proxy-healthz
+              port: web-ui
+            initialDelaySeconds: 3
+            periodSeconds: 15
+            timeoutSeconds: 3
+          # Probes Miru's /readyz through the proxy so KEDA holds the waking request until Miru is ready.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: web-ui
+            initialDelaySeconds: 3
+            periodSeconds: 2
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "48Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 128Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 128Mi

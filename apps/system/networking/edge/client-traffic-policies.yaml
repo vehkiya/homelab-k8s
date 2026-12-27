@@ -302,3 +302,98 @@ spec:
       requestReceivedTimeout: 60s
       idleTimeout: 5m
       streamIdleTimeout: 1h
+---
+# Authenticated via Cloudflare Authenticated Origin Pulls (mTLS) for hononeko.app, so
+# CF-Connecting-IP is guaranteed to come from our Cloudflare zone.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: external-miru-demo
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: external-gateway
+      sectionName: miru-demo
+  clientIPDetection:
+    xForwardedFor:
+      disableXForwardedForAppend: true
+      trustedCIDRs:
+        - 173.245.48.0/20
+        - 103.21.244.0/22
+        - 103.22.200.0/22
+        - 103.31.4.0/22
+        - 141.101.64.0/18
+        - 108.162.192.0/18
+        - 190.93.240.0/20
+        - 188.114.96.0/20
+        - 197.234.240.0/22
+        - 198.41.128.0/17
+        - 162.158.0.0/15
+        - 104.16.0.0/13
+        - 104.24.0.0/14
+        - 172.64.0.0/13
+        - 131.0.72.0/22
+        - 2400:cb00::/32
+        - 2606:4700::/32
+        - 2803:f800::/32
+        - 2405:b500::/32
+        - 2405:8100::/32
+        - 2a06:98c0::/29
+        - 2c0f:f248::/32
+  headers:
+    requestID: Generate
+    withUnderscoresAction: DropHeader
+    earlyRequestHeaders:
+      mutations:
+        - remove: X-Forwarded-For
+        - write:
+            header:
+              name: X-Forwarded-For
+              value: "%REQ(cf-connecting-ip)%"
+            action: Set
+      remove:
+        - X-Real-Ip
+        - X-Envoy-External-Address
+        - True-Client-IP
+        - Forwarded
+        - Remote-User
+        - Remote-Groups
+        - Remote-Name
+        - Remote-Email
+    lateResponseHeaders:
+      set:
+        - name: X-Request-Id
+          value: "%REQ(x-request-id)%"
+      addIfAbsent:
+        - name: Strict-Transport-Security
+          value: "max-age=31536000; includeSubDomains"
+        - name: X-Content-Type-Options
+          value: "nosniff"
+  path:
+    escapedSlashesAction: RejectRequest
+  tls:
+    minVersion: "1.3"
+    alpnProtocols:
+      - h2
+      - http/1.1
+    clientValidation:
+      mode: RequireAndVerify
+      caCertificateRefs:
+        - group: ""
+          kind: Secret
+          name: cloudflare-aop-ca-tls
+      subjectAltNames:
+        dnsNames:
+          - type: Exact
+            value: "cloudflare-aop.hononeko.app"
+  connection:
+    connectionLimit:
+      value: 500
+  timeout:
+    tcp:
+      tlsHandshakeTimeout: 10s
+    http:
+      requestReceivedTimeout: 60s
+      idleTimeout: 5m
+      streamIdleTimeout: 15m
