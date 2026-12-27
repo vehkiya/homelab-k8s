@@ -12,6 +12,8 @@ spec:
   rules:
     # First-party Umami analytics endpoints: routed directly to Umami (namespace tools)
     # so beacons bypass adblockers and never wake or pin the KEDA scale-to-zero demo pod.
+    # Strip demo cookies/auth headers on ingress and wildcard CORS headers on egress
+    # because demo.miru.hononeko.app calls /_a/* strictly same-origin.
     - name: analytics
       matches:
         - method: GET
@@ -22,10 +24,19 @@ spec:
           path:
             type: Exact
             value: /_a/collect
-        - method: OPTIONS
-          path:
-            type: Exact
-            value: /_a/collect
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            remove:
+              - Cookie
+              - Authorization
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            remove:
+              - Access-Control-Allow-Origin
+              - Access-Control-Allow-Headers
+              - Access-Control-Allow-Methods
+              - Access-Control-Max-Age
       backendRefs:
         - name: umami-service
           namespace: tools

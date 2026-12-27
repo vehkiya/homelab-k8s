@@ -26,6 +26,31 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        # Copies /app/public into a writable emptyDir so Umami's startup script can
+        # rewrite public/script.js for COLLECT_API_ENDPOINT with a read-only rootfs.
+        - name: init-public
+          image: ghcr.io/umami-software/umami
+          command: ["sh", "-c", "cp -a /app/public/. /public/"]
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: "10m"
+              memory: "16Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"
+          volumeMounts:
+            - name: public
+              mountPath: /public
       containers:
         - name: umami
           image: ghcr.io/umami-software/umami
@@ -66,8 +91,26 @@ spec:
           securityContext:
             runAsNonRoot: true
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             seccompProfile:
               type: RuntimeDefault
             capabilities:
               drop:
                 - ALL
+          volumeMounts:
+            - name: public
+              mountPath: /app/public
+            - name: next-cache
+              mountPath: /app/.next/cache
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: public
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: next-cache
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 32Mi
