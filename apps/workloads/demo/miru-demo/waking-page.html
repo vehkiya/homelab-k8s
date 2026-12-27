@@ -7,7 +7,7 @@
   <meta http-equiv="refresh" content="3">
   <title>Miru (見る) — Waking up demo…</title>
   <style>
-    /* Exact Hononeko Light & Dark palette tokens and motion curves from Miru (web/src/lib/styles/palettes.css & app.css) */
+    /* Exact Hononeko Light & Dark palette tokens, flat-canvas restraint, and motion curves from Miru (palettes.css, app.css, UI_GUIDELINES.md) */
     :root {
       color-scheme: light dark;
       --background: #f5f7f5;
@@ -27,6 +27,7 @@
       --accent-soft: #e6efe9;
       --live-glow: rgb(224 122 44 / 0.30);
       --progress-shimmer: rgb(255 248 238 / 0.48);
+      --card-shadow: 0 1px 2px rgb(18 48 31 / 0.08), 0 16px 32px -12px rgb(18 48 31 / 0.14);
 
       --logo-bg: #e07a2c;
       --logo-border: transparent;
@@ -58,6 +59,7 @@
         --accent-hi: #b7cfc0;
         --accent-soft: #15261c;
         --live-glow: rgb(240 138 60 / 0.36);
+        --card-shadow: 0 1px 2px rgb(0 0 0 / 0.36), 0 20px 40px -14px rgb(0 0 0 / 0.56);
       }
     }
 
@@ -78,16 +80,12 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Flat solid tonal canvas per Miru UI_GUIDELINES.md (no full-bleed gradients prone to 8-bit banding) */
     body {
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
-      background-image: radial-gradient(
-        circle at 50%% 20%%,
-        color-mix(in srgb, var(--primary) 10%%, transparent),
-        transparent 58%%
-      );
     }
 
     .card {
@@ -98,7 +96,7 @@
       border-radius: 1rem;
       padding: 2rem 1.75rem 1.5rem;
       text-align: center;
-      box-shadow: 0 16px 40px rgb(0 0 0 / 0.14);
+      box-shadow: var(--card-shadow);
       animation: miru-fade-up 240ms var(--ease-out-quart) backwards;
     }
 
@@ -169,14 +167,15 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.15rem 0.55rem;
+      padding: 0.15rem 0.6rem;
       border-radius: 9999px;
       border: 1px solid color-mix(in srgb, var(--primary) 28%%, transparent);
       background-color: var(--primary-soft);
       color: var(--primary-text);
       font-family: var(--font-heading);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 600;
+      line-height: 1.33;
       letter-spacing: 0.03em;
       text-transform: uppercase;
     }
@@ -213,6 +212,7 @@
       font-weight: 650;
       line-height: 1.35;
       letter-spacing: -0.015em;
+      text-wrap: balance;
       color: var(--foreground);
     }
 
@@ -220,6 +220,7 @@
       margin: 0;
       font-size: 0.875rem;
       line-height: 1.5;
+      text-wrap: pretty;
       color: var(--muted-fg);
     }
 
@@ -272,6 +273,7 @@
       font-weight: 600;
       color: var(--accent-hi);
       text-decoration: none;
+      text-underline-offset: 0.18em;
       border-radius: 0.25rem;
     }
 
