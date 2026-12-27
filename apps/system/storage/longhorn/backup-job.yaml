@@ -29,3 +29,19 @@ spec:
     - default
   labels:
     type: "daily"
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: weekly-filesystem-trim
+  namespace: longhorn-system
+spec:
+  name: weekly-filesystem-trim
+  cron: "0 4 * * 0" # Runs weekly on Sunday at 4 AM (after daily-snapshot-cleanup)
+  task: "filesystem-trim"
+  retain: 0
+  concurrency: 1
+  groups:
+    - default
+  labels:
+    type: "weekly"

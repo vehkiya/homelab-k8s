@@ -34,6 +34,7 @@ in `infra/tofu/talos/schematic.tf`. Adding an extension means editing the parame
 | `intel-ucode` | CPU microcode |
 | `mei` | Intel management engine interface |
 | `iscsi-tools` | Longhorn and Synology CSI iSCSI volumes |
+| `util-linux-tools` | Host `fstrim` for Longhorn native `filesystem-trim` |
 | `btrfs` | btrfs filesystem support (with the `btrfs` kernel module) |
 | `crun`, `wasmedge` | Container runtimes behind the `RuntimeClass` objects below |
 | `nut-client` | UPS shutdown signalling from the NAS |
@@ -47,7 +48,7 @@ in `infra/tofu/talos/schematic.tf`. Adding an extension means editing the parame
 | Node upgrade procedure (one node at a time) | `infra/tofu/talos/upgrade-node.sh` |
 | etcd snapshot backups | `apps/system/storage/talos-backup` (see storage-and-databases.md) |
 
-Not present: `util-linux-tools` extension, USB or serial passthrough. Zigbee and Thread radios
+Not present: USB or serial passthrough. Zigbee and Thread radios
 are network-attached and reached by IP (see z2mqtt and otbr in applications.md).
 
 ## Hardware and runtime apps

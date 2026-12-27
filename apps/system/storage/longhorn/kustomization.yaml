@@ -16,11 +16,6 @@ resources:
   - storageclass-single-replica.yaml
   - s3-backup-secret.yaml
   - backup-job.yaml
-  - volume-trimmer.yaml
-
-images:
-  - name: ghcr.io/hononeko/k8s-config-tools
-    newTag: 0.1.2@sha256:659cbeceefffbfd34b98957d3c6d5e3f0ac6a5fb3887efe4c4bbbe45787cc75f
 
 patches:
   - path: patch-longhorn-ui-deployment.yaml

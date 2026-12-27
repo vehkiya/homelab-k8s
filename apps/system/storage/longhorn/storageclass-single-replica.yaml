@@ -3,6 +3,9 @@ kind: StorageClass
 apiVersion: storage.k8s.io/v1
 metadata:
   name: longhorn-single-replica
+  annotations:
+    # StorageClass.parameters is immutable; allow ArgoCD to recreate on parameter changes
+    argocd.argoproj.io/sync-options: Force=true,Replace=true
 provisioner: driver.longhorn.io
 allowVolumeExpansion: true
 reclaimPolicy: Delete
@@ -15,7 +18,7 @@ parameters:
   fromBackup: ""
   fsType: ext4
   numberOfReplicas: "1"
-  # Naming a job takes the volume out of the default group, and with it out of daily-s3-backup
-  recurringJobSelector: '[{"name":"daily-snapshot-cleanup","isGroup":false}]'
+  # Naming jobs takes the volume out of the default group, and with it out of daily-s3-backup
+  recurringJobSelector: '[{"name":"daily-snapshot-cleanup","isGroup":false},{"name":"weekly-filesystem-trim","isGroup":false}]'
   staleReplicaTimeout: "30"
   unmapMarkSnapChainRemoved: ignored
