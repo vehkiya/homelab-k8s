@@ -144,6 +144,11 @@ configFiles:
       POLLFREQALERT 1
       HOSTSYNC 15
       FINALDELAY 5
+
+      # Do not treat an active UPS ALARM + comms loss as a dead UPS; only shut
+      # down on genuine OB+LB / FSD signals so NAS reboots or driver blips
+      # during a persistent alarm do not power off the cluster.
+      ALARMCRITICAL 0
     mountPath: /usr/local/etc/nut/upsmon.conf
 EOT
   ) : ""
