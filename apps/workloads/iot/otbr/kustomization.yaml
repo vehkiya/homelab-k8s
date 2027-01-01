@@ -23,6 +23,6 @@ images:
   - name: alpine/socat
     newTag: 1.8.1.3@sha256:c20bdf9720e300a0bf4995b28f795e45ff76ad1ad154a659e8e5f4e8e91e9ef6
   - name: openthread/border-router
-    newTag: v2026.12.0@sha256:4798f4c0ddc8f80160e2fec36d3594e0910fe4f6d6e869ef3164b77acc2b0b3c
+    newTag: v2027.01.0@sha256:4823d8fdbc90a118dae56ed6ff6b9e4c3efbc83226509f736f65c56e39a96da8
   - name: ghcr.io/hononeko/thread-udp-proxy
     newTag: 1.1.1@sha256:5bb24e91c44d19fbc7bae8ebd2c019ea3ba2850e502964b81f4f921a6baa0f5c
