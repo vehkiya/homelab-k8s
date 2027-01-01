@@ -22,4 +22,4 @@ images:
   - name: busybox
     newTag: 1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
   - name: ghcr.io/koenkk/zigbee2mqtt
-    newTag: 2.14.4@sha256:c8148d9f81561af71078b4d74515911748366c32ca6e8a722923b6d2e53ec76a
+    newTag: 2.15.0@sha256:f173c54df9b0570dac089f90b030afef725e635b9d84c3cec7018548e5debe6e
