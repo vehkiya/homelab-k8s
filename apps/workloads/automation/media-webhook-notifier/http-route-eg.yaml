@@ -1,0 +1,23 @@
+# Internal-only HTTPS route for Silo outbound webhooks (Silo strictly requires https:// destinations).
+# Reached from the Silo pod via internal-gateway hairpin (networking/oidc-client -> 10.10.1.17:443),
+# authenticated by Silo's X-Silo-Signature HMAC (SILO_WEBHOOK_SECRET).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: media-webhook-notifier-internal-route-eg
+spec:
+  parentRefs:
+    - name: internal-gateway
+      namespace: edge
+      sectionName: websecure
+  hostnames:
+    - "media-webhook-notifier.kerrlab.app"
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /api/v1/webhook/silo
+          method: POST
+      backendRefs:
+        - name: media-webhook-notifier
+          port: 8080

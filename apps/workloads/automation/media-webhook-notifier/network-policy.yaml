@@ -22,9 +22,6 @@ spec:
             app: seerr
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: media
-            app: plex
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: media
             app: cross-seed
       toPorts:
         - ports:
@@ -57,14 +54,14 @@ spec:
         - ports:
             - port: "5055"
               protocol: TCP
-    # Allow Plex health polling (/identity) for the pinned server status message
+    # Allow Silo health polling (/api/v1/ready) and /api/v2 API enrichment / request approvals
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: media
-            app: plex
+            app: silo
       toPorts:
         - ports:
-            - port: "32400"
+            - port: "8080"
               protocol: TCP
     # Allow communication to local Dragonfly cache
     - toEndpoints:
