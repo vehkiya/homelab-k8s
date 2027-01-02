@@ -8,6 +8,7 @@ resources:
   - service.yaml
   - secret.yaml
   - network-policy.yaml
+  - http-route-eg.yaml
   - external-http-route-eg.yaml
   - rate-limit-eg.yaml
   - dragonfly.yaml
@@ -15,7 +16,7 @@ resources:
 
 images:
   - name: ghcr.io/hononeko/media-webhook-notifier
-    newTag: 2.20.2@sha256:62e5f2f87f75aa7121d92c11e45ef787bb9e9056888f70fa4046ad90818f2005
+    newTag: 2.21.0@sha256:84ebcb9928f69fe4581ff52013e7cf3c9203c46b185ac0923c4b6b21564f7dc7
   - name: ghcr.io/hononeko/k8s-config-tools
     newTag: 0.1.2@sha256:659cbeceefffbfd34b98957d3c6d5e3f0ac6a5fb3887efe4c4bbbe45787cc75f
   - name: ghcr.io/dragonflydb/dragonfly

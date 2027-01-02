@@ -94,13 +94,16 @@ spec:
             - name: QBITTORRENT_URL
               value: "http://qbittorrent-ui.media.svc.cluster.local:8080"
             - name: MEDIA_SERVER_TYPE
-              value: "plex"
+              value: "silo"
             - name: MEDIA_SERVER_URL
-              value: "http://plex-ui.media.svc.cluster.local:32400"
+              value: "http://silo-ui.media.svc.cluster.local:8080"
             - name: MEDIA_SERVER_PUBLIC_URL
-              value: "https://plex.kerrlab.app"
+              value: "https://silo.kerrlab.app"
             - name: MEDIA_SERVER_NAME
-              value: "Kerrlab Plex"
+              value: "Kerrlab Silo"
+            # Silo API enrichment & admin-DM Approve / Decline buttons; SILO_API_KEY and SILO_WEBHOOK_SECRET come from the ExternalSecret.
+            - name: SILO_APPROVALS_ENABLED
+              value: "true"
             - name: MEDIA_SERVER_STATUS_MONITOR_ENABLED
               value: "true"
             - name: MEDIA_SERVER_STATUS_POLL_INTERVAL_SECONDS
@@ -124,7 +127,7 @@ spec:
             # Telegram inline-button handling (callback queries) via webhook; see
             # https://github.com/hononeko/media-webhook-notifier/blob/main/docs/TELEGRAM_INTERACTIONS.md
             # TELEGRAM_WEBHOOK_SECRET, TELEGRAM_ALLOWED_USERS and TELEGRAM_ADMIN_USERS come from the ExternalSecret.
-            # Admins receive Seerr requests/issues and health issues privately (each must /start the bot once).
+            # Admins receive Seerr / Silo requests, issues, and health issues privately (each must /start the bot once).
             - name: TELEGRAM_INTERACTIVE_ENABLED
               value: "true"
             - name: TELEGRAM_UPDATES_MODE

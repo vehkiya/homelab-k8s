@@ -7,10 +7,13 @@ spec:
     matchLabels:
       app: silo
   ingress:
-    # Allow API access from in-cluster consumers (Miru telemetry/monitoring)
+    # Allow API access from in-cluster consumers (Miru telemetry/monitoring, MWN health/enrichment/approvals)
     - fromEndpoints:
         - matchLabels:
             app: miru
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: automation
+            app.kubernetes.io/name: media-webhook-notifier
       toPorts:
         - ports:
             - port: "8080"
